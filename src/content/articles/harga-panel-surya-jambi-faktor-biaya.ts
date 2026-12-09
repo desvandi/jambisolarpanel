@@ -4,22 +4,25 @@ export const article: Article = {
   slug: "harga-panel-surya-jambi-faktor-biaya",
   title: "Harga Panel Surya di Jambi: Faktor-Faktor yang Mempengaruhi Biaya",
   description:
-    "Faktor penentu harga panel surya di Jambi: kapasitas kWp, jenis sistem, kualitas komponen, garansi, hingga kondisi atap rumah Anda.",
+    "Harga panel surya di Jambi ditentukan kapasitas kWp, konfigurasi, kualitas komponen, atap, dan PPN — plus daftar harga paket terpasang dan cara membacanya.",
   category: "Biaya & Harga",
   date: "2026-09-23",
-  // 2026-09-24: label asumsi skenario tarif + pemanfaatan energi (audit Round 8).
-  updated: "2026-09-24",
-  readingMinutes: 8,
+  // 2026-12-10: pendalaman konten — tambah tabel daftar harga paket terpasang,
+  // bagian kesalahan umum membandingkan harga, blok FAQ, tautan baru
+  // (sewa PLTS, panduan pemula), pembaruan acuan tarif Rp 1.444,7/kWh.
+  updated: "2026-12-10",
+  readingMinutes: 10,
   keyTakeaways: [
-    "Harga PLTS ditentukan oleh kapasitas (kWp), konfigurasi hybrid atau off-grid, kualitas komponen, kondisi atap, dan PPN — bukan sekadar merek panel.",
-    "Di Jambi, 1 kWp panel menghasilkan sekitar 3 kWh per hari (PSH 3,75 jam × efisiensi 80%), sehingga kebutuhan listrik menentukan kapasitas yang harus dibeli.",
-    "Baterai adalah komponen dengan pengaruh harga terbesar setelah panel; pada sistem hybrid baterai bersifat opsional dan bisa ditambah belakangan.",
-    "Bandingkan penawaran dari sisi total biaya kepemilikan: garansi performa panel 25 tahun membuat komponen berkualitas justru lebih hemat dalam jangka panjang.",
+    "Harga PLTS ditentukan oleh kapasitas (kWp), konfigurasi hybrid atau off-grid, kualitas komponen dan garansi, kondisi atap, serta PPN 11% — bukan sekadar merek panel.",
+    "Paket terpasang di Jambi berkisar Rp 31,3 juta (1,3 kWp, 2 panel) hingga Rp 287,6 juta (20,8 kWp, 32 panel) — sudah termasuk PPN, survei, instalasi, dan commissioning.",
+    "Harga per kWp turun seiring kapasitas — dari sekitar Rp 24 juta/kWp pada paket 1,3 kWp menjadi Rp 13–15 juta/kWp pada paket besar.",
+    "Baterai LiFePO4 4,8 kWh per unit (Rp 18,7 juta) adalah penentu biaya terbesar kedua setelah panel; pada sistem hybrid sifatnya opsional dan bisa ditambah belakangan.",
+    "Simulasi internal: balik modal rumah 2,6–5,2 kWp ± 9–11 tahun (profil campuran + baterai); bisnis 7,15–20,8 kWp ± 8–9 tahun (profil siang) — panel bergaransi performa 25 tahun.",
   ],
   blocks: [
     {
       type: "p",
-      text: "Mencari harga panel surya di Jambi sering kali berujung pada kebingungan: satu vendor menyebut angka yang jauh berbeda dengan vendor lain, padahal kapasitasnya terlihat sama. Hal ini wajar, karena harga sebuah sistem PLTS (Pembangkit Listrik Tenaga Surya) tidak ditentukan oleh panel semata. Ada lima faktor besar yang membentuk angka akhir: kapasitas sistem, jenis konfigurasi, kualitas komponen, kondisi atap dan lokasi, serta komponen administratif seperti PPN. Artikel ini membahas satu per satu agar Anda bisa membaca penawaran dengan lebih kritis — dan tahu pertanyaan apa yang perlu diajukan sebelum menandatangani kontrak.",
+      text: "Mencari harga panel surya di Jambi sering kali berujung pada kebingungan: satu vendor menyebut angka puluhan juta, vendor lain menyebut ratusan juta — padahal kapasitasnya tampak sama. Hal ini wajar, karena harga sebuah sistem PLTS (Pembangkit Listrik Tenaga Surya) tidak ditentukan oleh panel semata. Yang Anda bayar adalah satu sistem utuh — panel, inverter, baterai bila dipasang, mounting, proteksi, jasa instalasi, hingga PPN. Artikel ini membahas lima faktor pembentuk angka akhir — ditutup daftar harga paket terpasang sebagai acuan konkret — agar Anda bisa membaca penawaran dengan lebih kritis sebelum menandatangani kontrak.",
     },
     { type: "h2", text: "Komponen yang Membentuk Harga Sistem PLTS" },
     {
@@ -70,7 +73,7 @@ export const article: Article = {
     },
     {
       type: "p",
-      text: "Karena jumlah panel, kabel, dan luas mounting naik linear terhadap kWp, kapasitas adalah faktor biaya paling dominan. Namun perhitungannya tidak murni linear: ada biaya yang relatif tetap seperti survei, desain, panel proteksi, dan mobilisasi tim, sehingga paket kecil memiliki harga per kWp yang sedikit lebih tinggi daripada paket besar.",
+      text: "Karena jumlah panel, kabel, dan luas mounting naik linear terhadap kWp, kapasitas adalah faktor biaya paling dominan. Namun perhitungannya tidak murni linear: ada biaya yang relatif tetap seperti survei, desain, panel proteksi, dan mobilisasi tim, sehingga paket kecil memiliki harga per kWp yang sedikit lebih tinggi daripada paket besar — terlihat jelas pada daftar harga di bawah.",
     },
     { type: "h2", text: "Faktor 2: Konfigurasi Sistem — Hybrid atau Off-Grid" },
     {
@@ -80,7 +83,7 @@ export const article: Article = {
     { type: "h2", text: "Faktor 3: Kualitas Komponen dan Panjang Garansi" },
     {
       type: "p",
-      text: "Dua penawaran dengan kapasitas sama bisa berbeda harga karena kualitas komponen di dalamnya. Panel kelas baik datang dengan garansi performa hingga 25 tahun, yang berarti output dijamin tetap di atas ambang tertentu sepanjang masa pakai. Inverter hybrid berkualitas digaransi 5–10 tahun, dan pengerjaan instalasi profesional umumnya digaransi sekitar 2 tahun. Komponen murah tanpa garansi jelas menurunkan harga di muka — tetapi biaya penggantian inverter atau penurunan produksi panel di tahun-tahun awal bisa membuat total biaya kepemilikan justru lebih tinggi.",
+      text: "Dua penawaran dengan kapasitas sama bisa berbeda harga karena kualitas komponen di dalamnya. Panel kelas baik datang dengan garansi performa hingga 25 tahun, yang berarti output dijamin tetap di atas ambang tertentu sepanjang masa pakai. Inverter hybrid berkualitas digaransi 5–10 tahun, baterai LiFePO4 5–10 tahun, dan pengerjaan instalasi profesional digaransi sekitar 2 tahun. Komponen murah tanpa garansi jelas menurunkan harga di muka — tetapi biaya penggantian inverter atau penurunan produksi panel di tahun-tahun awal bisa membuat total biaya kepemilikan justru lebih tinggi.",
     },
     {
       type: "p",
@@ -92,7 +95,7 @@ export const article: Article = {
         "Daya per panel: sistem dengan panel 650 Wp membutuhkan lebih sedikit unit, kabel, dan titik mounting dibandingkan panel 300–400 Wp.",
         "Jenis inverter: inverter hybrid memungkinkan integrasi baterai dan PLN; inverter on-grid biasa tidak punya kemampuan ini.",
         "Lengkapan proteksi: MCB DC, SPD, dan grounding bukan opsional, melainkan standar keselamatan instalasi.",
-        "Garansi tertulis: garansi performa panel, garansi produk inverter, dan garansi pekerjaan instalasi.",
+        "Garansi tertulis: garansi performa panel, garansi produk inverter dan baterai, serta garansi pekerjaan instalasi.",
       ],
     },
     { type: "h2", text: "Faktor 4: Kondisi Atap dan Lokasi Pemasangan di Jambi" },
@@ -114,10 +117,48 @@ export const article: Article = {
       type: "p",
       text: "Pembelian dan pemasangan PLTS dikenakan PPN 11%. Pastikan penawaran yang Anda terima sudah termasuk PPN, survei, instalasi, dan garansi — bukan sekadar harga komponen. Penawaran yang tampak murah sering kali belum memasukkan biaya pemasangan atau perlengkapan proteksi, sehingga total biaya membengkak di tengah pengerjaan.",
     },
+    { type: "h2", text: "Daftar Harga Paket PLTS Terpasang di Jambi" },
+    {
+      type: "p",
+      text: "Agar tidak berhenti di teori, berikut acuan harga internal kami untuk paket PLTS terpasang di Jambi. Seluruh angka sudah termasuk PPN 11%, survei, instalasi, dan commissioning; estimasi produksi memakai parameter desain 1 kWp ± 3 kWh/hari — angka simulasi yang bisa Anda cek ulang sendiri.",
+    },
+    {
+      type: "table",
+      caption: "Harga paket PLTS terpasang di Jambi — sudah termasuk PPN 11% dan instalasi (estimasi produksi: parameter desain 1 kWp ± 3 kWh/hari, angka simulasi)",
+      headers: ["Kapasitas", "Panel 650 Wp", "Harga Terpasang", "Estimasi Produksi/Hari"],
+      rows: [
+        ["1,3 kWp", "2 panel", "Rp 31,3 juta", "± 3,9 kWh"],
+        ["2,6 kWp", "4 panel", "Rp 43,9 juta", "± 7,8 kWh"],
+        ["3,25 kWp", "5 panel", "Rp 50,2 juta", "± 9,8 kWh"],
+        ["5,2 kWp", "8 panel", "Rp 76,6 juta", "± 15,6 kWh"],
+        ["7,15 kWp", "11 panel", "Rp 101,4 juta", "± 21,5 kWh"],
+        ["10,4 kWp", "16 panel", "Rp 135,9 juta", "± 31,2 kWh"],
+        ["11,7 kWp", "18 panel", "Rp 160,5 juta", "± 35,1 kWh"],
+        ["20,8 kWp", "32 panel", "Rp 287,6 juta", "± 62,4 kWh"],
+      ],
+    },
+    {
+      type: "p",
+      text: "Perhatikan polanya: harga per kWp menurun seiring kapasitas — dari sekitar Rp 24 juta per kWp pada paket 1,3 kWp menjadi Rp 13–15 juta pada paket 3,25 kWp ke atas — karena biaya tetap (survei, desain, proteksi, mobilisasi) terdistribusi ke lebih banyak panel. Inilah mengapa menaikkan kapasitas sekaligus di awal umumnya lebih ekonomis per kWp, bila kebutuhan dan luas atap Anda mendukung.",
+    },
+    { type: "h2", text: "Kesalahan Umum Saat Membandingkan Harga PLTS" },
+    {
+      type: "p",
+      text: "Pola kesalahan yang sama muncul berulang di banyak percakapan dengan calon pemilik PLTS — dan hampir semuanya bisa dihindari dengan membaca penawaran lebih kritis:",
+    },
+    {
+      type: "ul",
+      items: [
+        "Membandingkan harga per panel, bukan per sistem terpasang — dua penawaran yang tampak 'sama' bisa berbeda karena satu di antaranya belum memasukkan inverter, mounting, atau proteksi.",
+        "Mengejar angka termurah tanpa garansi tertulis — panel tanpa garansi performa 25 tahun, inverter atau baterai tanpa garansi 5–10 tahun, dan instalasi tanpa garansi pekerjaan 2 tahun terasa mahal saat komponen bermasalah.",
+        "Mengabaikan cakupan instalasi — survei dan pengerjaan profesional menentukan performa 25 tahun ke depan; penawaran 'komponen saja' menyembunyikan biaya ini.",
+        "Lupa PPN 11% dan biaya administrasi — angka murah bisa membengkak di tagihan akhir; konfirmasi bahwa penawaran adalah angka final.",
+      ],
+    },
     { type: "h2", text: "Cara Menilai Penawaran: Fokus pada Total Biaya Kepemilikan" },
     {
       type: "p",
-      text: "Cara paling sehat membandingkan harga bukan mencari angka termurah, melainkan membandingkan total biaya kepemilikan selama 20–25 tahun: harga awal ditambah biaya perawatan dan kemungkinan penggantian komponen, diukur terhadap penghematan listrik yang dihasilkan. Dengan tarif acuan PLN Rp1.352–1.444,70/kWh untuk pelanggan rumah tangga R-1, estimasi internal kami menunjukkan balik modal PLTS rumah tangga tercapai dalam 9–11 tahun dengan asumsi skenario kenaikan tarif listrik 6% per tahun (asumsi simulasi, bukan rata-rata historis PLN) dan pemanfaatan energi 80% (profil campuran + baterai). Sisanya — belasan tahun lagi — adalah masa garansi panel yang terus menghasilkan listrik dengan biaya operasional sangat rendah.",
+      text: "Cara paling sehat membandingkan harga bukan mencari angka termurah, melainkan total biaya kepemilikan 20–25 tahun: harga awal plus perawatan dan penggantian komponen, diukur terhadap penghematan listrik yang dihasilkan. Dengan tarif acuan PLN Rp 1.444,7/kWh (R-1 1300 VA ke atas, non-subsidi), simulasi internal kami menunjukkan balik modal PLTS rumah tangga 2,6–5,2 kWp tercapai dalam ± 9–11 tahun (profil campuran + baterai); sistem bisnis 7,15–20,8 kWp dengan profil siang hari lebih cepat, ± 8–9 tahun. Sisanya — belasan tahun — adalah masa garansi performa panel 25 tahun yang terus menghasilkan listrik dengan biaya operasional sangat rendah.",
     },
     {
       type: "cta",
@@ -129,6 +170,32 @@ export const article: Article = {
       type: "note",
       title: "Sebelum menandatangani kontrak",
       text: "Minta selalu rincian komponen dalam penawaran: merek dan daya panel, model inverter, kapasitas baterai, serta cakupan garansi. Penawaran yang profesional transparan sampai ke level ini.",
+    },
+    {
+      type: "faq",
+      intro: "Pertanyaan yang Sering Diajukan soal Harga Panel Surya di Jambi",
+      items: [
+        {
+          q: "Berapa harga panel surya terpasang di Jambi untuk rumah tangga?",
+          a: "Paket rumah tangga berkisar Rp 31,3 juta (1,3 kWp / 2 panel) hingga Rp 76,6 juta (5,2 kWp / 8 panel) — sudah termasuk PPN 11%, survei, instalasi, dan garansi. Kapasitas yang tepat ditentukan konsumsi kWh harian rumah Anda.",
+        },
+        {
+          q: "Mengapa dua penawaran dengan kapasitas sama bisa berbeda jauh harganya?",
+          a: "Biasanya karena isi sistemnya memang berbeda: kelas panel dan inverter, cakupan proteksi, kualitas mounting, garansi, hingga apakah baterai ikut termasuk. Minta rincian komponen tertulis — penawaran profesional transparan sampai ke level merek dan model.",
+        },
+        {
+          q: "Berapa biaya baterai pada sistem PLTS?",
+          a: "Baterai LiFePO4 48V 100Ah kami dihargai Rp 18,7 juta per unit (4,8 kWh) dengan garansi 5–10 tahun. Pada sistem hybrid baterai bersifat opsional — bisa ditunda dan ditambah belakangan per unit, sehingga biaya awal bisa dijaga.",
+        },
+        {
+          q: "Kapan investasi PLTS balik modal?",
+          a: "Simulasi internal kami menunjukkan balik modal ± 9–11 tahun untuk rumah 2,6–5,2 kWp dengan profil beban campuran plus baterai, dan ± 8–9 tahun untuk bisnis 7,15–20,8 kWp dengan profil siang hari. Ini angka simulasi — hasil aktual bergantung pola pemakaian, tarif, dan kondisi atap Anda.",
+        },
+        {
+          q: "Apakah harga paket sudah termasuk PPN?",
+          a: "Ya — semua harga paket kami sudah termasuk PPN 11% beserta survei dan instalasi, jadi angka yang Anda lihat adalah angka final. Penawaran lain kadang baru menambahkan PPN dan biaya pemasangan di akhir sehingga tampak lebih murah di muka.",
+        },
+      ],
     },
     {
       type: "links",
@@ -149,6 +216,16 @@ export const article: Article = {
           href: "/artikel/plts-hybrid-vs-off-grid",
           desc: "Perbandingan dua konfigurasi sistem beserta implikasi biayanya",
         },
+        {
+          label: "Sewa PLTS Jambi: Listrik Surya Tanpa Investasi Awal Besar",
+          href: "/artikel/sewa-plts-jambi",
+          desc: "Alternatif bila harga beli di depan belum memungkinkan",
+        },
+        {
+          label: "Cara Kerja PLTS: Panduan Pemula",
+          href: "/artikel/cara-kerja-plts-panduan-pemula",
+          desc: "Pahami dulu komponen dan alur energi sebelum membandingkan harga",
+        },
       ],
     },
   ],
@@ -156,5 +233,6 @@ export const article: Article = {
     "biaya-pasang-plts-rumah-jambi",
     "berapa-kwp-panel-surya-untuk-rumah",
     "plts-hybrid-vs-off-grid",
+    "sewa-plts-jambi",
   ],
 };
