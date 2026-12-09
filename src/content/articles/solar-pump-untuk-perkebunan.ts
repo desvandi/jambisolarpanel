@@ -4,23 +4,27 @@ export const article: Article = {
   slug: "solar-pump-untuk-perkebunan",
   title: "Solar Pump untuk Perkebunan: Pompa Air Tanpa Biaya BBM",
   description:
-    "Solar pump mengairi kebun sawit dan karet tanpa biaya BBM. Pelajari cara kerja pompa air tenaga surya, pilihan kapasitas 1–3 HP, dan tips memilihnya.",
+    "Solar pump untuk perkebunan: cara kerja pompa air tenaga surya, pilihan kapasitas 1-3 HP, contoh perhitungan debit-head, dan kesalahan umumnya.",
   category: "Kebun & Perkebunan",
   date: "2026-09-23",
   // 2026-09-25: sweep konsistensi kapasitas studi kasus (audit ulang total) —
   // label tautan sawit 10 kWp → 10,4 kWp (selaras caseStudies.ts).
-  updated: "2026-09-25",
-  readingMinutes: 7,
+  // 2026-12-10: pendalaman — H2 baru (contoh perhitungan debit, kesalahan
+  // umum); tabel simulasi kapasitas air harian; FAQ 6 Q&A; tautan baru
+  // (net-metering-pln, cara-kerja-plts-panduan-pemula).
+  updated: "2026-12-10",
+  readingMinutes: 9,
   keyTakeaways: [
     "Solar pump mengubah sinar matahari langsung menjadi daya pompa — tanpa BBM, tanpa tagihan, dan tanpa kabel PLN.",
-    "Pompa submersible dengan controller MPPT bekerja paling keras saat matahari terik, tepat ketika kebutuhan air di kebun paling tinggi.",
-    "Tersedia kapasitas 1–3 HP untuk berbagai skala lahan, dari irigasi kecil hingga perkebunan 5–10 hektar.",
-    "Fitur proteksi dry-run dan bodi stainless steel menjaga pompa aman dipakai di sumur bor kebun sepanjang tahun.",
+    "Pompa bekerja paling keras pada jam terik — tepat saat penguapan dan kebutuhan air kebun paling tinggi; tangki penampung menggantikan fungsi baterai.",
+    "Kapasitas dipilih dari dua angka: kebutuhan air harian (m³) dan total head (meter) — simulasi paket 3 HP menghasilkan ± 16-27 m³ air per hari.",
+    "Paket 1-3 HP memakai pompa submersible bodi stainless steel dengan controller MPPT dan proteksi dry-run — garansi pompa 2 tahun.",
+    "Perawatan sedikit tapi rutin: bersihkan panel, cek terminal dan proteksi, waspadai kanopi pohon yang membesar.",
   ],
   blocks: [
     {
       type: "p",
-      text: "Air adalah nyawa perkebunan. Pembibitan sawit dan karet butuh penyiraman konsisten, pondok karyawan butuh air bersih, dan kolam ikan di dalam kebun butuh pasokan rutin. Masalahnya, titik air di kebun sering berada jauh dari jaringan listrik — dan selama ini satu-satunya pilihan adalah pompa berbahan bakar solar yang logistiknya melelahkan. Solar pump mengubah situasi itu: pompa air yang seluruh energinya berasal dari matahari, tanpa biaya BBM sepeser pun setelah terpasang.",
+      text: "Air adalah nyawa perkebunan. Pembibitan sawit dan karet butuh penyiraman konsisten, pondok karyawan butuh air bersih, dan kolam ikan di dalam kebun butuh pasokan rutin. Masalahnya, titik air di kebun hampir selalu jauh dari jaringan listrik — dan selama ini pilihan realistisnya pompa berbahan bakar solar: BBM harus diangkut ke pedalaman, servis tidak pernah berhenti, dan tiap jam menyala adalah biaya berjalan. Solar pump membalik logistik itu: pompa air yang seluruh energinya berasal dari panel surya — tanpa biaya BBM sepeser pun setelah terpasang. Artikel ini membahas cara kerjanya, pemilihan kapasitas 1-3 HP, contoh perhitungan debit yang bisa Anda tiru, sampai kesalahan termahal saat memilih pompa.",
     },
     { type: "h2", text: "Cara Kerja Solar Pump" },
     {
@@ -65,6 +69,10 @@ export const article: Article = {
         ["Simpanan energi", "Tangki BBM yang menyusut", "Tangki air dan embung yang terisi setiap siang"],
       ],
     },
+    {
+      type: "p",
+      text: "Perhatikan baris terakhirnya: pompa BBM menyimpan energi sebagai tangki bahan bakar yang menyusut, solar pump menyimpannya sebagai air di tangki dan embung. Karena air lebih murah disimpan daripada listrik, sistem tanpa baterai bukan sekadar penghematan — melainkan pilihan desain yang cerdas untuk kebun.",
+    },
     { type: "h2", text: "Memilih Kapasitas: dari 1 sampai 3 HP" },
     {
       type: "p",
@@ -75,15 +83,40 @@ export const article: Article = {
       caption: "Panduan kapasitas solar pump untuk perkebunan",
       headers: ["Kapasitas Pompa", "Panel Surya", "Debit Air", "Maks. Head", "Skala Pemakaian"],
       rows: [
-        ["1 HP", "1 × 650Wp", "1–2 m³/jam", "30 meter", "Rumah kebun, taman, kolam, lahan di bawah 1 hektar"],
-        ["1,5 HP", "2 × 650Wp", "2–4 m³/jam", "45 meter", "Irigasi kebun 1–2 hektar dan peternakan menengah"],
-        ["2 HP", "2 × 650Wp", "4–6 m³/jam", "60 meter", "Kebun sawit dan karet 2–4 hektar"],
-        ["3 HP", "3 × 650Wp", "6–10 m³/jam", "80 meter", "Perkebunan 5–10 hektar dan kebutuhan industrial ringan"],
+        ["1 HP", "1 × 650 Wp", "1–2 m³/jam", "30 meter", "Rumah kebun, taman, kolam, lahan di bawah 1 hektar"],
+        ["1,5 HP", "2 × 650 Wp", "2–4 m³/jam", "45 meter", "Irigasi kebun 1–2 hektar dan peternakan menengah"],
+        ["2 HP", "2 × 650 Wp", "4–6 m³/jam", "60 meter", "Kebun sawit dan karet 2–4 hektar"],
+        ["3 HP", "3 × 650 Wp", "6–10 m³/jam", "80 meter", "Perkebunan 5–10 hektar dan kebutuhan industrial ringan"],
       ],
     },
     {
       type: "p",
-      text: "Semua paket menggunakan pompa submersible berbodi stainless steel dengan controller MPPT dan proteksi dry-run — pompa berhenti otomatis saat sumber air habis sehingga motor tidak terbakar.",
+      text: "Semua paket memakai pompa submersible bodi stainless steel dengan controller MPPT dan proteksi dry-run — pompa berhenti otomatis saat sumber air habis sehingga motor tidak terbakar. Maksimum head pada tabel adalah batas angkat total; memaksakan pompa melebihi batasnya berujung debit yang mengecil jauh — sumur lebih dalam dari itu sebaiknya didiskusikan saat survei.",
+    },
+    { type: "h2", text: "Contoh Perhitungan: Dari Kebutuhan Air ke Pilihan Pompa" },
+    {
+      type: "p",
+      text: "Kapasitas tidak dipilih dari luas lahan, melainkan dari dua angka: kebutuhan air harian (m³/hari) dan total head — kedalaman statis sumur plus ketinggian tangki plus kerugian gesekan pipa. Dengan parameter desain internal kami (1 kWp ≈ 3 kWh/hari), energi tiap paket bisa dihitung, lalu debit hariannya diperkirakan.",
+    },
+    {
+      type: "p",
+      text: "Contoh simulasi pembibitan 2 hektar yang butuh ± 20 m³ per hari: paket 3 HP membawa 3 × 650 Wp = 1,95 kWp → energi ± 5,85 kWh/hari. Pompa 3 HP menarik ± 2,2 kW, jadi jam operasi setara daya penuh ± 2,7 jam (5,85 ÷ 2,2); dengan debit 6-10 m³/jam hasilnya ± 16-27 m³ per hari — menutup kebutuhan 20 m³ dengan sisa. Di praktiknya MPPT menjalankan pompa lebih panjang di pagi dan sore, sehingga total air biasanya lebih tinggi dari hitungan konservatif ini.",
+    },
+    {
+      type: "table",
+      caption: "Simulasi kapasitas air harian per paket — parameter desain 1 kWp ± 3 kWh/hari (estimasi, bukan hasil pengukuran)",
+      headers: ["Paket", "Panel", "Energi/Hari (simulasi)", "Jam Pompa Setara", "Perkiraan Air/Hari"],
+      rows: [
+        ["1 HP", "1 × 650 Wp (0,65 kWp)", "± 1,95 kWh", "± 2,6 jam", "± 2,6-5,2 m³"],
+        ["1,5 HP", "2 × 650 Wp (1,3 kWp)", "± 3,9 kWh", "± 3,5 jam", "± 7-14 m³"],
+        ["2 HP", "2 × 650 Wp (1,3 kWp)", "± 3,9 kWh", "± 2,6 jam", "± 10-16 m³"],
+        ["3 HP", "3 × 650 Wp (1,95 kWp)", "± 5,85 kWh", "± 2,7 jam", "± 16-27 m³"],
+      ],
+    },
+    {
+      type: "note",
+      title: "Label simulasi",
+      text: "Angka pada tabel adalah simulasi konservatif dari parameter desain internal kami — bukan hasil pengukuran resmi. Debit aktual dipengaruhi kedalaman sumur, kondisi penyinaran, dan pemeliharaan panel. Survei sumur tetap menjadi dasar rekomendasi final.",
     },
     { type: "h2", text: "Tips Pemasangan Solar Pump di Kebun" },
     {
@@ -117,13 +150,58 @@ export const article: Article = {
     },
     {
       type: "p",
-      text: "Pompa submersible pada paket kami dilengkapi garansi 2 tahun, dan pembersihan panel bisa digabung ke dalam kunjungan perawatan PLTS lain di kebun agar biayanya efisien.",
+      text: "Pompa paket kami bergaransi 2 tahun dan pembersihan panel bisa digabung ke kunjungan perawatan PLTS lain di kebun agar biayanya efisien. Ditambah panel bergaransi performa 25 tahun, struktur biaya jangka panjangnya jauh berbeda dari pompa BBM yang servisnya tidak pernah berhenti.",
+    },
+    { type: "h2", text: "Kesalahan Umum yang Paling Mahal Saat Memilih Solar Pump" },
+    {
+      type: "p",
+      text: "Lima kesalahan ini paling sering membuat pemilik kebun menyesal — semuanya bisa dicegah lewat hitungan sederhana di muka:",
+    },
+    {
+      type: "ul",
+      items: [
+        "Mengejar HP besar tanpa menghitung total head — pompa besar pada sumur yang melampaui batas head justru menghasilkan debit kecil: dayanya habis untuk mengangkat, bukan mengalirkan.",
+        "Memasang panel di lokasi yang tampak terbuka padahal tertutup bayangan kanopi — produksi turun pelan dan sering tidak disadari sampai tanaman menunjukkan gejala kekurangan air.",
+        "Tidak membangun tangki atau embung penampung — kebutuhan malam lalu dipaksakan ke pompa yang seharusnya beristirahat; padahal penampungan adalah pengganti baterai.",
+        "Mengabaikan perubahan muka air musim kemarau — tanpa proteksi dry-run, sumur yang menyusut bisa membakar motor pompa dalam hitungan jam.",
+        "Mencampur peralatan murah tanpa controller MPPT — daya panel tidak diekstraksi optimal di pagi dan sore, sehingga debit harian jauh di bawah potensi sistem.",
+      ],
     },
     {
       type: "cta",
       text: "Butuh pompa air untuk kebun tanpa biaya BBM? Kami membantu menghitung debit, head, dan konfigurasi panel sesuai kondisi sumur Anda.",
       href: "/solar-pump",
       label: "Layanan Solar Pump untuk Kebun",
+    },
+    {
+      type: "faq",
+      intro: "Pertanyaan yang Sering Diajukan soal Solar Pump Perkebunan",
+      items: [
+        {
+          q: "Apakah solar pump tetap bekerja saat mendung atau hujan?",
+          a: "Ya, tetapi debit menurun mengikuti penyinaran. Controller MPPT tetap mengekstraksi daya pada cahaya rendah sehingga pompa berjalan pelan, bukan berhenti total; kebutuhan malam ditutup oleh air yang sudah tersimpan di tangki atau embung — itu alasan penampungan menjadi bagian penting dari desain.",
+        },
+        {
+          q: "Kenapa solar pump tidak memakai baterai seperti PLTS rumah?",
+          a: "Karena kebutuhan air dapat dijadwalkan siang dan disimpan sebagai air — menyimpan air jauh lebih murah daripada menyimpan listrik. Baterai baru masuk hitungan bila ada kebutuhan memompa malam yang benar-benar tak bisa dipindahkan ke siang.",
+        },
+        {
+          q: "Berapa garansi solar pump-nya?",
+          a: "Pompa paket kami bergaransi 2 tahun, panelnya bergaransi performa 25 tahun. Karena tidak ada mesin pembakaran, komponen yang paling butuh perhatian justru permukaan panel — cukup dibersihkan berkala.",
+        },
+        {
+          q: "Sumur saya dalam — kapasitas mana yang cocok?",
+          a: "Batas angkat per paket: 1 HP sampai 30 meter, 1,5 HP sampai 45 meter, 2 HP sampai 60 meter, 3 HP sampai 80 meter. Bila total head Anda melampauinya, survei dulu sebelum membeli — memaksakan pompa besar di sumur terlalu dalam hanya menghasilkan debit mengecewakan.",
+        },
+        {
+          q: "Apakah solar pump cocok untuk pengisian kolam ikan?",
+          a: "Sangat cocok. Pengisian rutin di siang hari berjalan seiring pola produksi panel — kolam dan embung terisi justru saat penguapan paling tinggi, dan cadangan tersimpan untuk malam.",
+        },
+        {
+          q: "Bagaimana cara memperkirakan balik modal dibanding pompa BBM?",
+          a: "Solar pump berhenti mengeluarkan biaya BBM dan servis sejak hari pertama — penghematannya seluruh pos tersebut yang tak lagi keluar. Besarannya beda tiap kebun tergantung jam operasi dan logistik BBM; survei gratis kami menghitungnya sebagai simulasi, bukan janji angka pasti.",
+        },
+      ],
     },
     {
       type: "links",
@@ -144,8 +222,24 @@ export const article: Article = {
           href: "/artikel/cara-menentukan-kapasitas-plts",
           desc: "Langkah menghitung kebutuhan sistem langkah demi langkah.",
         },
+        {
+          label: "Cara Kerja PLTS: Panduan Pemula",
+          href: "/artikel/cara-kerja-plts-panduan-pemula",
+          desc: "Dasar panel-inverter-baterai untuk memahami sistem solar pump.",
+        },
+        {
+          label: "Net Metering PLN",
+          href: "/artikel/net-metering-pln",
+          desc: "Karena tak terhubung PLN, solar pump bebas aturan ekspor-impor listrik.",
+        },
       ],
     },
   ],
-  relatedSlugs: ["plts-untuk-kebun-sawit", "cara-menentukan-kapasitas-plts", "cara-menghitung-kebutuhan-baterai"],
+  relatedSlugs: [
+    "plts-untuk-kebun-sawit",
+    "cara-menentukan-kapasitas-plts",
+    "cara-menghitung-kebutuhan-baterai",
+    "net-metering-pln",
+    "cara-kerja-plts-panduan-pemula",
+  ],
 };
