@@ -29,6 +29,13 @@ export type ArticleBlock =
       type: "links";
       intro: string;
       items: { label: string; href: string; desc?: string }[];
+    }
+  | {
+      /** Blok FAQ visible — tanya-jawab long-tail di akhir artikel. */
+      type: "faq";
+      /** Kalimat pembuka sebelum daftar pertanyaan (default bila kosong). */
+      intro?: string;
+      items: { q: string; a: string }[];
     };
 
 export type ArticleCategory =

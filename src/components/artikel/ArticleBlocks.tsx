@@ -197,6 +197,32 @@ export function ArticleBlocks({ blocks }: { blocks: ArticleBlock[] }) {
                 </Link>
               </div>
             );
+          case "faq":
+            return (
+              <section key={i} className="p-5 sm:p-6 rounded-2xl bg-card border border-border">
+                <p className="font-bold text-navy dark:text-white mb-4">
+                  {block.intro || "Pertanyaan yang Sering Diajukan"}
+                </p>
+                <div className="space-y-3">
+                  {block.items.map((item, j) => (
+                    <details
+                      key={j}
+                      className="group rounded-xl border border-border bg-muted/30 open:bg-solar/5 open:border-solar/25"
+                    >
+                      <summary className="flex items-start justify-between gap-3 cursor-pointer list-none px-4 py-3.5 text-sm font-semibold text-navy dark:text-white [&::-webkit-details-marker]:hidden">
+                        <span>{item.q}</span>
+                        <span className="mt-0.5 flex-shrink-0 text-solar transition-transform group-open:rotate-45 font-bold text-lg leading-none">
+                          +
+                        </span>
+                      </summary>
+                      <p className="px-4 pb-4 text-sm text-foreground/90 leading-relaxed">
+                        {item.a}
+                      </p>
+                    </details>
+                  ))}
+                </div>
+              </section>
+            );
           case "links":
             return (
               <div key={i} className="p-5 rounded-2xl bg-card border border-border">
