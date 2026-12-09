@@ -1,18 +1,39 @@
+import { createHash } from "crypto";
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
 /**
  * Proxy (middleware Next.js 16)
  *
- * 1. /api/: rate limiting sederhana berdasarkan IP
+ * 1. /api/: rate limiting sederhana berdasarkan IP (in-memory, per-instance)
  * 2. /kalibrasi-harga: Basic Auth (ADMIN_PASSWORD) + X-Robots-Tag noindex
  *    (halaman admin/internal tidak boleh menjadi sumber indexable content)
+ *
+ * Saat Basic Auth berhasil, proxy menyetel cookie sesi admin
+ * (`admin_session`, httpOnly). Cookie ini diverifikasi oleh
+ * POST /api/pricing agar penulisan harga ke Google Sheets tidak bisa
+ * dilakukan pihak luar yang tidak melewati Basic Auth.
  */
 
-// Simple in-memory rate limiter (per IP)
+// Simple in-memory rate limiter (per IP, per instance)
 const rateLimitMap = new Map<string, { count: number; resetTime: number }>();
 const RATE_LIMIT_WINDOW = 60_000; // 1 minute
 const RATE_LIMIT_MAX = 30; // 30 requests per minute
+
+/** Nama cookie sesi admin (httpOnly, diverifikasi di /api/pricing POST). */
+export const ADMIN_SESSION_COOKIE = "admin_session";
+/** Umur sesi admin: 8 jam (selaras durasi kerja kalibrasi harga). */
+const ADMIN_SESSION_MAX_AGE = 60 * 60 * 8;
+
+/**
+ * Token sesi admin = sha256(ADMIN_PASSWORD).
+ * Token, bukan password mentah, yang disimpan di cookie — password
+ * tidak pernah keluar dari server. Ganti ADMIN_PASSWORD otomatis
+ * membatalkan semua sesi lama.
+ */
+export function adminSessionToken(adminPassword: string): string {
+  return createHash("sha256").update(adminPassword).digest("hex");
+}
 
 function isRateLimited(ip: string): boolean {
   const now = Date.now();
@@ -27,9 +48,10 @@ function isRateLimited(ip: string): boolean {
   return entry.count > RATE_LIMIT_MAX;
 }
 
-// Clean up old rate limit entries periodically
+// Clean up old rate limit entries periodically.
+// unref() agar timer ini tidak menahan event loop saat proses ingin keluar.
 if (typeof setInterval !== "undefined") {
-  setInterval(() => {
+  const cleanup = setInterval(() => {
     const now = Date.now();
     for (const [key, entry] of rateLimitMap.entries()) {
       if (now > entry.resetTime) {
@@ -37,6 +59,7 @@ if (typeof setInterval !== "undefined") {
       }
     }
   }, 60_000);
+  if (typeof cleanup.unref === "function") cleanup.unref();
 }
 
 /** Validasi Authorization: Basic (username apa pun, password = ADMIN_PASSWORD). */
@@ -64,6 +87,20 @@ function unauthorizedResponse() {
       "X-Robots-Tag": "noindex, nofollow",
     },
   });
+}
+
+/** Response lanjut + noindex + cookie sesi admin (httpOnly). */
+function adminGrantedResponse(adminPassword: string) {
+  const res = NextResponse.next();
+  res.headers.set("X-Robots-Tag", "noindex, nofollow");
+  res.cookies.set(ADMIN_SESSION_COOKIE, adminSessionToken(adminPassword), {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    path: "/",
+    maxAge: ADMIN_SESSION_MAX_AGE,
+  });
+  return res;
 }
 
 export function proxy(request: NextRequest) {
@@ -107,9 +144,8 @@ export function proxy(request: NextRequest) {
       return unauthorizedResponse();
     }
 
-    const res = NextResponse.next();
-    res.headers.set("X-Robots-Tag", "noindex, nofollow");
-    return res;
+    // Basic Auth valid → set cookie sesi admin untuk /api/pricing POST.
+    return adminGrantedResponse(adminPassword);
   }
 
   return NextResponse.next();
