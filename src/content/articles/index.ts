@@ -1,9 +1,15 @@
 import type { Article } from "./types";
 import { article as hargaPanelSuryaFaktorBiaya } from "./harga-panel-surya-jambi-faktor-biaya";
+import { article as caraKerjaPltsPanduanPemula } from "./cara-kerja-plts-panduan-pemula";
 import { article as biayaPasangPltsRumah } from "./biaya-pasang-plts-rumah-jambi";
 import { article as berapaKwpPanelSuryaUntukRumah } from "./berapa-kwp-panel-surya-untuk-rumah";
 import { article as pltsHybridVsOffGrid } from "./plts-hybrid-vs-off-grid";
 import { article as potensiEnergiSuryaJambi } from "./potensi-energi-surya-jambi";
+import { article as pltsUntukBisnisDanUmkm } from "./plts-untuk-bisnis-dan-umkm";
+import { article as sewaPltsJambi } from "./sewa-plts-jambi";
+import { article as pltsUntukMasjid } from "./plts-untuk-masjid";
+import { article as netMeteringPln } from "./net-metering-pln";
+import { article as pltsEvCharging } from "./plts-ev-charging";
 import { article as pltsUntukKebunSawit } from "./plts-untuk-kebun-sawit";
 import { article as solarPumpUntukPerkebunan } from "./solar-pump-untuk-perkebunan";
 import { article as pjutsUntukJalanDesa } from "./pjuts-untuk-jalan-desa-dan-perkebunan";
@@ -15,13 +21,21 @@ import { article as penyebabProduksiPltsTurun } from "./penyebab-produksi-plts-t
 
 export type { Article, ArticleBlock, ArticleCategory } from "./types";
 
-/** Registry seluruh artikel Knowledge Center. Urutan = urutan tampil di /artikel. */
+/** Registry seluruh artikel Knowledge Center. Urutan = urutan tampil di /artikel.
+ * 2026-12-10: 6 artikel baru ditambahkan (Task 35) — pemula di awal sebagai pintu
+ * masuk, lalu kelompok biaya → regulasi → EV → kebun → panduan teknis lanjutan. */
 export const articles: Article[] = [
+  caraKerjaPltsPanduanPemula,
   hargaPanelSuryaFaktorBiaya,
   biayaPasangPltsRumah,
   berapaKwpPanelSuryaUntukRumah,
   pltsHybridVsOffGrid,
   potensiEnergiSuryaJambi,
+  pltsUntukBisnisDanUmkm,
+  sewaPltsJambi,
+  pltsUntukMasjid,
+  netMeteringPln,
+  pltsEvCharging,
   pltsUntukKebunSawit,
   solarPumpUntukPerkebunan,
   pjutsUntukJalanDesa,
