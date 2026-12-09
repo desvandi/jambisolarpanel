@@ -131,7 +131,7 @@ export const article: Article = {
         },
         {
           q: "Atap saya kecil — apakah masih bisa sewa?",
-          a: "Paket 1-3 kWp hanya butuh 2-5 panel (masing-masing 650 Wp), yang umumnya muat di sebagian atap rumah. Jika atap benar-benar terbatas, tersedia opsi kanopi carport sebagai titik pemasangan alternatif. survei gratis akan menilai kelayakannya sebelum kontrak.",
+          a: "Paket 1-3 kWp hanya butuh 2-5 panel (masing-masing 650 Wp), yang umumnya muat di sebagian atap rumah. Jika atap benar-benar terbatas, tersedia opsi kanopi carport sebagai titik pemasangan alternatif. Survei gratis akan menilai kelayakannya sebelum kontrak.",
         },
       ],
     },
