@@ -4,22 +4,26 @@ export const article: Article = {
   slug: "biaya-pasang-plts-rumah-jambi",
   title: "Biaya Pasang PLTS Rumah di Jambi: Komponen Biaya & Cara Menghitungnya",
   description:
-    "Rincian komponen biaya pasang PLTS rumah di Jambi — panel, inverter, baterai, instalasi — plus cara menghitung kebutuhan dan estimasi balik modalnya.",
+    "Biaya pasang PLTS rumah di Jambi: rincian komponen, tiga langkah hitung kebutuhan, simulasi biaya untuk tiga profil rumah, dan estimasi balik modalnya.",
   category: "Biaya & Harga",
   date: "2026-09-23",
   // 2026-09-24: label asumsi skenario tarif + pemanfaatan energi (audit Round 8).
-  updated: "2026-09-24",
-  readingMinutes: 8,
+  // 2026-12-10: pendalaman konten — tambah tabel simulasi tiga profil rumah,
+  // bagian alternatif anggaran (mulai tanpa baterai / sewa), blok FAQ, tautan
+  // baru (sewa PLTS, panduan pemula), acuan tarif tunggal Rp 1.444,7/kWh.
+  updated: "2026-12-10",
+  readingMinutes: 10,
   keyTakeaways: [
-    "Biaya pasang PLTS mencakup panel, inverter, baterai (opsional), mounting, kabel, proteksi, serta jasa survei dan instalasi — bukan hanya harga panel.",
+    "Biaya pasang PLTS mencakup panel, inverter, baterai (opsional), mounting, kabel, proteksi, serta jasa survei dan instalasi — paket rumah 1,3–5,2 kWp berharga Rp 31,3–76,6 juta, sudah termasuk PPN 11%.",
     "Mulai dari audit beban: kalikan daya tiap perangkat dengan jam pemakaian untuk mendapat kebutuhan kWh per hari, lalu bagi 3 untuk mendapat kWp.",
     "Rumah dengan daya 900 VA umumnya cukup paket 1,3–3,25 kWp; daya 1300–2200 VA cocok dengan 3,25–5,2 kWp.",
-    "Estimasi simulasi balik modal PLTS rumah tangga 9–11 tahun (asumsi skenario kenaikan tarif PLN 6% per tahun dan pemanfaatan energi 80%), sementara panel bergaransi performa 25 tahun.",
+    "Baterai LiFePO4 4,8 kWh dihargai Rp 18,7 juta per unit — bisa ditunda dan ditambah bertahap pada sistem hybrid, atau diganti skema sewa bila anggaran terbatas.",
+    "Simulasi balik modal PLTS rumah tangga 2,6–5,2 kWp ± 9–11 tahun (profil campuran + baterai), sementara panel bergaransi performa 25 tahun.",
   ],
   blocks: [
     {
       type: "p",
-      text: "Berapa biaya pasang PLTS untuk rumah di Jambi? Ini pertanyaan pertama yang muncul di hampir setiap diskusi dengan pemilik rumah — dan jawabannya selalu bergantung pada dua hal: berapa besar listrik yang Anda pakai, dan konfigurasi sistem seperti apa yang Anda pilih. Yang bisa dijelaskan dengan pasti adalah struktur biayanya: dari komponen apa saja yang Anda bayar, bagaimana cara menghitung kebutuhan, hingga kira-kira kapan investasi kembali modal. Artikel ini membahas semuanya langkah demi langkah.",
+      text: "Berapa biaya pasang PLTS untuk rumah di Jambi? Ini pertanyaan pertama yang muncul di hampir setiap diskusi dengan pemilik rumah — dan jawaban yang jujur selalu bergantung pada dua hal: berapa besar listrik yang Anda pakai, dan konfigurasi sistem seperti apa yang Anda pilih. Sebagai gambaran, paket rumah tangga di katalog kami bergerak dari Rp 31,3 juta (1,3 kWp) hingga Rp 76,6 juta (5,2 kWp) — sudah termasuk PPN dan instalasi. Yang bisa dijelaskan dengan pasti adalah struktur biayanya: komponen apa saja yang Anda bayar, cara menghitung kebutuhan, dan kapan kira-kira investasi kembali modal — dibahas di artikel ini langkah demi langkah, lengkap simulasi tiga profil rumah.",
     },
     { type: "h2", text: "Yang Anda Bayar: Rincian Komponen Biaya" },
     {
@@ -43,7 +47,7 @@ export const article: Article = {
         ],
         [
           "Baterai LiFePO4 48V 100Ah",
-          "4,8 kWh per unit; untuk kebutuhan malam hari dan backup saat listrik padam",
+          "4,8 kWh per unit (Rp 18,7 juta); untuk kebutuhan malam hari dan backup saat listrik padam",
           "Opsional pada sistem hybrid — bisa ditambah belakangan",
         ],
         [
@@ -90,22 +94,41 @@ export const article: Article = {
     { type: "h2", text: "Langkah 2: Konversi Kebutuhan menjadi Kapasitas (kWp)" },
     {
       type: "p",
-      text: "Di Jambi, 1 kWp panel menghasilkan sekitar 3 kWh per hari — dari PSH 3,75 jam dikali efisiensi sistem 80%. Maka kapasitas yang dibutuhkan = kebutuhan harian dibagi 3. Dari contoh di atas: 5,5 kWh ÷ 3 ≈ 1,83 kWp, dibulatkan ke paket terdekat di atasnya yaitu 2,6 kWp (4 panel 650 Wp). Sebagai patokan umum: rumah 900 VA cukup dengan paket 1,3–3,25 kWp, sementara 1300–2200 VA umumnya cocok dengan 3,25–5,2 kWp.",
+      text: "Di Jambi, 1 kWp panel menghasilkan sekitar 3 kWh per hari — dari parameter desain PSH 3,75 jam dikali efisiensi sistem 80%. Maka kapasitas yang dibutuhkan = kebutuhan harian dibagi 3. Dari contoh di atas: 5,5 kWh ÷ 3 ≈ 1,83 kWp, dibulatkan ke paket terdekat di atasnya yaitu 2,6 kWp (4 panel 650 Wp). Sebagai patokan umum: rumah 900 VA cukup dengan paket 1,3–3,25 kWp, sementara 1300–2200 VA umumnya cocok dengan 3,25–5,2 kWp.",
     },
     { type: "h2", text: "Langkah 3: Putuskan Kebutuhan Baterai" },
     {
       type: "p",
-      text: "Baterai adalah komponen dengan pengaruh biaya terbesar setelah panel. Pada sistem hybrid, Anda bebas memilih: tanpa baterai (surya memasok siang hari, PLN mengambil alih malam hari), atau dengan baterai untuk menikmati listrik surya di malam hari sekaligus backup saat PLN padam. Kapasitas dihitung per unit 4,8 kWh (LiFePO4 48V 100Ah); sebagai acuan, kebutuhan baterai pada sistem hybrid umumnya sekitar kWp × 3,75 jam, dibulatkan ke kelipatan 4,8 kWh. Karena baterai LiFePO4 aman digunakan hingga kedalaman pelepasan (DoD) 80–90%, kapasitas terpakai per unit sekitar 3,8–4,3 kWh.",
+      text: "Baterai adalah komponen dengan pengaruh biaya terbesar setelah panel — Rp 18,7 juta per unit 4,8 kWh. Pada sistem hybrid, Anda bebas memilih: tanpa baterai (surya memasok siang hari, PLN mengambil alih malam hari), atau dengan baterai untuk menikmati listrik surya di malam hari sekaligus backup saat PLN padam. Kapasitas dihitung per unit 4,8 kWh (LiFePO4 48V 100Ah); sebagai acuan, kebutuhan baterai pada sistem hybrid umumnya sekitar kWp × 3,75 jam, dibulatkan ke kelipatan 4,8 kWh. Karena baterai LiFePO4 aman digunakan hingga kedalaman pelepasan (DoD) 80–90%, kapasitas terpakai per unit sekitar 3,8–4,3 kWh.",
     },
     {
       type: "note",
       title: "Bisa mulai tanpa baterai?",
-      text: "Bisa. Sistem hybrid dirancang moduler — pasang panel dan inverter lebih dulu, lalu tambahkan unit baterai 4,8 kWh kapan pun anggaran tersedia tanpa membongkar instalasi utama.",
+      text: "Bisa. Sistem hybrid dirancang moduler — pasang panel dan inverter lebih dulu, lalu tambahkan unit baterai 4,8 kWh (Rp 18,7 juta per unit) kapan pun anggaran tersedia tanpa membongkar instalasi utama.",
+    },
+    { type: "h2", text: "Simulasi Biaya untuk Tiga Profil Rumah" },
+    {
+      type: "p",
+      text: "Supaya struktur biaya terasa nyata, berikut simulasi untuk tiga profil rumah yang paling sering kami temui — estimasi produksi memakai parameter desain 1 kWp ± 3 kWh/hari (angka simulasi):",
+    },
+    {
+      type: "table",
+      caption: "Simulasi biaya pasang PLTS untuk tiga profil rumah (harga sudah termasuk PPN dan instalasi)",
+      headers: ["Profil Rumah", "Konsumsi Listrik", "Paket Terdekat", "Harga Terpasang", "Estimasi Produksi/Hari"],
+      rows: [
+        ["Rumah 900 VA — satu AC (contoh audit di atas)", "± 5,5 kWh/hari", "2,6 kWp (4 panel)", "Rp 43,9 juta", "± 7,8 kWh"],
+        ["Rumah 1300 VA — dua AC", "± 9 kWh/hari", "3,25 kWp (5 panel)", "Rp 50,2 juta", "± 9,8 kWh"],
+        ["Rumah 2200 VA — keluarga besar, pompa air", "± 14 kWh/hari", "5,2 kWp (8 panel)", "Rp 76,6 juta", "± 15,6 kWh"],
+      ],
+    },
+    {
+      type: "p",
+      text: "Pada ketiganya estimasi produksi melebihi konsumsi harian — pembulatan ke atas memang disengaja. Berapa yang menjadi penghematan dihitung dengan rumus kami: min(produksi surya, pemakaian) × tingkat pemanfaatan (50–90% sesuai profil beban) × tarif listrik. Contoh rumah 900 VA di atas dengan profil campuran (pemanfaatan 80%) dan tarif acuan Rp 1.444,7/kWh: min(7,8; 5,5) × 0,8 × Rp 1.444,7 ≈ Rp 6.357 per hari atau ± Rp 190 ribu per bulan — simulasi yang bisa Anda cek ulang sendiri.",
     },
     { type: "h2", text: "Estimasi Penghematan dan Balik Modal" },
     {
       type: "p",
-      text: "Dengan tarif acuan PLN Rp1.352/kWh (R-1/900 VA) hingga Rp1.444,70/kWh (R-1/1300 VA ke atas), rumah contoh di atas yang mengalihkan 5,5 kWh per hari ke surya menghemat sekitar Rp7.400–8.000 per hari, atau kira-kira Rp223.000–238.000 per bulan. Estimasi internal kami — dengan asumsi skenario kenaikan tarif listrik 6% per tahun (asumsi simulasi, bukan rata-rata historis PLN) dan pemanfaatan energi 80% (profil campuran + baterai) — menunjukkan balik modal PLTS rumah tangga tercapai dalam 9–11 tahun, sementara panelnya sendiri bergaransi performa 25 tahun. Artinya, lebih dari separuh masa garansi panel menghasilkan listrik dengan biaya operasional sangat rendah — perawatan berkala seperti pembersihan panel tetap perlu dianggarkan. Untuk usaha dengan beban siang hari besar (pemanfaatan hingga 90%), simulasi balik modalnya sekitar 8–9 tahun.",
+      text: "Pada tarif acuan Rp 1.444,7/kWh (R-1 1300 VA ke atas, non-subsidi), rumah 2200 VA pada profil yang sama menghemat lebih besar: min(14; 15,6) × 0,8 × Rp 1.444,7 ≈ Rp 485 ribu per bulan. Simulasi internal kami menunjukkan balik modal PLTS rumah tangga 2,6–5,2 kWp tercapai dalam ± 9–11 tahun pada profil beban campuran plus baterai — sementara panelnya sendiri bergaransi performa 25 tahun. Artinya, lebih dari separuh masa garansi panel menghasilkan listrik dengan biaya operasional sangat rendah — perawatan berkala seperti pembersihan panel tetap perlu dianggarkan. Untuk usaha dengan beban siang hari besar (pemanfaatan hingga 90%), simulasi balik modalnya sekitar 8–9 tahun.",
     },
     {
       type: "note",
@@ -117,6 +140,11 @@ export const article: Article = {
       type: "p",
       text: "PLTS nyaris tanpa biaya operasional: tidak ada bahan bakar dan sedikit komponen bergerak. Yang perlu dianggarkan hanyalah pembersihan panel secara berkala — terutama di musim hujan Jambi saat debu dan lumut lebih cepat menempel — serta pemeriksaan berkala untuk memastikan produksi tetap optimal. Pekerjaan semacam ini bisa Anda lakukan sendiri atau memanfaatkan layanan maintenance khusus PLTS.",
     },
+    { type: "h2", text: "Kalau Anggaran Belum Cukup: Mulai Tanpa Baterai atau Sewa" },
+    {
+      type: "p",
+      text: "Tidak semua pemilik rumah siap mengeluarkan Rp 43,9 juta sekaligus — dan itu tidak harus menjadi penghalang. Ada dua jalan yang tetap masuk akal. Pertama, mulai hybrid tanpa baterai: panel dan inverter dipasang lebih dulu, lalu unit baterai 4,8 kWh (Rp 18,7 juta) ditambahkan belakangan sesuai anggaran — tanpa membongkar instalasi utama. Kedua, sewa: tersedia mulai Rp 875 ribu per bulan untuk 1 kWp dengan biaya instalasi awal Rp 2 juta (tier 1–3 kWp) yang bisa dicicil dua bulan, kontrak minimum 12 bulan, maintenance ditanggung penyedia, dan opsi dual-mode sewa-ke-beli — dibahas tuntas di artikel Sewa PLTS Jambi.",
+    },
     { type: "h2", text: "Cara Mendapatkan Angka Akurat untuk Rumah Anda" },
     {
       type: "p",
@@ -127,6 +155,36 @@ export const article: Article = {
       text: "Lihat daftar paket PLTS rumah tangga beserta kapasitas dan rincian harganya — semuanya sudah termasuk PPN, survei, instalasi, dan garansi resmi.",
       href: "/harga-panel-surya-jambi",
       label: "Lihat Harga Paket PLTS Jambi",
+    },
+    {
+      type: "faq",
+      intro: "Pertanyaan yang Sering Diajukan soal Biaya Pasang PLTS Rumah",
+      items: [
+        {
+          q: "Berapa total biaya pasang PLTS untuk rumah di Jambi?",
+          a: "Paket rumah tangga berkisar Rp 31,3 juta (1,3 kWp / 2 panel) hingga Rp 76,6 juta (5,2 kWp / 8 panel) — sudah termasuk PPN 11%, survei, instalasi, commissioning, dan garansi. Kapasitas yang tepat ditentukan konsumsi kWh harian rumah Anda, bukan daya langganan semata.",
+        },
+        {
+          q: "Apakah saya harus membeli baterai sejak awal?",
+          a: "Tidak, bila memilih sistem hybrid. Baterai bisa ditambah belakangan per unit 4,8 kWh (Rp 18,7 juta per unit, garansi 5–10 tahun) tanpa membongkar instalasi utama. Sebaliknya, pada sistem off-grid baterai wajib sejak awal karena tidak ada jaringan PLN sebagai cadangan.",
+        },
+        {
+          q: "Berapa penghematan bulanan yang realistis?",
+          a: "Rumus kami: min(produksi surya, pemakaian) × tingkat pemanfaatan (50–90% sesuai profil beban) × tarif. Untuk rumah 900 VA dengan profil campuran, simulasi menunjukkan ± Rp 190 ribu per bulan. Angka aktual bergantung pola pemakaian dan kondisi atap Anda — survei memberi angka yang spesifik.",
+        },
+        {
+          q: "Apakah tagihan PLN bisa nol setelah PLTS terpasang?",
+          a: "Pada sistem hybrid, PLN tetap terhubung sebagai cadangan, jadi tagihan biasanya tinggal menutup kebutuhan malam hari dan sisa pemakaian. Sejak Permen ESDM No. 2/2024, kelebihan energi yang dikirim ke jaringan juga tidak lagi diperhitungkan untuk pelanggan PLTS atap baru — detailnya kami bahas di artikel Net Metering PLN.",
+        },
+        {
+          q: "Berapa lama investasi balik modal?",
+          a: "Simulasi internal menunjukkan ± 9–11 tahun untuk rumah 2,6–5,2 kWp pada profil beban campuran plus baterai. Karena panel bergaransi performa 25 tahun, sebagian besar masa pakai setelah balik modal menghasilkan listrik dengan biaya operasional sangat rendah.",
+        },
+        {
+          q: "Apakah ada biaya tersembunyi setelah pemasangan?",
+          a: "Tidak ada bahan bakar dan biaya operasional rutin. Yang perlu dianggarkan hanya perawatan — utamanya pembersihan panel, khususnya di musim hujan. Instalasi kami sendiri digaransi pekerjaan 2 tahun, dan panel, inverter, serta baterai punya garansi produk masing-masing.",
+        },
+      ],
     },
     {
       type: "links",
@@ -143,6 +201,16 @@ export const article: Article = {
           desc: "Mengapa harga PLTS berbeda-beda dan cara membaca penawaran",
         },
         {
+          label: "Sewa PLTS Jambi: Listrik Surya Tanpa Investasi Awal Besar",
+          href: "/artikel/sewa-plts-jambi",
+          desc: "Alternatif bila beli di depan belum memungkinkan",
+        },
+        {
+          label: "Cara Kerja PLTS: Panduan Pemula",
+          href: "/artikel/cara-kerja-plts-panduan-pemula",
+          desc: "Pahami alur energi PLTS sebelum berinvestasi",
+        },
+        {
           label: "Layanan Maintenance PLTS",
           href: "/maintenance",
           desc: "Perawatan berkala agar produksi panel tetap optimal",
@@ -154,5 +222,6 @@ export const article: Article = {
     "harga-panel-surya-jambi-faktor-biaya",
     "berapa-kwp-panel-surya-untuk-rumah",
     "plts-hybrid-vs-off-grid",
+    "sewa-plts-jambi",
   ],
 };

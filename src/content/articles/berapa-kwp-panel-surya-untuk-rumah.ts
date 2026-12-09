@@ -4,22 +4,26 @@ export const article: Article = {
   slug: "berapa-kwp-panel-surya-untuk-rumah",
   title: "Berapa kWp Panel Surya untuk Rumah? Panduan Menghitung Kebutuhan",
   description:
-    "Cara menghitung kebutuhan kWp panel surya untuk rumah: audit beban perangkat, rumus konversi kWh ke kWp, dan padanannya dengan paket PLTS yang tersedia.",
+    "Berapa kWp panel surya untuk rumah? Hitung dari konsumsi kWh harian ÷ 3 — lengkap tabel daya perangkat, contoh hitungan tiga profil rumah, dan padanan paket.",
   category: "Panduan Teknis",
   date: "2026-09-23",
   // 2026-09-24: label asumsi skenario tarif + pemanfaatan energi (audit Round 8).
-  updated: "2026-09-24",
-  readingMinutes: 7,
+  // 2026-12-10: pendalaman konten — tambah tabel contoh hitungan tiga profil
+  // rumah, bagian kesalahan umum menentukan kapasitas, blok FAQ, tautan baru
+  // (kalkulator PLTS, panduan pemula).
+  updated: "2026-12-10",
+  readingMinutes: 9,
   keyTakeaways: [
     "Kapasitas PLTS rumah ditentukan oleh konsumsi listrik harian (kWh), bukan oleh luas atap atau daya langganan semata.",
-    "Di Jambi, 1 kWp menghasilkan sekitar 3 kWh per hari — dari PSH 3,75 jam dikali efisiensi sistem 80%.",
+    "Di Jambi, 1 kWp menghasilkan sekitar 3 kWh per hari — dari parameter desain PSH 3,75 jam dikali efisiensi sistem 80%.",
     "Rumus cepat: kebutuhan kWp = kWh harian ÷ 3, lalu bulatkan ke atas ke paket terdekat.",
-    "Rumah dengan daya 900 VA umumnya cukup paket 1,3–3,25 kWp; daya 1300–2200 VA biasanya cocok dengan 3,25–5,2 kWp.",
+    "Rumah dengan daya 900 VA umumnya cukup paket 1,3–3,25 kWp; daya 1300–2200 VA biasanya cocok dengan 3,25–5,2 kWp; 3500–5500 VA dengan 5,2–7,15 kWp.",
+    "Kapasitas panel hanyalah satu sisi: inverter harus menutup beban puncak, dan rencana masa depan (AC baru, pompa, mobil listrik) sebaiknya masuk hitungan sejak awal.",
   ],
   blocks: [
     {
       type: "p",
-      text: "Berapa kWp panel surya yang dibutuhkan rumah saya? Pertanyaan ini hampir selalu menjadi pembuka dalam konsultasi PLTS — dan jawabannya tidak bisa satu angka untuk semua rumah. Kapasitas yang tepat ditentukan oleh konsumsi listrik harian Anda, bukan luas atap, bukan pula daya langganan semata. Kabar baiknya, menghitungnya tidak sulit: cukup tiga langkah yang bisa Anda kerjakan sendiri di rumah.",
+      text: "Berapa kWp panel surya yang dibutuhkan rumah saya? Pertanyaan ini hampir selalu menjadi pembuka dalam konsultasi PLTS — dan jawabannya tidak bisa satu angka untuk semua rumah. Kapasitas yang tepat ditentukan oleh konsumsi listrik harian Anda, bukan luas atap, bukan pula daya langganan semata. Rumah tetangga Anda yang terlihat serupa bisa saja membutuhkan kapasitas dua kali lipat karena pola pemakaiannya berbeda. Kabar baiknya, menghitungnya tidak sulit: cukup tiga langkah yang bisa Anda kerjakan sendiri di rumah — dan di akhir artikel kami sediakan contoh hitungan lengkap untuk tiga profil rumah yang berbeda.",
     },
     { type: "h2", text: "Beda kWp dan kWh: Pahami Dulu Ini" },
     {
@@ -69,6 +73,25 @@ export const article: Article = {
         "Tujuan pemasangan: menutup seluruh tagihan atau hanya sebagian? Sistem hybrid bisa dirancang bertahap mengikuti anggaran.",
       ],
     },
+    { type: "h2", text: "Contoh Hitungan: Tiga Profil Rumah yang Berbeda" },
+    {
+      type: "p",
+      text: "Supaya rumusnya makin melekat, berikut contoh hitungan untuk tiga profil rumah yang paling sering kami temui — dari rumah kecil 900 VA sampai rumah keluarga besar 2200 VA:",
+    },
+    {
+      type: "table",
+      caption: "Contoh hitungan kebutuhan kWp untuk tiga profil rumah (produksi memakai parameter desain 1 kWp ± 3 kWh/hari)",
+      headers: ["Profil Rumah", "Konsumsi/Hari", "Hitungan", "Paket Terdekat", "Estimasi Produksi"],
+      rows: [
+        ["Rumah 900 VA — satu AC, kulkas, pompa", "± 5,5 kWh", "5,5 ÷ 3 ≈ 1,83 kWp", "2,6 kWp (4 panel)", "± 7,8 kWh/hari"],
+        ["Rumah 1300 VA — dua AC, keluarga kecil", "± 9 kWh", "9 ÷ 3 = 3 kWp", "3,25 kWp (5 panel)", "± 9,8 kWh/hari"],
+        ["Rumah 2200 VA — tiga AC, pompa, keluarga besar", "± 14 kWh", "14 ÷ 3 ≈ 4,67 kWp", "5,2 kWp (8 panel)", "± 15,6 kWh/hari"],
+      ],
+    },
+    {
+      type: "p",
+      text: "Harga paketnya berturut-turut Rp 43,9 juta, Rp 50,2 juta, dan Rp 76,6 juta — sudah termasuk PPN 11% dan instalasi. Perhatikan polanya: pada ketiga profil, estimasi produksi paket selalu berada sedikit di atas konsumsi harian, karena pembulatan ke atas memang disengaja — lebih aman sedikit berlebih daripada terus kekurangan. Untuk mempercepat hitungan seperti di atas tanpa kertas-kertas, Anda juga bisa memakai kalkulator PLTS kami.",
+    },
     { type: "h2", text: "Padanan Daya PLN dengan Kapasitas PLTS" },
     {
       type: "p",
@@ -91,7 +114,22 @@ export const article: Article = {
     { type: "h2", text: "Jangan Terlewat: Kapasitas Inverter dan Baterai" },
     {
       type: "p",
-      text: "Kapasitas inverter harus mampu memikul beban puncak yang menyala bersamaan, bukan sekadar mengikuti kWp panel. Untuk rumah satu fase tersedia inverter hybrid kelas 3,6/6/8/10 kW; beban besar atau instalasi tiga fase memakai kelas 10/15/20 kW. Sementara itu baterai — jika Anda menginginkan backup malam hari — dihitung dari kebutuhan malam dibagi kedalaman pelepasan (DoD) baterai LiFePO4 80–90%, dalam satuan unit 4,8 kWh. Perhitungan lengkapnya kami bahas di artikel Cara Menghitung Kebutuhan Baterai.",
+      text: "Kapasitas inverter harus mampu memikul beban puncak yang menyala bersamaan, bukan sekadar mengikuti kWp panel. Untuk rumah satu fase tersedia inverter hybrid kelas 3,6/6/8/10 kW; beban besar atau instalasi tiga fase memakai kelas 10/15/20 kW. Sementara itu baterai — jika Anda menginginkan backup malam hari — dihitung dari kebutuhan malam dibagi kedalaman pelepasan (DoD) baterai LiFePO4 80–90%, dalam satuan unit 4,8 kWh (Rp 18,7 juta per unit). Perhitungan lengkapnya kami bahas di artikel Cara Menghitung Kebutuhan Baterai.",
+    },
+    { type: "h2", text: "Kesalahan Umum dalam Menentukan Kapasitas PLTS" },
+    {
+      type: "p",
+      text: "Lima kesalahan berikut paling sering membuat hasil hitungan meleset dari kebutuhan nyata — dan semuanya mudah dihindari:",
+    },
+    {
+      type: "ul",
+      items: [
+        "Menyamakan daya langganan dengan konsumsi — 1300 VA bukan berarti memakai 1,3 kWh setiap jam; yang menentukan kapasitas PLTS adalah kWh yang benar-benar terpakai per hari.",
+        "Menghitung hanya beban siang atau hanya malam — audit harus menutup 24 jam penuh, termasuk kulkas yang bekerja siklik seharian dan lampu yang menyala di malam hari.",
+        "Mengabaikan rencana masa depan — menambah AC, pompa air, atau beralih ke mobil listrik sebaiknya masuk hitungan sejak awal, karena menambah kapasitas kemudian umumnya lebih mahal per kWp daripada sekali pasang.",
+        "Memaksakan kapasitas melebihi atap — bila luas atap terbatas, opsi carport atau kanopi dan penataan prioritas beban harus masuk desain sejak survei, bukan setelah panel dibeli.",
+        "Lupa bahwa inverter menentukan beban puncak — jumlah panel yang banyak tidak serta-merta berarti seluruh rumah bisa menyala bersamaan; kapasitas inverter (3,6–10 kW satu fase) mengikuti total beban serentak, dan baterai menutup kebutuhan malam.",
+      ],
     },
     { type: "h2", text: "Dari Hitungan ke Paket yang Tersedia" },
     {
@@ -103,6 +141,32 @@ export const article: Article = {
       text: "Sudah punya angka kebutuhan kWh rumah Anda? Bandingkan dengan daftar paket PLTS rumah tangga kami — kapasitas, jumlah panel, dan harganya tercantum lengkap, sudah termasuk PPN serta instalasi.",
       href: "/harga-panel-surya-jambi",
       label: "Lihat Harga Paket PLTS Jambi",
+    },
+    {
+      type: "faq",
+      intro: "Pertanyaan yang Sering Diajukan soal Kebutuhan kWp Panel Surya",
+      items: [
+        {
+          q: "Cukupkah 1 kWp untuk rumah saya?",
+          a: "1 kWp menghasilkan ± 3 kWh per hari (parameter desain kami untuk Jambi) — cukup untuk beban ringan seperti lampu, kipas, TV, dan charger. Rumah dengan AC yang menyala berjam-jam umumnya butuh minimal 2,6 kWp; lakukan audit beban untuk memastikannya.",
+        },
+        {
+          q: "Apakah daya langganan PLN harus dinaikkan saat memasang PLTS?",
+          a: "Tidak perlu. Sistem hybrid dipasang di sisi beban rumah dan bekerja berdampingan dengan PLN — surya memasok siang hari, PLN tetap mengisi malam hari. Daya langganan Anda tetap berfungsi sebagaimana adanya untuk kebutuhan malam dan cuaca buruk.",
+        },
+        {
+          q: "Bolehkah kapasitas PLTS melebihi daya langganan PLN?",
+          a: "Boleh — kWp mengukur kapasitas pembangkit, bukan daya tarik dari jaringan. Produksi surya langsung memasok peralatan rumah saat itu, sehingga tidak menambah beban pada langganan. Yang menjaga keamanan adalah pemilihan inverter dan proteksi yang sesuai standar instalasi.",
+        },
+        {
+          q: "Lebih baik sedikit kekurangan atau kelebihan kapasitas?",
+          a: "Sedikit lebih besar hampir selalu lebih aman: produksi menurun saat mendung dan kebutuhan cenderung bertambah seiring waktu (AC baru, perangkat tambahan). Kelebihan yang besar tanpa baterai hanya terbuang karena tidak terpakai — karenanya audit beban tetap menjadi titik awal terbaik.",
+        },
+        {
+          q: "Bagaimana kalau atap saya tidak cukup luas?",
+          a: "Paket kecil seperti 1,3 kWp hanya membutuhkan 2 panel 650 Wp yang muat di sebagian atap rumah. Bila kebutuhan lebih besar dari luas atap, tersedia opsi kanopi carport sebagai titik pemasangan alternatif — survei lokasi akan menilai kelayakan dan tata letak terbaiknya.",
+        },
+      ],
     },
     {
       type: "links",
@@ -123,6 +187,16 @@ export const article: Article = {
           href: "/artikel/biaya-pasang-plts-rumah-jambi",
           desc: "Rincian komponen biaya dan estimasi balik modal",
         },
+        {
+          label: "Kalkulator PLTS",
+          href: "/kalkulator-plts",
+          desc: "Hitung cepat kebutuhan kapasitas dan estimasi biaya sistem",
+        },
+        {
+          label: "Cara Kerja PLTS: Panduan Pemula",
+          href: "/artikel/cara-kerja-plts-panduan-pemula",
+          desc: "Pahami alur energi sistem sebelum menentukan kapasitas",
+        },
       ],
     },
   ],
@@ -130,5 +204,6 @@ export const article: Article = {
     "biaya-pasang-plts-rumah-jambi",
     "cara-menghitung-kebutuhan-baterai",
     "berapa-produksi-1-kwp-panel-surya",
+    "cara-kerja-plts-panduan-pemula",
   ],
 };
