@@ -1,4 +1,6 @@
-import { evPackages, evAssumptions, formatTariffLabel } from "@/lib/pricing-ev";
+import { evPackages, evAssumptions, formatTariffLabel, applyEvCapacity } from "@/lib/pricing-ev";
+import { applyEvPriceOverrides } from "@/lib/package-prices";
+import { getServerPricing } from "@/lib/server-pricing";
 import { formatRp, formatRpShort } from "@/lib/pricing";
 import { WARRANTY_CONFIG } from "@/lib/methodology";
 import { MessageCircle, Car, Battery, Leaf, Zap, Shield, CheckCircle } from "lucide-react";
@@ -48,7 +50,16 @@ const benefits = [
   },
 ];
 
-export default function EVChargingPage() {
+export const revalidate = 60;
+
+export default async function EVChargingPage() {
+  // Kapasitas paket EV mengikuti wattase panel di Spreadsheet; harga
+  // final per paket (tab "Packages") menang atas harga statis kode.
+  const pricing = await getServerPricing();
+  const packages = applyEvPriceOverrides(
+    applyEvCapacity(evPackages, pricing.components.panelWattage, pricing.capacities),
+    pricing.packages
+  );
   return (
     <>
       {/* Cost Comparison */}
@@ -199,7 +210,7 @@ export default function EVChargingPage() {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 max-w-4xl mx-auto">
-            {evPackages.map((pkg, i) => (
+            {packages.map((pkg, i) => (
               <div
                 key={pkg.name}
                 className={`fade-in-item relative p-6 rounded-2xl border transition-all duration-300 hover:shadow-xl hover:-translate-y-1 ${

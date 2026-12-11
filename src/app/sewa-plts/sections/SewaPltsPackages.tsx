@@ -21,17 +21,22 @@ import {
 } from "lucide-react";
 import {
   getActiveRentalPackages,
+  rentalProgramConfig,
   buildWhatsAppUrl,
   formatRentalRp,
   formatRentalRpShort,
   estimateMonthlyProduction,
-  getInstallationFee,
   getInstallationTier,
-  getInstallationInstallment,
   packageCategories,
   type PackageCategory,
   type RentalPackage,
 } from "@/lib/rentalPackages";
+import {
+  applyRentalPriceOverrides,
+  getInstallationFeeWithOverrides,
+  getInstallationInstallmentWithOverrides,
+} from "@/lib/package-prices";
+import { useLivePackagePrices } from "@/lib/use-live-package-prices";
 
 /** Peta nama icon string -> komponen Lucide. */
 const iconMap: Record<string, LucideIcon> = {
@@ -73,8 +78,13 @@ function formatBuyPriceShort(value: number): string {
  */
 export function SewaPltsPackages() {
   const [activeCategory, setActiveCategory] = useState<PackageCategory | "all">("all");
+  // Harga final per paket (tab "Packages") menang atas harga statis kode.
+  const { prices } = useLivePackagePrices();
 
-  const allPackages = getActiveRentalPackages();
+  const allPackages = applyRentalPriceOverrides(
+    getActiveRentalPackages(),
+    prices
+  );
   const packages =
     activeCategory === "all"
       ? allPackages
@@ -182,9 +192,10 @@ export function SewaPltsPackages() {
         >
           {packages.map((pkg, i) => {
             const monthlyProduction = estimateMonthlyProduction(pkg.kWp);
-            const installationFee = getInstallationFee(pkg.kWp);
+            const installationFee = getInstallationFeeWithOverrides(pkg.kWp, prices);
             const installationTier = getInstallationTier(pkg.kWp);
-            const installment = getInstallationInstallment(pkg.kWp);
+            // Cicilan mengikuti biaya instalasi final (termasuk override).
+            const installment = getInstallationInstallmentWithOverrides(pkg.kWp, prices);
             const annualSavings = pkg.monthlyPrice * 12 - pkg.annualPrice;
 
             const waMsg =

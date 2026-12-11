@@ -1,10 +1,14 @@
 import { Sun, Zap, Shield, TrendingUp } from "lucide-react";
 import {
   buildWhatsAppUrl,
-  getCheapestRentalPackage,
   formatRentalRp,
-  getInstallationFee,
+  getActiveRentalPackages,
 } from "@/lib/rentalPackages";
+import {
+  applyRentalPriceOverrides,
+  getInstallationFeeWithOverrides,
+} from "@/lib/package-prices";
+import { getServerPricing } from "@/lib/server-pricing";
 
 /**
  * Section "Final CTA" — penutup yang kuat untuk mendorong
@@ -13,8 +17,16 @@ import {
  * SERVER COMPONENT (optimasi CWV): animasi entrance via CSS .stagger-item;
  * tombol sekunder memakai anchor murni (scroll-behavior: smooth global).
  */
-export function SewaPltsFinalCta() {
-  const cheapest = getCheapestRentalPackage();
+export async function SewaPltsFinalCta() {
+  // Harga final per paket (tab "Packages") menang — paket termurah bisa
+  // berubah bila admin mengubah harga sewa di Spreadsheet.
+  const pricing = await getServerPricing();
+  const cheapest = applyRentalPriceOverrides(
+    getActiveRentalPackages(),
+    pricing.packages
+  )
+    .sort((a, b) => a.monthlyPrice - b.monthlyPrice)
+    .at(0);
 
   return (
     <section className="py-16 md:py-24 relative overflow-hidden">
@@ -77,7 +89,7 @@ export function SewaPltsFinalCta() {
                 {cheapest.name} ({cheapest.kWp} kWp + {cheapest.storageKwh} kWh)
               </p>
               <p className="text-xs text-white/60 mt-1">
-                + biaya instalasi sekali bayar {formatRentalRp(getInstallationFee(cheapest.kWp))}{" "}
+                + biaya instalasi sekali bayar {formatRentalRp(getInstallationFeeWithOverrides(cheapest.kWp, pricing.packages))}{" "}
                 (termasuk bongkar saat kontrak selesai)
               </p>
             </div>

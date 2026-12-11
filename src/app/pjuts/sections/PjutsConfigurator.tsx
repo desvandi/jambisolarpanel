@@ -56,7 +56,12 @@ function formatRpShort(value: number): string {
   return `Rp ${value.toLocaleString("id-ID")}`;
 }
 
-export function PjutsConfigurator() {
+export function PjutsConfigurator({
+  packages = pjutsPackages,
+}: {
+  /** Daftar paket berharga live dari server (fallback: statis). */
+  packages?: PJUTSPackage[];
+}) {
   const [areaId, setAreaId] = useState<string | null>(null);
   const [jarakId, setJarakId] = useState<string | null>(null);
 
@@ -64,8 +69,8 @@ export function PjutsConfigurator() {
   const jarak = JARAK_OPTIONS.find((j) => j.id === jarakId) ?? null;
 
   const recommended: PJUTSPackage | null = area
-    ? pjutsPackages.find((p) => p.wattage >= area.minWattage) ??
-      pjutsPackages[pjutsPackages.length - 1]
+    ? packages.find((p) => p.wattage >= area.minWattage) ??
+      packages[packages.length - 1]
     : null;
 
   // Estimasi total = harga/titik × rentang jumlah titik PADA TOMBOL PILIHAN —

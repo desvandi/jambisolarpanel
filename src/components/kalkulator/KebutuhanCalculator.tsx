@@ -30,6 +30,10 @@ import {
   PLN_TARIFF_DEFAULT,
 } from "@/lib/pricing";
 import type { CalculatedPackage } from "@/lib/pricing";
+import {
+  applyCorePriceOverrides,
+  loadPackagePricesCache,
+} from "@/lib/package-prices";
 import { DESIGN_PARAMS } from "@/lib/methodology";
 
 /**
@@ -98,14 +102,22 @@ export function KebutuhanCalculator() {
       try {
         const remote = await loadRemotePricing();
         if (cancelled || !remote) return;
-        const pkgs = calculatePackages(remote.components, remote.inverters, remote.settings);
+        // Harga final per paket (tab "Packages") menang atas hasil rumus;
+        // kapasitas paket ikut kolom KAPASITAS / panelWattage di Sheets.
+        const pkgs = applyCorePriceOverrides(
+          calculatePackages(remote.components, remote.inverters, remote.settings, remote.capacities),
+          remote.packagePrices
+        );
         if (pkgs.length > 0) setPackages(pkgs);
       } catch {
         /* coba fallback lokal */
       }
       if (cancelled) return;
       try {
-        const local = calculatePackages();
+        const local = applyCorePriceOverrides(
+          calculatePackages(),
+          loadPackagePricesCache()
+        );
         if (local.length > 0) setPackages(local);
       } catch {
         /* pertahankan default */
@@ -119,7 +131,10 @@ export function KebutuhanCalculator() {
   useEffect(() => {
     const handler = () => {
       try {
-        const local = calculatePackages();
+        const local = applyCorePriceOverrides(
+          calculatePackages(),
+          loadPackagePricesCache()
+        );
         if (local.length > 0) setPackages(local);
       } catch {
         /* pertahankan paket saat ini */

@@ -78,6 +78,8 @@ export interface PricingSettings {
 }
 
 export interface PackageSpec {
+  /** Key stabil paket di tab "Packages" Spreadsheet (mis. "plts-1.3") — TIDAK berubah walau kapasitas panel berubah. */
+  pkgKey: string;
   name: string;
   desc: string;
   specs: string;
@@ -204,6 +206,7 @@ export const packageSpecs: PackageSpec[] = [
   // Rumah Tangga (1 Fase)
   // ============================
   {
+    pkgKey: "plts-1.3",
     name: "Paket 1.3 kWp",
     desc: "Inverter Hybrid 3.600W. Starter untuk rumah kecil: lampu LED, TV, charger HP, kipas angin.",
     specs: "Kapasitas 1.3 kWp | Inverter Hybrid 1 Fase",
@@ -213,6 +216,7 @@ export const packageSpecs: PackageSpec[] = [
     popular: false,
   },
   {
+    pkgKey: "plts-2.6",
     name: "Paket 2.6 kWp",
     desc: "Inverter Hybrid 3.600W. Rumah kecil-menengah: lampu, TV, kipas angin, kulkas kecil.",
     specs: "Kapasitas 2.6 kWp | Inverter Hybrid 1 Fase",
@@ -222,6 +226,7 @@ export const packageSpecs: PackageSpec[] = [
     popular: false,
   },
   {
+    pkgKey: "plts-3.25",
     name: "Paket 3.25 kWp",
     desc: "Inverter Hybrid 3.600W. Rumah menengah: AC 1 unit, kulkas, mesin cuci.",
     specs: "Kapasitas 3.25 kWp | Inverter Hybrid 1 Fase",
@@ -231,6 +236,7 @@ export const packageSpecs: PackageSpec[] = [
     popular: false,
   },
   {
+    pkgKey: "plts-5.2",
     name: "Paket 5.2 kWp",
     desc: "Inverter Hybrid 6.000W. Rumah keluarga besar: AC 2 unit, water heater, dispenser.",
     specs: "Kapasitas 5.2 kWp | Inverter Hybrid 1 Fase",
@@ -244,6 +250,7 @@ export const packageSpecs: PackageSpec[] = [
   // Bisnis & UMKM (1 Fase)
   // ============================
   {
+    pkgKey: "plts-7.15",
     name: "Paket 7.15 kWp",
     desc: "Inverter Hybrid 8.000W. Toko, ruko, kantor kecil, cold storage mini, bengkel.",
     specs: "Kapasitas 7.15 kWp | Inverter Hybrid 1 Fase",
@@ -253,6 +260,7 @@ export const packageSpecs: PackageSpec[] = [
     popular: false,
   },
   {
+    pkgKey: "plts-10.4",
     name: "Paket 10.4 kWp",
     desc: "Inverter Hybrid 10.000W. Gudang, restoran, hotel kecil, minimarket, clinic.",
     specs: "Kapasitas 10.4 kWp | Inverter Hybrid 1 Fase",
@@ -266,6 +274,7 @@ export const packageSpecs: PackageSpec[] = [
   // Industri (3 Fase)
   // ============================
   {
+    pkgKey: "plts-11.7",
     name: "Paket 11.7 kWp",
     desc: "Inverter Hybrid 10.000W 3-Fase. Pabrik menengah, processing plant, warehouse besar.",
     specs: "Kapasitas 11.7 kWp | Inverter Hybrid 3 Fase",
@@ -275,6 +284,7 @@ export const packageSpecs: PackageSpec[] = [
     popular: true,
   },
   {
+    pkgKey: "plts-20.8",
     name: "Paket 20.8 kWp",
     desc: "Inverter Hybrid 20.000W 3-Fase. Mega proyek, industrial complex, pabrik besar, hotel bintang 4.",
     specs: "Kapasitas 20.8 kWp | Inverter Hybrid 3 Fase",
@@ -463,10 +473,22 @@ export function hasCustomPricing(): boolean {
 
 // --- Calculation Functions ---
 
+/**
+ * Format kapasitas kWp untuk label paket (desimal titik, tanpa nol berlebih):
+ * 1.3 → "1.3", 1.48 → "1.48", 20.8 → "20.8".
+ */
+export function formatKwpLabel(kWp: number): string {
+  return String(roundTo(kWp, 2));
+}
+
+/** Kapasitas override per paket dari tab "Packages" Spreadsheet (key → kWp). */
+export type PackageCapacityOverrides = Record<string, number>;
+
 export function calculatePackages(
   components?: ComponentPrices,
   inverters?: InverterPrices,
-  settings?: PricingSettings
+  settings?: PricingSettings,
+  capacityOverrides?: PackageCapacityOverrides
 ): CalculatedPackage[] {
   const c = components || loadComponentPrices();
   const inv = inverters || loadInverterPrices();
@@ -493,7 +515,22 @@ export function calculatePackages(
     const panelCost = pkg.panelCount * costPerPanel;
     const inverterCost = inv[pkg.inverterKey];
     const inverterLaborCost = c.laborInverterPerUnit;
-    const kWp = (pkg.panelCount * c.panelWattage) / 1000;
+    // Kapasitas paket: prioritas override dari Spreadsheet (kolom
+    // "KAPASITAS (kWp)" tab Packages — mengikuti jumlah panel di BOM),
+    // jika tidak ada dihitung dari jumlah panel × wattase panel.
+    const capOverride = capacityOverrides?.[pkg.pkgKey];
+    const kWp =
+      typeof capOverride === "number" && isFinite(capOverride) && capOverride > 0
+        ? capOverride
+        : (pkg.panelCount * c.panelWattage) / 1000;
+    // Nama & spesifikasi tampil mengikuti kapasitas aktual — bila
+    // panelWattage di Spreadsheet diubah (mis. 650 → 740 Wp), seluruh
+    // label "Paket X kWp" ikut berubah otomatis.
+    const kwpLabel = formatKwpLabel(kWp);
+    const dynamicName = `Paket ${kwpLabel} kWp`;
+    const dynamicSpecs = `Kapasitas ${kwpLabel} kWp | Inverter Hybrid ${
+      pkg.inverterKey.startsWith("inv3p") ? "3 Fase" : "1 Fase"
+    }`;
 
     // No bundled battery cost
     const hpp = panelCost + inverterCost + inverterLaborCost + fixedPerSystem;
@@ -566,6 +603,8 @@ export function calculatePackages(
 
     return {
       ...pkg,
+      name: dynamicName,
+      specs: dynamicSpecs,
       hpp,
       subtotal,
       ppn,
@@ -787,7 +826,7 @@ export function parseRpToNumber(str: string): number {
 // --- Remote Pricing (Google Sheets sync) ---
 
 import {
-  fetchRemotePricing,
+  fetchRemotePricingPayload,
   pushRemotePricing,
   type RemotePricingData,
 } from "./pricing-api";
@@ -840,22 +879,46 @@ function remoteToSettings(d: RemotePricingData): PricingSettings {
 
 /**
  * Fetch pricing from Google Sheets via API.
- * Returns { components, inverters, settings } or null if API not configured / fails.
+ * Returns { components, inverters, settings, packagePrices, capacities }
+ * or null if API not configured / fails.
+ * - `packagePrices` = harga final per paket dari tab "Packages" (override).
+ * - `capacities` = kapasitas kWp per paket dari tab "Packages" (kolom
+ *   "KAPASITAS (kWp)" — jumlah panel BOM × panelWattage, atau manual).
  * Client-side only — must be called from useEffect or event handler.
  */
 export async function loadRemotePricing(): Promise<{
   components: ComponentPrices;
   inverters: InverterPrices;
   settings: PricingSettings;
+  packagePrices: Record<string, number>;
+  capacities: PackageCapacityOverrides;
 } | null> {
   try {
-    const remote = await fetchRemotePricing();
-    if (!remote) return null;
+    const remote = await fetchRemotePricingPayload();
+    if (!remote || !remote.success || !remote.data) return null;
+
+    const packagePrices: Record<string, number> = {};
+    if (remote.packages && typeof remote.packages === "object") {
+      for (const [k, v] of Object.entries(remote.packages)) {
+        const n = Number(v);
+        if (k && isFinite(n) && n > 0) packagePrices[k] = n;
+      }
+    }
+
+    const capacities: PackageCapacityOverrides = {};
+    if (remote.capacities && typeof remote.capacities === "object") {
+      for (const [k, v] of Object.entries(remote.capacities)) {
+        const n = Number(v);
+        if (k && isFinite(n) && n > 0) capacities[k] = n;
+      }
+    }
 
     return {
-      components: remoteToComponentPrices(remote),
-      inverters: remoteToInverterPrices(remote),
-      settings: remoteToSettings(remote),
+      components: remoteToComponentPrices(remote.data),
+      inverters: remoteToInverterPrices(remote.data),
+      settings: remoteToSettings(remote.data),
+      packagePrices,
+      capacities,
     };
   } catch {
     return null;

@@ -18,11 +18,10 @@ import { PrintPricelistButton } from "@/components/harga/PrintPricelistButton";
 import { buildMetadata, breadcrumbJsonLd, SITE_URL, serviceJsonLd } from "@/lib/seo";
 import {
   calculatePackages,
-  defaultComponentPrices,
-  defaultInverterPrices,
-  defaultSettings,
   inverterDisplayNames,
 } from "@/lib/pricing";
+import { applyCorePriceOverrides } from "@/lib/package-prices";
+import { getServerPricing } from "@/lib/server-pricing";
 
 export const metadata: Metadata = buildMetadata({
   path: "/harga-panel-surya-jambi",
@@ -32,11 +31,9 @@ export const metadata: Metadata = buildMetadata({
   ogImageAlt: "Harga paket panel surya dan PLTS di Jambi — Jambi Solar Panel",
 });
 
-const packages = calculatePackages(
-  defaultComponentPrices,
-  defaultInverterPrices,
-  defaultSettings
-);
+/** Harga dirender di server dari Google Sheets (ISR 60 dtk) — lihat
+ *  getServerPricing; harga final per paket (tab "Packages") menang. */
+export const revalidate = 60;
 
 const segments = [
   {
@@ -59,13 +56,10 @@ const segments = [
   },
 ];
 
-/** Harga add-on baterai per unit (4.8 kWh) — diambil dari paket terkecil. */
-const batteryUnit = packages[0]?.batteryOptions[0];
-const batteryUnitPrice = batteryUnit?.priceFormatted ?? "";
-const batteryUnitKwh = batteryUnit?.kwh ?? 4.8;
+/** Add-on baterai diambil dari paket terkecil (dihitung di komponen). */
 
 const includedItems = [
-  `Panel surya monokristalin ${defaultComponentPrices.panelWattage}Wp per unit`,
+  "Panel surya monokristalin per unit (wattase lihat tab Pricing di Sheets)",
   "Inverter hybrid (1-fase / 3-fase sesuai paket)",
   "Mounting atap (bracket, baut, struktur)",
   "Kabel & konektor (BOS: MC4, kabel DC/AC)",
@@ -74,13 +68,13 @@ const includedItems = [
   "Survei lokasi & desain sistem oleh insinyur",
   "Testing & commissioning sistem",
   "Biaya logistik pengiriman",
-  `PPN ${defaultSettings.ppnPct}%`,
+  "PPN 11%",
 ];
 
-const excludedItems = [
+const excludedItemTemplates = [
   {
-    label: `Baterai LiFePO4 ${batteryUnitKwh} kWh per unit (opsional)`,
-    price: batteryUnitPrice ? `mulai ${batteryUnitPrice}/unit` : "sesuai kebutuhan",
+    label: "Baterai LiFePO4 {kwh} kWh per unit (opsional)",
+    price: "{price}",
     note: "Direkomendasikan untuk sistem off-grid & backup saat PLN padam. Jumlah unit disesuaikan kebutuhan (kelipatan 4,8 kWh).",
   },
   {
@@ -95,7 +89,25 @@ const excludedItems = [
   },
 ];
 
-export default function HargaPanelSuryaPage() {
+export default async function HargaPanelSuryaPage() {
+  const pricing = await getServerPricing();
+  const packages = applyCorePriceOverrides(
+    calculatePackages(pricing.components, pricing.inverters, pricing.settings, pricing.capacities),
+    pricing.packages
+  );
+  const batteryUnit = packages[0]?.batteryOptions[0];
+  const batteryUnitPrice = batteryUnit?.priceFormatted ?? "";
+  const batteryUnitKwh = batteryUnit?.kwh ?? 4.8;
+  const excludedItems = excludedItemTemplates.map((t) => ({
+    label: t.label.replace("{kwh}", String(batteryUnitKwh)),
+    price:
+      t.price === "{price}"
+        ? batteryUnitPrice
+          ? `mulai ${batteryUnitPrice}/unit`
+          : "sesuai kebutuhan"
+        : t.price,
+    note: t.note,
+  }));
   return (
     <SitePageLayout
       title={

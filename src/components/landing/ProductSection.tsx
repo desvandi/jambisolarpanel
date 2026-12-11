@@ -17,6 +17,11 @@ import {
   saveInverterPrices,
   saveSettings,
 } from "@/lib/pricing";
+import {
+  applyCorePriceOverrides,
+  loadPackagePricesCache,
+  savePackagePricesCache,
+} from "@/lib/package-prices";
 
 interface AddOnState {
   carport: boolean;
@@ -97,7 +102,12 @@ export function ProductSection() {
         const remote = await loadRemotePricing();
         if (cancelled) return;
         if (remote) {
-          const pkgs = calculatePackages(remote.components, remote.inverters, remote.settings);
+          // Harga final per paket (tab "Packages") menang atas hasil rumus;
+          // kapasitas paket ikut kolom KAPASITAS / panelWattage di Sheets.
+          const pkgs = applyCorePriceOverrides(
+            calculatePackages(remote.components, remote.inverters, remote.settings, remote.capacities),
+            remote.packagePrices
+          );
           if (pkgs && pkgs.length > 0 && pkgs[0].kWp > 0) {
             setPackages(pkgs);
             setIsCustom(true);
@@ -105,6 +115,7 @@ export function ProductSection() {
             saveComponentPrices(remote.components);
             saveInverterPrices(remote.inverters);
             saveSettings(remote.settings);
+            savePackagePricesCache(remote.packagePrices);
             return;
           }
         }
@@ -114,7 +125,10 @@ export function ProductSection() {
 
       // Priority 2: localStorage
       if (cancelled) return;
-      const localPkgs = calculatePackages(); // reads from localStorage
+      const localPkgs = applyCorePriceOverrides(
+        calculatePackages(), // reads from localStorage
+        loadPackagePricesCache()
+      );
       const hasLocal = hasCustomPricing();
       if (localPkgs.length > 0 && localPkgs[0].kWp > 0 && hasLocal) {
         setPackages(localPkgs);

@@ -1,4 +1,6 @@
 import { smartMonitoringPackages, solarCCTVPackages } from "@/lib/pricing-smartiot";
+import { applySmartIoTPriceOverrides } from "@/lib/package-prices";
+import { getServerPricing } from "@/lib/server-pricing";
 import { formatRp } from "@/lib/pricing";
 import { MessageCircle, Monitor, Camera, CheckCircle, Wifi, Shield, BarChart3 } from "lucide-react";
 
@@ -10,7 +12,16 @@ import { MessageCircle, Monitor, Camera, CheckCircle, Wifi, Shield, BarChart3 } 
  * efek hover:-translate-y-1 tetap berfungsi.
  */
 
-export default function SmartIoTPage() {
+export const revalidate = 60;
+
+export default async function SmartIoTPage() {
+  // Harga final per paket (tab "Packages") menang atas harga statis kode.
+  const pricing = await getServerPricing();
+  const { monitoring, cctv } = applySmartIoTPriceOverrides(
+    smartMonitoringPackages,
+    solarCCTVPackages,
+    pricing.packages
+  );
   return (
     <>
       {/* Benefits */}
@@ -110,7 +121,7 @@ export default function SmartIoTPage() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {smartMonitoringPackages.map((pkg, i) => (
+            {monitoring.map((pkg, i) => (
               <div
                 key={pkg.name}
                 className={`fade-in-item relative p-6 rounded-2xl border transition-all duration-300 hover:shadow-xl hover:-translate-y-1 ${
@@ -170,7 +181,7 @@ export default function SmartIoTPage() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {solarCCTVPackages.map((pkg, i) => (
+            {cctv.map((pkg, i) => (
               <div
                 key={pkg.name}
                 className="fade-in-item p-6 rounded-2xl border border-border bg-card hover:border-violet-500/30 transition-all duration-300 hover:shadow-xl hover:-translate-y-1"

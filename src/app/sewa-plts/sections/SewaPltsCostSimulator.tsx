@@ -14,9 +14,13 @@ import {
   rentalPackages,
   buildWhatsAppUrl,
   formatRentalRp,
-  getInstallationFee,
-  getInstallationInstallment,
 } from "@/lib/rentalPackages";
+import {
+  applyRentalPriceOverrides,
+  getInstallationFeeWithOverrides,
+  getInstallationInstallmentWithOverrides,
+} from "@/lib/package-prices";
+import { useLivePackagePrices } from "@/lib/use-live-package-prices";
 
 /**
  * Section "Simulasi Biaya: Beli vs Sewa" — interaktif.
@@ -50,7 +54,12 @@ function pluralBulan(n: number): string {
 }
 
 export function SewaPltsCostSimulator() {
-  const packages = rentalPackages.filter((p) => p.active);
+  // Harga final per paket (tab "Packages") menang atas harga statis kode.
+  const { prices } = useLivePackagePrices();
+  const packages = applyRentalPriceOverrides(
+    rentalPackages.filter((p) => p.active),
+    prices
+  );
   const [pkgId, setPkgId] = useState<string>(
     packages.find((p) => p.popular)?.id ?? packages[0]?.id ?? ""
   );
@@ -58,8 +67,10 @@ export function SewaPltsCostSimulator() {
   const [mode, setMode] = useState<PayMode>("bulanan");
 
   const pkg = packages.find((p) => p.id === pkgId) ?? packages[0];
-  const installFee = pkg ? getInstallationFee(pkg.kWp) : 0;
-  const installment = pkg ? getInstallationInstallment(pkg.kWp) : null;
+  const installFee = pkg ? getInstallationFeeWithOverrides(pkg.kWp, prices) : 0;
+  const installment = pkg
+    ? getInstallationInstallmentWithOverrides(pkg.kWp, prices)
+    : null;
 
   const rentalTotal = pkg
     ? mode === "bulanan"

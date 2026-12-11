@@ -6,9 +6,13 @@ import {
   formatRentalRp,
   formatRentalRpShort,
   estimateMonthlyProduction,
-  getInstallationFee,
   type PackageCategory,
 } from "@/lib/rentalPackages";
+import {
+  applyRentalPriceOverrides,
+  getInstallationFeeWithOverrides,
+} from "@/lib/package-prices";
+import { useLivePackagePrices } from "@/lib/use-live-package-prices";
 
 /**
  * Section "Tabel Komparasi" — tabel ringkasan semua paket (1-10 kWp)
@@ -23,7 +27,12 @@ import {
  * entrance via CSS .stagger-item / .fade-in-item.
  */
 export function SewaPltsComparisonTable() {
-  const packages = getActiveRentalPackages();
+  // Harga final per paket (tab "Packages") menang atas harga statis kode.
+  const { prices } = useLivePackagePrices();
+  const packages = applyRentalPriceOverrides(
+    getActiveRentalPackages(),
+    prices
+  );
 
   /** Scroll ke section daftar paket (id="paket" di SewaPltsPackages). */
   const scrollToPackages = () => {
@@ -117,7 +126,7 @@ export function SewaPltsComparisonTable() {
               <tbody>
                 {packages.map((pkg) => {
                   const production = estimateMonthlyProduction(pkg.kWp);
-                  const installation = getInstallationFee(pkg.kWp);
+                  const installation = getInstallationFeeWithOverrides(pkg.kWp, prices);
                   return (
                     <tr
                       key={pkg.id}
@@ -181,7 +190,7 @@ export function SewaPltsComparisonTable() {
         >
           {packages.map((pkg) => {
             const production = estimateMonthlyProduction(pkg.kWp);
-            const installation = getInstallationFee(pkg.kWp);
+            const installation = getInstallationFeeWithOverrides(pkg.kWp, prices);
             return (
               <div
                 key={pkg.id}

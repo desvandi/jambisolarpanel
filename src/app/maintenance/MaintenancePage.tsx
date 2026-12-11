@@ -1,4 +1,6 @@
 import { formatRp } from "@/lib/pricing";
+import { applyMaintenancePriceOverrides } from "@/lib/package-prices";
+import { getServerPricing } from "@/lib/server-pricing";
 import { MessageCircle, Wrench, Shield, Clock, Search, Settings, CheckCircle, MapPin, Zap } from "lucide-react";
 
 /**
@@ -56,7 +58,12 @@ const maintenanceServices = [
   },
 ];
 
-export default function MaintenancePage() {
+export const revalidate = 60;
+
+export default async function MaintenancePage() {
+  // Harga final per layanan (tab "Packages", key maint-*) menang.
+  const pricing = await getServerPricing();
+  const services = applyMaintenancePriceOverrides(maintenanceServices, pricing.packages);
   return (
     <>
       {/* Coverage */}
@@ -150,7 +157,7 @@ export default function MaintenancePage() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {maintenanceServices.map((s, i) => (
+            {services.map((s, i) => (
               <div
                 key={s.name}
                 className={`fade-in-item relative p-6 rounded-2xl border transition-all duration-300 hover:shadow-xl hover:-translate-y-1 ${

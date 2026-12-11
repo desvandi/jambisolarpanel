@@ -2,24 +2,25 @@ import { MethodologyNote } from "@/components/landing/MethodologyNote";
 import { DESIGN_PARAMS, WARRANTY_CONFIG } from "@/lib/methodology";
 import {
   calculatePackages,
-  defaultComponentPrices,
-  defaultInverterPrices,
-  defaultSettings,
   formatRp,
   calculateROI,
 } from "@/lib/pricing";
+import { applyCorePriceOverrides } from "@/lib/package-prices";
+import { getServerPricing } from "@/lib/server-pricing";
 import { MessageCircle, Battery, Zap, Shield, TrendingUp, Car, Monitor, BarChart3 } from "lucide-react";
 
 /**
  * Konten /solar-commercial — SERVER COMPONENT (optimasi CWV, pola R7/R8).
  *
- * Paket harga dihitung di server dari harga terbit default
- * (calculatePackages(defaultComponentPrices, defaultInverterPrices,
- * defaultSettings) — pola yang sama dengan /harga-panel-surya-jambi).
+ * Paket harga dirender di server dari Google Sheets (ISR 60 dtk):
+ * harga final per paket (tab "Packages") menang atas rumus komponen;
+ * fallback ke harga terbit default bila Sheets tidak terjangkau.
  * Animasi entrance via CSS (.stagger-item / .fade-in-item — lihat
  * globals.css); kartu harga memakai .fade-in-item (opacity-only) agar
  * efek hover:-translate-y-1 tetap berfungsi.
  */
+
+export const revalidate = 60;
 
 const benefits = [
   {
@@ -34,17 +35,17 @@ const benefits = [
   { icon: BarChart3, title: "Laporan Performa", desc: "Monitoring standard & industrial menyediakan laporan bulanan otomatis" },
 ];
 
-/** Paket Gold & Platinum — harga terbit default, dihitung sekali di server. */
-const packages = calculatePackages(
-  defaultComponentPrices,
-  defaultInverterPrices,
-  defaultSettings
-).filter((p) => p.tier === "gold" || p.tier === "platinum");
+export default async function SolarCommercialPage() {
+  const pricing = await getServerPricing();
+  /** Paket Gold & Platinum — harga live dari Sheets (ISR). */
+  const packages = applyCorePriceOverrides(
+    calculatePackages(pricing.components, pricing.inverters, pricing.settings, pricing.capacities),
+    pricing.packages
+  ).filter((p) => p.tier === "gold" || p.tier === "platinum");
 
-/** Contoh paket Gold 10 kWp untuk simulasi ROI (harga terbit default). */
-const goldExample = packages.find((p) => p.name === "Gold 10 kWp") ?? null;
-
-export default function SolarCommercialPage() {
+  /** Contoh paket Gold 10 kWp (v4: "Paket 10.4 kWp") untuk simulasi ROI. */
+  const goldExample =
+    packages.find((p) => p.tier === "gold" && p.pkgKey === "plts-10.4") ?? null;
   return (
     <>
       {/* Benefits */}

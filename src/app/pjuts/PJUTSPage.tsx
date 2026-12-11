@@ -1,4 +1,6 @@
 import { PjutsConfigurator } from "./sections/PjutsConfigurator";
+import { applyPjutsPriceOverrides } from "@/lib/package-prices";
+import { getServerPricing } from "@/lib/server-pricing";
 import { pjutsPackages } from "@/lib/pricing-pjuts";
 import { formatRp } from "@/lib/pricing";
 import { MessageCircle, Sun, Shield, Clock, MapPin, Wrench, CheckCircle } from "lucide-react";
@@ -20,7 +22,12 @@ const benefits = [
   { icon: CheckCircle, title: "Tahan Cuaca", desc: "Rating IP65/IP66, tahan hujan deras dan panas terik" },
 ];
 
-export default function PJUTSPage() {
+export const revalidate = 60;
+
+export default async function PJUTSPage() {
+  // Harga final per paket (tab "Packages") menang atas harga statis kode.
+  const pricing = await getServerPricing();
+  const packages = applyPjutsPriceOverrides(pjutsPackages, pricing.packages);
   return (
     <>
       {/* Benefits */}
@@ -106,7 +113,7 @@ export default function PJUTSPage() {
       </section>
 
       {/* Pemilih paket cepat — mini-configurator */}
-      <PjutsConfigurator />
+      <PjutsConfigurator packages={packages} />
 
       {/* Pricing */}
       <section id="harga" className="py-16 md:py-20 bg-muted/30">
@@ -124,7 +131,7 @@ export default function PJUTSPage() {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {pjutsPackages.map((pkg, i) => (
+            {packages.map((pkg, i) => (
               <div
                 key={pkg.name}
                 className={`fade-in-item relative p-6 rounded-2xl border transition-all duration-300 hover:shadow-xl hover:-translate-y-1 ${

@@ -2,23 +2,24 @@ import { MethodologyNote } from "@/components/landing/MethodologyNote";
 import { DESIGN_PARAMS, WARRANTY_CONFIG } from "@/lib/methodology";
 import {
   calculatePackages,
-  defaultComponentPrices,
-  defaultInverterPrices,
-  defaultSettings,
   calculateROI,
 } from "@/lib/pricing";
+import { applyCorePriceOverrides } from "@/lib/package-prices";
+import { getServerPricing } from "@/lib/server-pricing";
 import { MessageCircle, Battery, Zap, Shield, Clock, Wrench } from "lucide-react";
 
 /**
  * Konten /solar-home — SERVER COMPONENT (optimasi CWV, pola R7/R8).
  *
- * Paket harga dihitung di server dari harga terbit default
- * (calculatePackages(defaultComponentPrices, defaultInverterPrices,
- * defaultSettings) — pola yang sama dengan /harga-panel-surya-jambi).
+ * Paket harga dirender di server dari Google Sheets (ISR 60 dtk):
+ * harga final per paket (tab "Packages") menang atas rumus komponen;
+ * fallback ke harga terbit default bila Sheets tidak terjangkau.
  * Animasi entrance via CSS (.stagger-item / .fade-in-item — lihat
  * globals.css); kartu harga memakai .fade-in-item (opacity-only) agar
  * efek hover:-translate-y-1 tetap berfungsi.
  */
+
+export const revalidate = 60;
 
 const benefits = [
   {
@@ -36,14 +37,12 @@ const benefits = [
   { icon: Wrench, title: "Gratis Instalasi", desc: "Survei, desain, instalasi, dan commissioning sudah termasuk dalam harga" },
 ];
 
-/** Paket Silver — harga terbit default, dihitung sekali di server. */
-const packages = calculatePackages(
-  defaultComponentPrices,
-  defaultInverterPrices,
-  defaultSettings
-).filter((p) => p.tier === "silver");
-
-export default function SolarHomePage() {
+export default async function SolarHomePage() {
+  const pricing = await getServerPricing();
+  const packages = applyCorePriceOverrides(
+    calculatePackages(pricing.components, pricing.inverters, pricing.settings, pricing.capacities),
+    pricing.packages
+  ).filter((p) => p.tier === "silver");
   return (
     <>
       {/* Benefits Section */}

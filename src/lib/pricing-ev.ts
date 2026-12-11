@@ -1,4 +1,4 @@
-import { formatRpShort } from "./pricing";
+import { formatKwpLabel, formatRpShort } from "./pricing";
 import { DESIGN_PARAMS, WARRANTY_CONFIG } from "./methodology";
 
 /* ============================================================
@@ -38,8 +38,12 @@ import { DESIGN_PARAMS, WARRANTY_CONFIG } from "./methodology";
    ============================================================ */
 
 export interface EVPackage {
+  /** Key stabil di tab "Packages" Spreadsheet (mis. "ev-solar-5.2") — tidak berubah walau wattase panel berubah. */
+  pkgKey: string;
   name: string;
   solarKwp: number;
+  /** Jumlah panel surya dalam paket (0 = charger-only). Dipakai menghitung kapasitas aktual. */
+  panelCount: number;
   charger: string;
   price: number;
   panel: string;
@@ -184,8 +188,10 @@ function calculateEVSavings(solarKwp: number, price: number) {
 
 export const evPackages: EVPackage[] = [
   {
+    pkgKey: "ev-charger-only",
     name: "EV Home Charger Only",
     solarKwp: 0,
+    panelCount: 0,
     charger: "Charger AC 7.2kW",
     price: 25_000_000,
     panel: "-",
@@ -199,8 +205,10 @@ export const evPackages: EVPackage[] = [
     desc: "Charger AC 7.2kW untuk pengisian kendaraan listrik di rumah. Cukup colok ke listrik PLN rumah Anda. Instalasi mudah, pengisian aman.",
   },
   {
+    pkgKey: "ev-solar-5.2",
     name: "EV Solar 5.2 kWp + Charger",
     solarKwp: 5.2,
+    panelCount: 8,
     charger: "Charger AC 7.2kW",
     price: 135_000_000,
     panel: "8× Panel Surya 650Wp",
@@ -223,8 +231,10 @@ export const evPackages: EVPackage[] = [
     desc: "Solusi terintegrasi PLTS + EV Charger untuk rumah. Isi daya kendaraan listrik dari produksi surya Anda sendiri; sistem hybrid menjaga suplai listrik stabil untuk rumah dan EV.",
   },
   {
+    pkgKey: "ev-solar-7.8",
     name: "EV Solar 7.8 kWp + Charger",
     solarKwp: 7.8,
+    panelCount: 12,
     charger: "Charger AC 7.2kW",
     price: 185_000_000,
     panel: "12× Panel Surya 650Wp",
@@ -247,8 +257,10 @@ export const evPackages: EVPackage[] = [
     desc: "Paket premium untuk rumah dengan 2 kendaraan listrik atau kebutuhan listrik rumah tinggi. Sisa produksi di luar jam charging EV dapat digunakan untuk kebutuhan rumah tangga lainnya.",
   },
   {
+    pkgKey: "ev-solar-10.4",
     name: "EV Solar 10.4 kWp + Charger",
     solarKwp: 10.4,
+    panelCount: 16,
     charger: "Charger AC 7.2kW",
     price: 240_000_000,
     panel: "16× Panel Surya 650Wp",
@@ -286,4 +298,51 @@ evPackages.forEach((pkg) => {
 // Export helper for use in components
 export function getEVRoiData(solarKwp: number, price: number) {
   return calculateEVSavings(solarKwp, price);
+}
+
+/**
+ * Kapasitas dinamis paket EV — ikut wattase panel dari Spreadsheet.
+ *
+ * Kapasitas aktual per paket = jumlah panel × panelWattage (atau kolom
+ * "KAPASITAS (kWp)" tab Packages bila terisi). Nama paket, label panel,
+ * produksi harian, dan seluruh string simulasi dihitung ULANG agar konsisten
+ * — mis. panelWattage 740 Wp → "EV Solar 5.92 kWp + Charger".
+ *
+ * Jalankan SEBELUM applyEvPriceOverrides (override harga menghitung ulang
+ * simulasi dari solarKwp yang sudah diperbarui).
+ */
+export function applyEvCapacity(
+  pkgs: EVPackage[],
+  panelWattage: number,
+  capacities?: Record<string, number>
+): EVPackage[] {
+  if (!pkgs) return pkgs;
+  return pkgs.map((p) => {
+    if (p.panelCount <= 0) return p; // charger-only: tanpa panel
+    const override = capacities?.[p.pkgKey];
+    const kwp =
+      typeof override === "number" && isFinite(override) && override > 0
+        ? override
+        : (p.panelCount * panelWattage) / 1000;
+    const kwpLabel = formatKwpLabel(kwp);
+    const dailyProd =
+      Math.round(kwp * evAssumptions.pshHours * evAssumptions.efficiency * 10) / 10;
+    const calc = calculateEVSavings(kwp, p.price);
+    const features = p.features.map((f) =>
+      f
+        .replace(/PLTS [\d.,]+ kWp/, `PLTS ${kwpLabel} kWp`)
+        .replace(/Produksi ±?[\d.,]+ kWh\/hari/, `Produksi ±${dailyProd} kWh/hari`)
+    );
+    return {
+      ...p,
+      solarKwp: kwp,
+      name: `EV Solar ${kwpLabel} kWp + Charger`,
+      panel: `${p.panelCount}× Panel Surya ${panelWattage}Wp`,
+      features,
+      monthlySavings: `~${formatRpShort(calc.monthlySavings)}/bulan`,
+      annualSavings: calc.annualSavings,
+      roiYears: calc.roiYearsWithIncrease,
+      surplusKwh: calc.surplusKwh,
+    };
+  });
 }

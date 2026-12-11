@@ -42,6 +42,40 @@ export interface RemotePricingData {
 }
 
 /**
+ * Respons lengkap /api/pricing.
+ * - data: harga komponen/inverter/pengaturan (flat, kompatibel v1)
+ * - packages: harga final per paket dari tab "Packages" di Sheets
+ *   (kolom "Harga Manual" bila diisi, jika tidak "Harga Auto" dari BOM)
+ * - capacities: kapasitas kWp per paket dari kolom "KAPASITAS (kWp)"
+ *   tab Packages (jumlah panel BOM × panelWattage, atau manual).
+ */
+export interface RemotePricingPayload {
+  success: boolean;
+  data?: RemotePricingData;
+  packages?: Record<string, number>;
+  capacities?: Record<string, number>;
+  updatedAt?: string;
+}
+
+/**
+ * Fetch respons penuh /api/pricing (komponen + harga per paket).
+ * Returns null if API not configured or request fails.
+ */
+export async function fetchRemotePricingPayload(): Promise<RemotePricingPayload | null> {
+  try {
+    const res = await fetch(API_BASE, {
+      cache: "no-store",
+      signal: AbortSignal.timeout(10000),
+    });
+    if (!res.ok) return null;
+    return (await res.json()) as RemotePricingPayload;
+  } catch {
+    // Network error, timeout, or API not configured — fall back gracefully
+    return null;
+  }
+}
+
+/**
  * Fetch pricing data from Google Sheets via /api/pricing proxy.
  * Returns null if API not configured or request fails.
  */

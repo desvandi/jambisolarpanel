@@ -39,6 +39,11 @@ import {
   saveInverterPrices,
   saveSettings,
 } from "@/lib/pricing";
+import {
+  applyCorePriceOverrides,
+  loadPackagePricesCache,
+  savePackagePricesCache,
+} from "@/lib/package-prices";
 
 // Pesan WA dibangun dinamis dari hasil simulasi terkini (lihat waHref di
 // dalam komponen) — prospek datang dengan konteks lengkap, bukan pesan generik.
@@ -167,7 +172,12 @@ export function SavingsCalculator() {
         if (cancelled) return;
 
         if (remote) {
-          const pkgs = calculatePackages(remote.components, remote.inverters, remote.settings);
+          // Harga final per paket (tab "Packages") menang atas hasil rumus;
+          // kapasitas paket ikut kolom KAPASITAS / panelWattage di Sheets.
+          const pkgs = applyCorePriceOverrides(
+            calculatePackages(remote.components, remote.inverters, remote.settings, remote.capacities),
+            remote.packagePrices
+          );
           if (pkgs && pkgs.length > 0) {
             const rec = recommendPackage(billRef.current, pkgs) || pkgs[0];
             if (rec && isFinite(rec.kWp) && rec.kWp > 0) {
@@ -178,6 +188,7 @@ export function SavingsCalculator() {
               saveComponentPrices(remote.components);
               saveInverterPrices(remote.inverters);
               saveSettings(remote.settings);
+              savePackagePricesCache(remote.packagePrices);
               return;
             }
           }
@@ -188,7 +199,10 @@ export function SavingsCalculator() {
 
       // Priority 2: localStorage (kalibrasi-harga data on this device)
       try {
-        const allPkgs = calculatePackages(); // reads from localStorage
+        const allPkgs = applyCorePriceOverrides(
+          calculatePackages(), // reads from localStorage
+          loadPackagePricesCache()
+        );
         if (!cancelled && allPkgs && allPkgs.length > 0) {
           const rec = recommendPackage(billRef.current, allPkgs) || allPkgs[0];
           if (rec && isFinite(rec.kWp) && rec.kWp > 0) {
@@ -229,7 +243,10 @@ export function SavingsCalculator() {
   useEffect(() => {
     const handler = () => {
       try {
-        const allPkgs = calculatePackages(); // reads from localStorage
+        const allPkgs = applyCorePriceOverrides(
+          calculatePackages(), // reads from localStorage
+          loadPackagePricesCache()
+        );
         if (!allPkgs || allPkgs.length === 0) return;
         const rec = recommendPackage(billRef.current, allPkgs) || allPkgs[0];
         if (!rec || !isFinite(rec.kWp) || rec.kWp <= 0) return;

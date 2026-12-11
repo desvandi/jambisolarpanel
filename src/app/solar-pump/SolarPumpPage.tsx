@@ -1,26 +1,53 @@
 import { SolarPumpConfigurator } from "./sections/SolarPumpConfigurator";
-import { solarPumpPackages } from "@/lib/pricing-solarpump";
+import { SolarPumpPricingGrid } from "./sections/SolarPumpPricingGrid";
+import { applySolarPumpPriceOverrides } from "@/lib/package-prices";
+import { getServerPricing } from "@/lib/server-pricing";
+import {
+  solarPumpPackages,
+  solarPumpHybridPackages,
+  applySolarPumpCapacity,
+} from "@/lib/pricing-solarpump";
 import { formatRp } from "@/lib/pricing";
-import { MessageCircle, Droplets, Shield, Sun, CheckCircle, TreePine, Factory } from "lucide-react";
+import { MessageCircle, Droplets, Shield, Sun, CheckCircle, TreePine, Factory, MoonStar } from "lucide-react";
 
 /**
  * Konten /solar-pump — SERVER COMPONENT (optimasi CWV, pola R7/R8).
  * Animasi entrance via CSS (.stagger-item / .fade-in-item — lihat
- * globals.css). Client island: SolarPumpConfigurator (interaktif,
- * file terpisah). Kartu harga memakai .fade-in-item (opacity-only)
- * agar efek hover:-translate-y-1 tetap berfungsi.
+ * globals.css). Client island: SolarPumpConfigurator & SolarPumpPricingGrid
+ * (interaktif, file terpisah).
+ *
+ * v2.2: dua varian per kapasitas — Non-Hybrid (DC, hanya siang) dan
+ * Hybrid (solar + PLN, 24 jam) dengan harga berbeda; kapasitas panel
+ * (Wp) & harga live dari Spreadsheet (ISR 60 dtk).
  */
 
 const benefits = [
   { icon: TreePine, title: "Irigasi Kebun Sawit", desc: "Solusi utama untuk irigasi perkebunan sawit, karet, dan pertanian skala besar" },
-  { icon: Sun, title: "Operasi Siang Hari", desc: "Pompa bekerja saat matahari bersinar — cukup untuk kebutuhan irigasi harian" },
-  { icon: Droplets, title: "Tanpa Listrik PLN", desc: "Sistem off-grid 100% mandiri — tanpa tagihan listrik, ideal untuk area terpencil tanpa jaringan PLN" },
+  { icon: Sun, title: "Opsi Non-Hybrid (DC)", desc: "Pompa DC + panel + MPPT — bekerja saat matahari bersinar, 100% tanpa listrik PLN" },
+  { icon: MoonStar, title: "Opsi Hybrid 24 Jam", desc: "Pompa + inverter hybrid solar & PLN — debit stabil walau mendung atau malam hari" },
+  { icon: Droplets, title: "Tanpa Tagihan Listrik", desc: "Varian DC 100% mandiri — ideal area terpencil; varian hybrid hanya pakai PLN seperlunya di malam hari" },
   { icon: Shield, title: "Auto-Dry Run Protection", desc: "Sensor otomatis mencegah kerusakan pompa saat air habis" },
   { icon: Factory, title: "Stainless Steel", desc: "Body pompa stainless steel tahan karat, cocok untuk air tanah & sungai" },
   { icon: CheckCircle, title: "Garansi Pompa 2 Tahun", desc: "Pompa submersible berkualitas tinggi dengan garansi resmi" },
 ];
 
-export default function SolarPumpPage() {
+export const revalidate = 60;
+
+export default async function SolarPumpPage() {
+  // Harga final per paket (tab "Packages") + kapasitas panel live dari
+  // Spreadsheet (panelWattage / kolom KAPASITAS) menang atas statis kode.
+  const pricing = await getServerPricing();
+  const wattage = pricing.components.panelWattage;
+  const dc = applySolarPumpCapacity(
+    applySolarPumpPriceOverrides(solarPumpPackages, pricing.packages),
+    wattage,
+    pricing.capacities
+  );
+  const hybrid = applySolarPumpCapacity(
+    applySolarPumpPriceOverrides(solarPumpHybridPackages, pricing.packages),
+    wattage,
+    pricing.capacities
+  );
   return (
     <>
       {/* Benefits */}
@@ -31,7 +58,7 @@ export default function SolarPumpPage() {
               Keunggulan Solar Pump JMSE
             </h2>
             <p className="text-muted-foreground max-w-2xl mx-auto">
-              Pompa air tenaga surya yang tangguh untuk segala kebutuhan irigasi dan supply air.
+              Pompa air tenaga surya yang tangguh untuk segala kebutuhan irigasi dan supply air — tersedia tipe Non-Hybrid (DC) dan Hybrid (24 jam).
             </p>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -67,12 +94,12 @@ export default function SolarPumpPage() {
               </thead>
               <tbody>
                 {[
-                  ["Biaya bahan bakar/listrik", "~Rp 2-5 jt/bulan", "~Rp 3-8 jt/bulan", "Rp 0 (tanpa BBM & listrik)"],
+                  ["Biaya bahan bakar/listrik", "~Rp 2-5 jt/bulan", "~Rp 3-8 jt/bulan", "Rp 0 (Non-Hybrid) / minimal (Hybrid)"],
                   ["Biaya operasional/tahun", "Rp 24-60 jt", "Rp 36-96 jt", "Minim (perawatan saja)"],
-                  ["Investasi awal", "Rp 5-15 jt (kabel)", "Rp 10-30 jt", "Rp 18-45 jt"],
+                  ["Investasi awal", "Rp 5-15 jt (kabel)", "Rp 10-30 jt", "Rp 18-49,5 jt"],
                   ["Balik modal", "-", "-", "± 2-4 tahun"],
-                  ["Emisi CO2", "Tergantung PLN", "Sangat tinggi", "Zero emission"],
-                  ["Ketersediaan area terpencil", "Tidak bisa", "Perlu BBM", "100% mandiri"],
+                  ["Emisi CO2", "Tergantung PLN", "Sangat tinggi", "Zero (Non-Hybrid)"],
+                  ["Ketersediaan area terpencil", "Tidak bisa", "Perlu BBM", "100% mandiri (Non-Hybrid)"],
                   ["Perawatan", "Minim", "Rutin (oli, filter)", "Minim"],
                   ["Daya tahan", "Tergantung jaringan", "5-8 tahun", "10-25 tahun"],
                 ].map(([label, pln, genset, solar], i) => (
@@ -101,79 +128,64 @@ export default function SolarPumpPage() {
       </section>
 
       {/* Pemilih pompa cepat — mini-configurator */}
-      <SolarPumpConfigurator />
+      <SolarPumpConfigurator dc={dc} hybrid={hybrid} />
 
-      {/* Pricing */}
-      <section id="harga" className="py-16 md:py-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="stagger-item text-center mb-12" style={{ animationDelay: "0s" }}>
-            <span className="inline-block px-4 py-1.5 mb-4 text-sm font-semibold text-blue-600 bg-blue-600/10 rounded-full">
-              Harga Paket Solar Pump
-            </span>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-navy dark:text-white mb-4">
-              Pilih Kapasitas Sesuai Kebutuhan
+      {/* Pricing (toggle Non-Hybrid / Hybrid) */}
+      <SolarPumpPricingGrid dc={dc} hybrid={hybrid} />
+
+      {/* Tabel perbandingan varian — server-rendered (SEO) */}
+      <section className="py-16 md:py-20 bg-muted/30">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="stagger-item text-center mb-10" style={{ animationDelay: "0s" }}>
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-navy dark:text-white mb-3">
+              Perbandingan Harga Non-Hybrid vs Hybrid
             </h2>
+            <p className="text-muted-foreground max-w-2xl mx-auto">
+              Kedua tipe memakai jumlah panel yang sama; Hybrid menambahkan inverter hybrid
+              (solar + PLN 220V) sehingga pompa tetap bekerja di malam hari.
+            </p>
           </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 max-w-4xl mx-auto">
-            {solarPumpPackages.map((pkg, i) => (
-              <div
-                key={pkg.name}
-                className={`fade-in-item relative p-6 rounded-2xl border transition-all duration-300 hover:shadow-xl hover:-translate-y-1 ${
-                  pkg.hp === 2
-                    ? "bg-gradient-to-br from-blue-500 to-blue-600 text-white border-blue-500 shadow-lg shadow-blue-500/20"
-                    : "bg-card border-border hover:border-blue-500/30"
-                }`}
-                style={{ animationDelay: `${i * 0.1}s` }}
-              >
-                {pkg.hp === 2 && <span className="absolute -top-3 left-6 px-3 py-1 bg-gold text-navy text-xs font-bold rounded-full shadow-md">BEST SELLER</span>}
-
-                <h4 className={`text-lg font-bold mb-2 ${pkg.hp === 2 ? "text-white" : "text-navy dark:text-white"}`}>{pkg.name}</h4>
-                <p className={`text-sm mb-4 leading-relaxed ${pkg.hp === 2 ? "text-white/80" : "text-muted-foreground"}`}>{pkg.desc}</p>
-
-                <div className="space-y-2 mb-4">
-                  {[
-                    { label: "Pompa", value: pkg.pump },
-                    { label: "Panel", value: pkg.panel },
-                    { label: "Kapasitas", value: `${pkg.panelKwp} Wp` },
-                    { label: "Debit Air", value: pkg.flowRate },
-                    { label: "Kedalaman Max", value: pkg.maxHead },
-                  ].map(spec => (
-                    <div key={spec.label} className={`flex items-center justify-between text-xs ${pkg.hp === 2 ? "text-white/70" : "text-muted-foreground"}`}>
-                      <span>{spec.label}</span>
-                      <span className={`font-medium ${pkg.hp === 2 ? "text-white" : "text-navy dark:text-white"}`}>{spec.value}</span>
-                    </div>
-                  ))}
-                </div>
-
-                <div className="space-y-1.5 mb-5">
-                  {pkg.features.map(f => (
-                    <div key={f} className={`flex items-start gap-2 text-xs ${pkg.hp === 2 ? "text-white/70" : "text-muted-foreground"}`}>
-                      <CheckCircle className={`w-3.5 h-3.5 mt-0.5 flex-shrink-0 ${pkg.hp === 2 ? "text-gold-light" : "text-blue-500"}`} />
-                      <span>{f}</span>
-                    </div>
-                  ))}
-                </div>
-
-                <p className={`text-2xl font-extrabold mb-4 ${pkg.hp === 2 ? "text-white" : "text-navy dark:text-white"}`}>{formatRp(pkg.price)}</p>
-
-                <a
-                  href={`https://wa.me/6281328190707?text=${encodeURIComponent(`Halo PT. Jaya Mandiri Smart Energy, saya tertarik paket ${pkg.name} (${formatRp(pkg.price)})`)}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={`flex items-center justify-center gap-2 w-full py-3 rounded-xl font-semibold text-sm transition-all duration-300 ${pkg.hp === 2 ? "bg-white text-blue-600 hover:bg-white/90" : "bg-blue-600 text-white hover:bg-blue-700"}`}
-                >
-                  <MessageCircle className="w-4 h-4" />
-                  Tanya Paket Ini
-                </a>
-              </div>
-            ))}
+          <div className="overflow-x-auto rounded-xl border border-border table-hover-rows">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="bg-navy text-white text-left">
+                  <th className="px-4 py-3 font-semibold">Kapasitas Pompa</th>
+                  <th className="px-4 py-3 font-semibold">Panel Surya</th>
+                  <th className="px-4 py-3 font-semibold text-right">Non-Hybrid (DC)</th>
+                  <th className="px-4 py-3 font-semibold text-right">Hybrid (24 Jam)</th>
+                </tr>
+              </thead>
+              <tbody>
+                {dc.map((d) => {
+                  const h = hybrid.find((x) => x.hp === d.hp);
+                  return (
+                    <tr key={d.pkgKey} className="border-t border-border odd:bg-muted/40">
+                      <td className="px-4 py-4 font-bold text-navy dark:text-white">Solar Pump {d.hp} HP</td>
+                      <td className="px-4 py-4 text-muted-foreground whitespace-nowrap">
+                        {d.panel} ({d.panelKwp} Wp)
+                      </td>
+                      <td className="px-4 py-4 text-right font-semibold text-navy dark:text-white whitespace-nowrap">
+                        {formatRp(d.price)}
+                      </td>
+                      <td className="px-4 py-4 text-right font-extrabold text-blue-600 whitespace-nowrap">
+                        {h ? formatRp(h.price) : "-"}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
           </div>
+          <p className="mt-4 text-xs text-muted-foreground text-center max-w-2xl mx-auto">
+            Kapasitas panel ({dc[0]?.panelWattage ?? 650} Wp/panel) dan seluruh harga di atas
+            otomatis mengikuti daftar harga terbaru dari Spreadsheet kami — tanpa biaya
+            tersembunyi. Selisih Hybrid mencakup inverter hybrid + instalasi listrik tambahan.
+          </p>
         </div>
       </section>
 
       {/* ROI Analysis */}
-      <section className="py-16 md:py-20 bg-muted/30">
+      <section className="py-16 md:py-20">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="stagger-item glass rounded-2xl p-6 sm:p-8 text-center" style={{ animationDelay: "0.1s" }}>
             <h2 className="text-2xl sm:text-3xl font-extrabold text-navy dark:text-white mb-4">

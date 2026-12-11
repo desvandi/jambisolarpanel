@@ -1,55 +1,116 @@
 /**
  * ================================================================
- *   JMSE PRICING API — Google Apps Script Backend
- *   PT. Jaya Mandiri Smart Energy
+ *   JMSE PRICING API v2.2.1 — Google Apps Script Backend
+ *   PT. Jaya Mandiri Smart Energy — jambisolarpanel.vercel.app
  *
- *   SETUP INSTRUCTIONS:
- *   1. Buat Google Sheet baru di Google Drive
- *   2. Klik Extensions → Apps Script
- *   3. Hapus semua kode di Code.gs, paste kode ini
- *   4. Ganti API_KEY di bawah dengan key rahasia Anda
- *   5. Klik Run → authorize saat diminta
- *   6. Klik Deploy → New deployment:
- *      - Type: Web app
- *      - Execute as: Me
- *      - Who has access: Anyone
- *      - Klik Deploy
- *   7. Copy URL deployment (format: https://script.google.com/macros/s/.../exec)
- *   8. Tambahkan ke Vercel Environment Variables:
- *      GOOGLE_SCRIPT_URL = (URL dari langkah 7)
- *      GOOGLE_SCRIPT_API_KEY = (API_KEY yang Anda buat)
+ *   APA BARU DI v2.2.1 (bugfix):
+ *   - FIX ERROR FREEZE: setupPackages v2.2 gagal di langkah terakhir —
+ *     "Maaf, Anda tidak dapat membekukan kolom yang berisi hanya
+ *     sebagian dari sel gabungan" — karena baris judul/instruksi/ringkasan
+ *     di tab Packages dibuat sebagai SEL GABUNGAN (merge) selebar A–Q,
+ *     lalu kolom A–C dibekukan (merge terpotong batas freeze). Kini
+ *     baris-baris tersebut TANPA sel gabungan: teks ditulis di kolom A
+ *     (otomatis tumpah ke kanan), latar tetap diberikan ke seluruh
+ *     lebar baris — tampilan sama, freeze baris 3 + kolom A–C aman.
+ *   - Fungsi BARU fixFreeze(): perbaiki tab Packages yang SUDAH terbentuk
+ *     (gagal di langkah freeze saja) TANPA rebuild & tanpa menimpa data —
+ *     lepas sel gabungan -> rapikan wrap -> bekukan 3 baris + 3 kolom.
+ *     CATATAN: selama error itu terjadi di langkah terakhir, data/harga
+ *     di tab Packages & BOM sebenarnya sudah lengkap dan API tetap
+ *     berjalan normal — fixFreeze hanya merapikan tampilan editor.
  *
- *   Setelah deploy, buka sheet dan jalankan initializeSheet()
- *   dari Apps Script editor (klik Run > initializeSheet) untuk
- *   mengisi sheet dengan data default.
+ *   APA BARU DI v2.2:
+ *   - KAPASITAS DINAMIS: kolom O/P/Q di tab Packages. Kapasitas
+ *     (kWp) tiap paket = jumlah panel di BOM × "Wattase Panel (Wp)"
+ *     (key panelWattage di tab Pricing). Ubah panelWattage 650 → 740,
+ *     seluruh kapasitas & nama paket di situs ikut berubah
+ *     (Paket 1.3 kWp → Paket 1.48 kWp, dst.) tanpa menyentuh kode.
+ *     Kolom "Kapasitas Manual (kWp)" meng-override bila diisi.
+ *   - SOLAR PUMP HYBRID: 4 paket baru (pump-1hp-hybrid dst.) — pompa
+ *     + inverter hybrid (solar + PLN), operasi 24 jam; harga berbeda
+ *     dari varian Non-Hybrid. Key baru: pumpHybridInverter,
+ *     pumpHybridInstallDelta.
+ *   - doGet kini juga mengembalikan { capacities: { key: kWp } }.
+ *   - FIX: merge baris-2 tab Packages (v2.1 salah mencakup header).
+ *   - Fungsi BARU upgradeV22(): upgrade AMAN untuk sheet yang sudah
+ *     menjalankan setupPackages v2.1 (TIDAK menimpa edit manual — hanya
+ *     menambah baris/kolom/kunci yang belum ada).
  *
- *   CATATAN: Nama key inverter bersifat generik (tanpa nama merek)
- *   dan harus sama dengan InverterPrices di src/lib/pricing.ts.
- *   Jika sheet Anda masih memakai key inverter versi lama,
- *   redeploy script ini lalu jalankan ulang initializeSheet()
- *   agar key di sheet ikut diperbarui.
+ *   APA BARU DI v2:
+ *   - Tab "Packages" : satu baris per paket (semua segmen situs).
+ *     Kolom "Harga Manual" (kuning) -> jika diisi, itu harga final.
+ *     Jika dibiarkan kosong -> harga final = "Harga Auto" (rumus).
+ *   - Tab "BOM"      : rincian komponen & jasa per paket — SEMUA paket
+ *     terisi (PLTS, EV, Sewa, IoT, Pompa, PJUTS, Maintenance) tanpa
+ *     biaya tersembunyi. Harga auto dikalibrasi == harga situs (zero drift).
+ *   - doGet juga mengembalikan { packages: { key: harga_final } }
+ *     yang dipakai seluruh halaman harga di situs.
+ *
+ *   CARA UPGRADE DARI VERSI LAMA (penting, ± 5 menit):
+ *   1. Buka Spreadsheet -> Extensions -> Apps Script.
+ *   2. DI FILE LAMA, catat nilai API_KEY Anda (const API_KEY = '...').
+ *   3. Hapus semua isi Code.gs, paste file ini.
+ *   4. GANTI baris const API_KEY di bawah dengan key LAMA Anda
+ *      (harus sama dengan GOOGLE_SCRIPT_API_KEY di Vercel).
+ *   5. Simpan (Ctrl+S). Jalankan SATU fungsi setup di bawah (pilih di
+ *      dropdown fungsi -> klik Run -> authorize):
+ *      - BELUM pernah setup sebelumnya -> jalankan "setupPackages"
+ *        (tab Packages & BOM dibuat lengkap dari awal, termasuk kolom
+ *        kapasitas & 4 paket pompa Hybrid).
+ *      - SUDAH pernah menjalankan setupPackages v2.1 -> jalankan
+ *        "upgradeV22" (AMAN: hanya MENAMBAH paket Hybrid & kolom
+ *        kapasitas; edit manual Anda tidak tertimpa).
+ *   6. Deploy ULANG versi baru TANPA mengubah URL:
+ *      Deploy -> Manage deployments -> (ikon pensil) ->
+ *      Version: New version -> Deploy. JANGAN buat "New deployment"
+ *      baru, karena URLnya berubah dan situs tidak akan bisa akses.
+ *   7. Selesai. Ke depan cukup edit Spreadsheet:
+ *      - Harga komponen/jasa -> tab "Pricing"
+ *      - Harga per paket manual -> tab "Packages" kolom "Harga Manual"
+ *      - Kapasitas (nama paket X kWp) -> tab "Pricing", key
+ *        "panelWattage" (Wattase Panel) — seluruh paket ikut otomatis
+ *      - Rincian paket -> tab "BOM" (qty & item)
+ *      Situs ikut berubah otomatis (cache ± 1 menit).
+ *
+ *   CATATAN setupPackages():
+ *   - Menjalankan ulang setupPackages() akan MENIMPA tab Packages & BOM
+ *     (edit manual pada kedua tab tersebut hilang). Jalankan SEKALI saja;
+ *     untuk pembaruan berikutnya pakai upgradeV22().
+ *   - setupPackages() TIDAK menyentuh nilai harga di tab "Pricing";
+ *     hanya MENAMBAH key baru yang belum ada (mis. rentalAnnualDiscountPct,
+ *     jasaMarginPct, key BOM EV/IoT/Pompa/PJUTS/Sewa/Maintenance,
+ *     pumpHybridInverter, pumpHybridInstallDelta).
+ *   - Model harga per segmen: 'bom' = HPP x marginPct x ppnPct;
+ *     'jasa' & 'rental-monthly' = jasaMarginPct/jasaPpnPct (default 0 ->
+ *     final = penjumlahan item); 'rental-annual' = turunan harga bulanan.
+ *
+ *   Struktur tab Packages (baris 3 = header, data mulai baris 4):
+ *     A key | B segmen | C nama | D satuan | E HPP BOM | F Margin%
+ *     G Subtotal+Margin | H PPN% | I Harga Auto | J Harga Situs Saat Ini
+ *     K Harga Manual (ISI) | L HARGA FINAL | M Sumber | N Catatan
+ *     O Jumlah Panel (auto) | P KAPASITAS (kWp) KE SITUS | Q Kapasitas Manual
  * ================================================================
  */
 
 // ==================== CONFIG ====================
 
-// GANTI dengan key rahasia Anda sendiri!
-// Key ini harus sama dengan GOOGLE_SCRIPT_API_KEY di Vercel
+// GANTI dengan key lama Anda! Harus sama dengan GOOGLE_SCRIPT_API_KEY di Vercel.
 const API_KEY = 'jmse-2026-solar-change-this-key';
 
-// Default pricing data (digunakan saat pertama kali inisialisasi sheet)
+// Default pricing data (hanya dipakai initializeSheet untuk sheet baru)
 const DEFAULT_PRICING = {
-  // ---- Komponen ----
-  panelWattage: 650,
-  panelPerUnit: 2500000,
-  mountingPerPanel: 400000,
-  carportPerKwp: 5000000,
-  bosPerPanel: 500000,
+  // Snapshot harga produksi 2026-12-09 (dipakai untuk sheet BARU;
+  // sheet lama TIDAK tersentuh — ensurePricingKeys hanya menambah key baru).
+  panelWattage: 710,
+  panelPerUnit: 3500000,
+  mountingPerPanel: 520000,
+  carportPerKwp: 9000000,
+  bosPerPanel: 900000,
   spdGroundingPerSystem: 1500000,
   laborPerPanel: 600000,
   laborInverterPerUnit: 1500000,
   laborBatteryPerKwh: 250000,
-  batteryPerKwh: 2000000,
+  batteryPerKwh: 2500000,
   bosBatteryPerKwh: 350000,
   surveyDesignFee: 1500000,
   commissioningFee: 1000000,
@@ -57,7 +118,6 @@ const DEFAULT_PRICING = {
   monitoringBasic: 3000000,
   monitoringStandard: 8000000,
   monitoringIndustrial: 25000000,
-  // ---- Inverter ----
   inv3k6: 7000000,
   inv6k: 12000000,
   inv8k: 16000000,
@@ -65,14 +125,12 @@ const DEFAULT_PRICING = {
   inv3p10k: 26000000,
   inv3p15k: 38000000,
   inv3p20k: 52000000,
-  // ---- Pengaturan ----
   marginPct: 35,
   ppnPct: 11,
   pshHours: 3.75,
-  efficiency: 0.80,
+  efficiency: 0.98,
 };
 
-// Label Indonesia untuk setiap parameter (ditampilkan di kolom C)
 const LABELS = {
   panelWattage: 'Wattase Panel (Wp)',
   panelPerUnit: 'Harga Panel per Unit (Rp)',
@@ -102,70 +160,626 @@ const LABELS = {
   ppnPct: 'PPN (%)',
   pshHours: 'PSH Jambi (jam)',
   efficiency: 'Efisiensi Sistem',
+  rentalAnnualDiscountPct: 'Diskon Sewa Tahunan (%)',
+  evChargerAcUnit: 'Charger EV AC 7,2 kW (unit)',
+  evChargerInstall: 'Instalasi charger + panel listrik khusus EV',
+  evCommissioning: 'Komisioning & sertifikat instalasi EV',
+  evIntegration52: 'Engineering & integrasi sistem EV — paket 5,2 kWp',
+  evIntegration78: 'Engineering & integrasi sistem EV — paket 7,8 kWp',
+  evIntegration104: 'Engineering & integrasi sistem EV — paket 10,4 kWp',
+  iotSetupBasic: 'Instalasi & konfigurasi monitoring (basic)',
+  iotSetupStandard: 'Instalasi & konfigurasi monitoring (standard)',
+  iotSetupIndustrial: 'Instalasi, konfigurasi SCADA & training (industrial)',
+  cctv4mpUnit: 'Kamera solar CCTV 4MP (panel+baterai terintegrasi)',
+  cctv8mpUnit: 'Kamera solar CCTV 8MP 4K (panel+baterai terintegrasi)',
+  cctvInstallPerTitik: 'Instalasi CCTV solar per titik',
+  nvrCameraUnit: 'Kamera kit 4MP utk paket NVR (harga volume)',
+  nvrRecorderUnit: 'NVR 1TB + rekam 30 hari',
+  nvrPowerKit: 'Panel 100Wp + baterai kit NVR',
+  nvrInstallKit: 'Instalasi 4 titik + konfigurasi NVR',
+  pump1hpUnit: 'Pompa submersible 1 HP (unit)',
+  pump15Unit: 'Pompa submersible 1,5 HP (unit)',
+  pump2Unit: 'Pompa submersible 2 HP (unit)',
+  pump3Unit: 'Pompa submersible 3 HP (unit)',
+  mpptPumpController: 'MPPT solar pump controller',
+  pumpInstall1hp: 'Instalasi pompa, perpipaan & pengujian (1 HP)',
+  pumpInstall15: 'Instalasi pompa, perpipaan & pengujian (1,5 HP)',
+  pumpInstall2: 'Instalasi pompa, perpipaan & pengujian (2 HP)',
+  pumpInstall3: 'Instalasi pompa, perpipaan & pengujian (3 HP)',
+  pjutsUnit30w: 'Lampu PJU all-in-one 30W (panel+baterai+LED)',
+  pjutsUnit40w: 'Lampu PJU all-in-one 40W (panel+baterai+LED)',
+  pjutsUnit60w: 'Lampu PJU all-in-one 60W (panel+baterai+LED)',
+  pjutsUnit80w: 'Lampu PJU all-in-one 80W (panel+baterai+LED)',
+  pjutsUnit100w: 'Lampu PJU all-in-one 100W (panel+baterai+LED)',
+  pjutsUnit150w: 'Lampu PJU all-in-one 150W (panel+baterai+LED)',
+  pjutsTiangStandar: 'Tiang & dudukan PJUTS (30–40W)',
+  pjutsTiangMedium: 'Tiang & dudukan PJUTS (60–80W)',
+  pjutsTiangHeavy: 'Tiang & dudukan PJUTS (100W)',
+  pjutsTiangXL: 'Tiang & dudukan PJUTS (150W)',
+  pjutsPasangStandar: 'Pemasangan PJUTS — pondasi+kabel (30W)',
+  pjutsPasangMedium: 'Pemasangan PJUTS — pondasi+kabel (40–60W)',
+  pjutsPasangBesar: 'Pemasangan PJUTS — pondasi+kabel (80W)',
+  pjutsPasangHeavy: 'Pemasangan PJUTS — pondasi+kabel (100W)',
+  pjutsPasangXL: 'Pemasangan PJUTS — pondasi+kabel (150W)',
+  rentHppMonthlyStarter: 'Biaya bulanan paket sewa Starter (penyusutan perangkat + perawatan + modal)',
+  rentBuyHppStarter: 'HPP paket beli tunai Starter (perangkat + instalasi — harga khusus program sewa)',
+  rentHppMonthlyHome: 'Biaya bulanan paket sewa Home (penyusutan perangkat + perawatan + modal)',
+  rentBuyHppHome: 'HPP paket beli tunai Home (perangkat + instalasi — harga khusus program sewa)',
+  rentHppMonthlyFamily: 'Biaya bulanan paket sewa Family (penyusutan perangkat + perawatan + modal)',
+  rentBuyHppFamily: 'HPP paket beli tunai Family (perangkat + instalasi — harga khusus program sewa)',
+  rentHppMonthlyPremium: 'Biaya bulanan paket sewa Premium (penyusutan perangkat + perawatan + modal)',
+  rentBuyHppPremium: 'HPP paket beli tunai Premium (perangkat + instalasi — harga khusus program sewa)',
+  rentHppMonthlyBusiness: 'Biaya bulanan paket sewa Business (penyusutan perangkat + perawatan + modal)',
+  rentBuyHppBusiness: 'HPP paket beli tunai Business (perangkat + instalasi — harga khusus program sewa)',
+  rentHppMonthlyEstate: 'Biaya bulanan paket sewa Estate (penyusutan perangkat + perawatan + modal)',
+  rentBuyHppEstate: 'HPP paket beli tunai Estate (perangkat + instalasi — harga khusus program sewa)',
+  rentHppMonthlyVilla: 'Biaya bulanan paket sewa Villa (penyusutan perangkat + perawatan + modal)',
+  rentBuyHppVilla: 'HPP paket beli tunai Villa (perangkat + instalasi — harga khusus program sewa)',
+  rentHppMonthlyCommercial: 'Biaya bulanan paket sewa Commercial (penyusutan perangkat + perawatan + modal)',
+  rentBuyHppCommercial: 'HPP paket beli tunai Commercial (perangkat + instalasi — harga khusus program sewa)',
+  rentHppMonthlyIndustrial: 'Biaya bulanan paket sewa Industrial (penyusutan perangkat + perawatan + modal)',
+  rentBuyHppIndustrial: 'HPP paket beli tunai Industrial (perangkat + instalasi — harga khusus program sewa)',
+  rentHppMonthlyEnterprise: 'Biaya bulanan paket sewa Enterprise (penyusutan perangkat + perawatan + modal)',
+  rentBuyHppEnterprise: 'HPP paket beli tunai Enterprise (perangkat + instalasi — harga khusus program sewa)',
+  rentalInstall1to3: 'Biaya survei & instalasi awal sewa (tier 1–3 kWp)',
+  rentalInstall4to7: 'Biaya survei & instalasi awal sewa (tier 4–7 kWp)',
+  rentalInstall8to10: 'Biaya survei & instalasi awal sewa (tier 8–10 kWp)',
+  jasaMarginPct: 'Margin paket jasa/program (%) — 0 = harga final = penjumlahan item',
+  jasaPpnPct: 'PPN paket jasa/program (%)',
+  jasaTeknisiPerKunjungan: 'Jasa teknisi lapangan (per teknisi per kunjungan)',
+  transportPerKunjungan: 'Transport & mobilisasi per kunjungan',
+  emergencyCalloutFee: 'Call-out layanan darurat',
+  auditLayananFee: 'Metodologi & instrumen audit sistem',
+  pengujianThermalScan: 'Pengujian performa & thermal scan',
+  laporanTeknis: 'Laporan teknis & rekomendasi',
 };
 
-// Kategori untuk setiap parameter (ditampilkan di kolom D)
 const CATEGORIES = {
-  panelWattage: 'Komponen', panelPerUnit: 'Komponen', mountingPerPanel: 'Komponen',
-  carportPerKwp: 'Komponen', bosPerPanel: 'Komponen', spdGroundingPerSystem: 'Komponen',
-  laborPerPanel: 'Komponen', laborInverterPerUnit: 'Komponen', laborBatteryPerKwh: 'Komponen',
-  batteryPerKwh: 'Komponen', bosBatteryPerKwh: 'Komponen', surveyDesignFee: 'Komponen',
-  commissioningFee: 'Komponen', logisticsPerPanel: 'Komponen', monitoringBasic: 'Komponen',
-  monitoringStandard: 'Komponen', monitoringIndustrial: 'Komponen',
-  inv3k6: 'Inverter', inv6k: 'Inverter', inv8k: 'Inverter',
-  inv10k: 'Inverter', inv3p10k: 'Inverter', inv3p15k: 'Inverter', inv3p20k: 'Inverter',
-  marginPct: 'Pengaturan', ppnPct: 'Pengaturan', pshHours: 'Pengaturan', efficiency: 'Pengaturan',
+  panelWattage: 'Komponen',
+  panelPerUnit: 'Komponen',
+  mountingPerPanel: 'Komponen',
+  carportPerKwp: 'Komponen',
+  bosPerPanel: 'Komponen',
+  spdGroundingPerSystem: 'Komponen',
+  laborPerPanel: 'Komponen',
+  laborInverterPerUnit: 'Komponen',
+  laborBatteryPerKwh: 'Komponen',
+  batteryPerKwh: 'Komponen',
+  bosBatteryPerKwh: 'Komponen',
+  surveyDesignFee: 'Komponen',
+  commissioningFee: 'Komponen',
+  logisticsPerPanel: 'Komponen',
+  monitoringBasic: 'Komponen',
+  monitoringStandard: 'Komponen',
+  monitoringIndustrial: 'Komponen',
+  inv3k6: 'Inverter',
+  inv6k: 'Inverter',
+  inv8k: 'Inverter',
+  inv10k: 'Inverter',
+  inv3p10k: 'Inverter',
+  inv3p15k: 'Inverter',
+  inv3p20k: 'Inverter',
+  marginPct: 'Pengaturan',
+  ppnPct: 'Pengaturan',
+  pshHours: 'Pengaturan',
+  efficiency: 'Pengaturan',
+  rentalAnnualDiscountPct: 'Pengaturan',
+  evChargerAcUnit: 'EV Charging',
+  evChargerInstall: 'EV Charging',
+  evCommissioning: 'EV Charging',
+  evIntegration52: 'EV Charging',
+  evIntegration78: 'EV Charging',
+  evIntegration104: 'EV Charging',
+  iotSetupBasic: 'Smart IoT',
+  iotSetupStandard: 'Smart IoT',
+  iotSetupIndustrial: 'Smart IoT',
+  cctv4mpUnit: 'Smart IoT',
+  cctv8mpUnit: 'Smart IoT',
+  cctvInstallPerTitik: 'Smart IoT',
+  nvrCameraUnit: 'Smart IoT',
+  nvrRecorderUnit: 'Smart IoT',
+  nvrPowerKit: 'Smart IoT',
+  nvrInstallKit: 'Smart IoT',
+  pump1hpUnit: 'Solar Pump',
+  pump15Unit: 'Solar Pump',
+  pump2Unit: 'Solar Pump',
+  pump3Unit: 'Solar Pump',
+  mpptPumpController: 'Solar Pump',
+  pumpInstall1hp: 'Solar Pump',
+  pumpInstall15: 'Solar Pump',
+  pumpInstall2: 'Solar Pump',
+  pumpInstall3: 'Solar Pump',
+  pjutsUnit30w: 'PJUTS',
+  pjutsUnit40w: 'PJUTS',
+  pjutsUnit60w: 'PJUTS',
+  pjutsUnit80w: 'PJUTS',
+  pjutsUnit100w: 'PJUTS',
+  pjutsUnit150w: 'PJUTS',
+  pjutsTiangStandar: 'PJUTS',
+  pjutsTiangMedium: 'PJUTS',
+  pjutsTiangHeavy: 'PJUTS',
+  pjutsTiangXL: 'PJUTS',
+  pjutsPasangStandar: 'PJUTS',
+  pjutsPasangMedium: 'PJUTS',
+  pjutsPasangBesar: 'PJUTS',
+  pjutsPasangHeavy: 'PJUTS',
+  pjutsPasangXL: 'PJUTS',
+  rentHppMonthlyStarter: 'Sewa PLTS',
+  rentBuyHppStarter: 'Sewa PLTS',
+  rentHppMonthlyHome: 'Sewa PLTS',
+  rentBuyHppHome: 'Sewa PLTS',
+  rentHppMonthlyFamily: 'Sewa PLTS',
+  rentBuyHppFamily: 'Sewa PLTS',
+  rentHppMonthlyPremium: 'Sewa PLTS',
+  rentBuyHppPremium: 'Sewa PLTS',
+  rentHppMonthlyBusiness: 'Sewa PLTS',
+  rentBuyHppBusiness: 'Sewa PLTS',
+  rentHppMonthlyEstate: 'Sewa PLTS',
+  rentBuyHppEstate: 'Sewa PLTS',
+  rentHppMonthlyVilla: 'Sewa PLTS',
+  rentBuyHppVilla: 'Sewa PLTS',
+  rentHppMonthlyCommercial: 'Sewa PLTS',
+  rentBuyHppCommercial: 'Sewa PLTS',
+  rentHppMonthlyIndustrial: 'Sewa PLTS',
+  rentBuyHppIndustrial: 'Sewa PLTS',
+  rentHppMonthlyEnterprise: 'Sewa PLTS',
+  rentBuyHppEnterprise: 'Sewa PLTS',
+  rentalInstall1to3: 'Sewa PLTS',
+  rentalInstall4to7: 'Sewa PLTS',
+  rentalInstall8to10: 'Sewa PLTS',
+  jasaMarginPct: 'Pengaturan',
+  jasaPpnPct: 'Pengaturan',
+  jasaTeknisiPerKunjungan: 'Jasa & Maintenance',
+  transportPerKunjungan: 'Jasa & Maintenance',
+  emergencyCalloutFee: 'Jasa & Maintenance',
+  auditLayananFee: 'Jasa & Maintenance',
+  pengujianThermalScan: 'Jasa & Maintenance',
+  laporanTeknis: 'Jasa & Maintenance',
 };
+
+// Key baru yang ditambahkan ke tab Pricing bila belum ada (tidak menimpa nilai lama)
+const NEW_PRICING_KEYS = [
+  // Ditambahkan otomatis ke tab Pricing bila belum ada (tidak menimpa nilai lama).
+  { key: "rentalAnnualDiscountPct", value: 5, label: "Diskon Sewa Tahunan (%)", category: "Pengaturan" },
+  { key: "evChargerAcUnit", value: 13000000, label: "Charger EV AC 7,2 kW (unit)", category: "EV Charging" },
+  { key: "evChargerInstall", value: 2500000, label: "Instalasi charger + panel listrik khusus EV", category: "EV Charging" },
+  { key: "evCommissioning", value: 1200000, label: "Komisioning & sertifikat instalasi EV", category: "EV Charging" },
+  { key: "evIntegration52", value: 11300000, label: "Engineering & integrasi sistem EV — paket 5,2 kWp", category: "EV Charging" },
+  { key: "evIntegration78", value: 17800000, label: "Engineering & integrasi sistem EV — paket 7,8 kWp", category: "EV Charging" },
+  { key: "evIntegration104", value: 21650000, label: "Engineering & integrasi sistem EV — paket 10,4 kWp", category: "EV Charging" },
+  { key: "iotSetupBasic", value: 1600000, label: "Instalasi & konfigurasi monitoring (basic)", category: "Smart IoT" },
+  { key: "iotSetupStandard", value: 4200000, label: "Instalasi & konfigurasi monitoring (standard)", category: "Smart IoT" },
+  { key: "iotSetupIndustrial", value: 13000000, label: "Instalasi, konfigurasi SCADA & training (industrial)", category: "Smart IoT" },
+  { key: "cctv4mpUnit", value: 6900000, label: "Kamera solar CCTV 4MP (panel+baterai terintegrasi)", category: "Smart IoT" },
+  { key: "cctv8mpUnit", value: 10400000, label: "Kamera solar CCTV 8MP 4K (panel+baterai terintegrasi)", category: "Smart IoT" },
+  { key: "cctvInstallPerTitik", value: 1600000, label: "Instalasi CCTV solar per titik", category: "Smart IoT" },
+  { key: "nvrCameraUnit", value: 4000000, label: "Kamera kit 4MP utk paket NVR (harga volume)", category: "Smart IoT" },
+  { key: "nvrRecorderUnit", value: 2500000, label: "NVR 1TB + rekam 30 hari", category: "Smart IoT" },
+  { key: "nvrPowerKit", value: 1000000, label: "Panel 100Wp + baterai kit NVR", category: "Smart IoT" },
+  { key: "nvrInstallKit", value: 5500000, label: "Instalasi 4 titik + konfigurasi NVR", category: "Smart IoT" },
+  { key: "pump1hpUnit", value: 5000000, label: "Pompa submersible 1 HP (unit)", category: "Solar Pump" },
+  { key: "pump15Unit", value: 7000000, label: "Pompa submersible 1,5 HP (unit)", category: "Solar Pump" },
+  { key: "pump2Unit", value: 10000000, label: "Pompa submersible 2 HP (unit)", category: "Solar Pump" },
+  { key: "pump3Unit", value: 16000000, label: "Pompa submersible 3 HP (unit)", category: "Solar Pump" },
+  { key: "mpptPumpController", value: 1500000, label: "MPPT solar pump controller", category: "Solar Pump" },
+  { key: "pumpInstall1hp", value: 6000000, label: "Instalasi pompa, perpipaan & pengujian (1 HP)", category: "Solar Pump" },
+  { key: "pumpInstall15", value: 5500000, label: "Instalasi pompa, perpipaan & pengujian (1,5 HP)", category: "Solar Pump" },
+  { key: "pumpInstall2", value: 3900000, label: "Instalasi pompa, perpipaan & pengujian (2 HP)", category: "Solar Pump" },
+  { key: "pumpInstall3", value: 5400000, label: "Instalasi pompa, perpipaan & pengujian (3 HP)", category: "Solar Pump" },
+  { key: "pumpHybridInverter", value: 4500000, label: "Inverter hybrid pompa (solar + PLN 220V) — unit", category: "Solar Pump" },
+  { key: "pumpHybridInstallDelta", value: 1500000, label: "Tambahan instalasi pompa hybrid (panel AC + setelan mode 24 jam)", category: "Solar Pump" },
+  { key: "pjutsUnit30w", value: 2200000, label: "Lampu PJU all-in-one 30W (panel+baterai+LED)", category: "PJUTS" },
+  { key: "pjutsUnit40w", value: 2700000, label: "Lampu PJU all-in-one 40W (panel+baterai+LED)", category: "PJUTS" },
+  { key: "pjutsUnit60w", value: 3900000, label: "Lampu PJU all-in-one 60W (panel+baterai+LED)", category: "PJUTS" },
+  { key: "pjutsUnit80w", value: 5500000, label: "Lampu PJU all-in-one 80W (panel+baterai+LED)", category: "PJUTS" },
+  { key: "pjutsUnit100w", value: 7300000, label: "Lampu PJU all-in-one 100W (panel+baterai+LED)", category: "PJUTS" },
+  { key: "pjutsUnit150w", value: 10000000, label: "Lampu PJU all-in-one 150W (panel+baterai+LED)", category: "PJUTS" },
+  { key: "pjutsTiangStandar", value: 500000, label: "Tiang & dudukan PJUTS (30–40W)", category: "PJUTS" },
+  { key: "pjutsTiangMedium", value: 600000, label: "Tiang & dudukan PJUTS (60–80W)", category: "PJUTS" },
+  { key: "pjutsTiangHeavy", value: 700000, label: "Tiang & dudukan PJUTS (100W)", category: "PJUTS" },
+  { key: "pjutsTiangXL", value: 800000, label: "Tiang & dudukan PJUTS (150W)", category: "PJUTS" },
+  { key: "pjutsPasangStandar", value: 300000, label: "Pemasangan PJUTS — pondasi+kabel (30W)", category: "PJUTS" },
+  { key: "pjutsPasangMedium", value: 500000, label: "Pemasangan PJUTS — pondasi+kabel (40–60W)", category: "PJUTS" },
+  { key: "pjutsPasangBesar", value: 600000, label: "Pemasangan PJUTS — pondasi+kabel (80W)", category: "PJUTS" },
+  { key: "pjutsPasangHeavy", value: 700000, label: "Pemasangan PJUTS — pondasi+kabel (100W)", category: "PJUTS" },
+  { key: "pjutsPasangXL", value: 1200000, label: "Pemasangan PJUTS — pondasi+kabel (150W)", category: "PJUTS" },
+  { key: "rentHppMonthlyStarter", value: 875000, label: "Biaya bulanan paket sewa Starter (penyusutan perangkat + perawatan + modal)", category: "Sewa PLTS" },
+  { key: "rentBuyHppStarter", value: 25000000, label: "HPP paket beli tunai Starter (perangkat + instalasi — harga khusus program sewa)", category: "Sewa PLTS" },
+  { key: "rentHppMonthlyHome", value: 1550000, label: "Biaya bulanan paket sewa Home (penyusutan perangkat + perawatan + modal)", category: "Sewa PLTS" },
+  { key: "rentBuyHppHome", value: 45000000, label: "HPP paket beli tunai Home (perangkat + instalasi — harga khusus program sewa)", category: "Sewa PLTS" },
+  { key: "rentHppMonthlyFamily", value: 2150000, label: "Biaya bulanan paket sewa Family (penyusutan perangkat + perawatan + modal)", category: "Sewa PLTS" },
+  { key: "rentBuyHppFamily", value: 63000000, label: "HPP paket beli tunai Family (perangkat + instalasi — harga khusus program sewa)", category: "Sewa PLTS" },
+  { key: "rentHppMonthlyPremium", value: 2700000, label: "Biaya bulanan paket sewa Premium (penyusutan perangkat + perawatan + modal)", category: "Sewa PLTS" },
+  { key: "rentBuyHppPremium", value: 81000000, label: "HPP paket beli tunai Premium (perangkat + instalasi — harga khusus program sewa)", category: "Sewa PLTS" },
+  { key: "rentHppMonthlyBusiness", value: 3250000, label: "Biaya bulanan paket sewa Business (penyusutan perangkat + perawatan + modal)", category: "Sewa PLTS" },
+  { key: "rentBuyHppBusiness", value: 98000000, label: "HPP paket beli tunai Business (perangkat + instalasi — harga khusus program sewa)", category: "Sewa PLTS" },
+  { key: "rentHppMonthlyEstate", value: 3750000, label: "Biaya bulanan paket sewa Estate (penyusutan perangkat + perawatan + modal)", category: "Sewa PLTS" },
+  { key: "rentBuyHppEstate", value: 114000000, label: "HPP paket beli tunai Estate (perangkat + instalasi — harga khusus program sewa)", category: "Sewa PLTS" },
+  { key: "rentHppMonthlyVilla", value: 4250000, label: "Biaya bulanan paket sewa Villa (penyusutan perangkat + perawatan + modal)", category: "Sewa PLTS" },
+  { key: "rentBuyHppVilla", value: 129000000, label: "HPP paket beli tunai Villa (perangkat + instalasi — harga khusus program sewa)", category: "Sewa PLTS" },
+  { key: "rentHppMonthlyCommercial", value: 4700000, label: "Biaya bulanan paket sewa Commercial (penyusutan perangkat + perawatan + modal)", category: "Sewa PLTS" },
+  { key: "rentBuyHppCommercial", value: 143000000, label: "HPP paket beli tunai Commercial (perangkat + instalasi — harga khusus program sewa)", category: "Sewa PLTS" },
+  { key: "rentHppMonthlyIndustrial", value: 5100000, label: "Biaya bulanan paket sewa Industrial (penyusutan perangkat + perawatan + modal)", category: "Sewa PLTS" },
+  { key: "rentBuyHppIndustrial", value: 156000000, label: "HPP paket beli tunai Industrial (perangkat + instalasi — harga khusus program sewa)", category: "Sewa PLTS" },
+  { key: "rentHppMonthlyEnterprise", value: 5750000, label: "Biaya bulanan paket sewa Enterprise (penyusutan perangkat + perawatan + modal)", category: "Sewa PLTS" },
+  { key: "rentBuyHppEnterprise", value: 180000000, label: "HPP paket beli tunai Enterprise (perangkat + instalasi — harga khusus program sewa)", category: "Sewa PLTS" },
+  { key: "rentalInstall1to3", value: 2000000, label: "Biaya survei & instalasi awal sewa (tier 1–3 kWp)", category: "Sewa PLTS" },
+  { key: "rentalInstall4to7", value: 5000000, label: "Biaya survei & instalasi awal sewa (tier 4–7 kWp)", category: "Sewa PLTS" },
+  { key: "rentalInstall8to10", value: 8000000, label: "Biaya survei & instalasi awal sewa (tier 8–10 kWp)", category: "Sewa PLTS" },
+  { key: "jasaMarginPct", value: 0, label: "Margin paket jasa/program (%) — 0 = harga final = penjumlahan item", category: "Pengaturan" },
+  { key: "jasaPpnPct", value: 0, label: "PPN paket jasa/program (%)", category: "Pengaturan" },
+  { key: "jasaTeknisiPerKunjungan", value: 600000, label: "Jasa teknisi lapangan (per teknisi per kunjungan)", category: "Jasa & Maintenance" },
+  { key: "transportPerKunjungan", value: 300000, label: "Transport & mobilisasi per kunjungan", category: "Jasa & Maintenance" },
+  { key: "emergencyCalloutFee", value: 1000000, label: "Call-out layanan darurat", category: "Jasa & Maintenance" },
+  { key: "auditLayananFee", value: 500000, label: "Metodologi & instrumen audit sistem", category: "Jasa & Maintenance" },
+  { key: "pengujianThermalScan", value: 1000000, label: "Pengujian performa & thermal scan", category: "Jasa & Maintenance" },
+  { key: "laporanTeknis", value: 1000000, label: "Laporan teknis & rekomendasi", category: "Jasa & Maintenance" },
+];
+
+// ==================== DATA PAKET (66 baris) ====================
+// Format: [key, segmen, nama, satuan, hargaSitusSaatIni, jenis, catatan]
+// jenis: 'bom' = harga auto dari BOM; 'rental-annual' = auto dari bulanan x diskon;
+//        'statik' = fallback ke harga situs saat ini sampai BOM diisi.
+const PACKAGES = [
+  ["plts-1.3", "PLTS Hybrid — Rumah", "Paket 1.3 kWp", "paket (sekali bayar)", 35900000, "bom", "BOM lengkap — auto = HPP komponen x margin x PPN, pembulatan Rp100rb (rumus identik situs)."],
+  ["plts-2.6", "PLTS Hybrid — Rumah", "Paket 2.6 kWp", "paket (sekali bayar)", 53000000, "bom", "BOM lengkap — auto = HPP komponen x margin x PPN, pembulatan Rp100rb (rumus identik situs)."],
+  ["plts-3.25", "PLTS Hybrid — Rumah", "Paket 3.25 kWp", "paket (sekali bayar)", 61600000, "bom", "BOM lengkap — auto = HPP komponen x margin x PPN, pembulatan Rp100rb (rumus identik situs)."],
+  ["plts-5.2", "PLTS Hybrid — Rumah", "Paket 5.2 kWp", "paket (sekali bayar)", 94800000, "bom", "BOM lengkap — auto = HPP komponen x margin x PPN, pembulatan Rp100rb (rumus identik situs)."],
+  ["plts-7.15", "PLTS Hybrid — Bisnis", "Paket 7.15 kWp", "paket (sekali bayar)", 126500000, "bom", "BOM lengkap — auto = HPP komponen x margin x PPN, pembulatan Rp100rb (rumus identik situs)."],
+  ["plts-10.4", "PLTS Hybrid — Bisnis", "Paket 10.4 kWp", "paket (sekali bayar)", 172400000, "bom", "BOM lengkap — auto = HPP komponen x margin x PPN, pembulatan Rp100rb (rumus identik situs)."],
+  ["plts-11.7", "PLTS Hybrid — Industri", "Paket 11.7 kWp", "paket (sekali bayar)", 201500000, "bom", "BOM lengkap — auto = HPP komponen x margin x PPN, pembulatan Rp100rb (rumus identik situs)."],
+  ["plts-20.8", "PLTS Hybrid — Industri", "Paket 20.8 kWp", "paket (sekali bayar)", 360400000, "bom", "BOM lengkap — auto = HPP komponen x margin x PPN, pembulatan Rp100rb (rumus identik situs)."],
+  ["ev-charger-only", "EV Charging", "EV Home Charger Only", "paket", 25000000, "bom", "BOM lengkap. Auto = (charger + instalasi + komisioning) x margin x PPN."],
+  ["ev-solar-5.2", "EV Charging", "EV Solar 5.2 kWp + Charger", "paket", 135000000, "bom", "BOM lengkap: panel + inverter hybrid + charger EV + BOS + jasa + engineering EV."],
+  ["ev-solar-7.8", "EV Charging", "EV Solar 7.8 kWp + Charger", "paket", 185000000, "bom", "BOM lengkap: panel + inverter hybrid + charger EV + BOS + jasa + engineering EV."],
+  ["ev-solar-10.4", "EV Charging", "EV Solar 10.4 kWp + Charger", "paket", 240000000, "bom", "BOM lengkap: panel + inverter 3-fase + charger EV + BOS + jasa + engineering EV."],
+  ["rental-starter-monthly", "Sewa PLTS", "Starter — Sewa Bulanan", "per bulan", 875000, "rental-monthly", "Program sewa: biaya bulanan (penyusutan + perawatan + modal) di Pricing. Pembulatan Rp5rb. Ubah biaya bulanan di key rentHppMonthly."],
+  ["rental-starter-annual", "Sewa PLTS", "Starter — Sewa Tahunan", "per tahun (di muka)", 9975000, "rental-annual", "Auto = bulanan final x 12 x (1 - diskon tahunan). Diskon diatur di Pricing: rentalAnnualDiscountPct."],
+  ["rental-starter-buy", "Sewa PLTS", "Starter — Harga Beli", "sekali bayar", 25000000, "jasa", "Program sewa: HPP beli tunai di Pricing (key rentBuyHpp). Model jasa (margin 0)."],
+  ["rental-home-monthly", "Sewa PLTS", "Home — Sewa Bulanan", "per bulan", 1550000, "rental-monthly", "Program sewa: biaya bulanan (penyusutan + perawatan + modal) di Pricing. Pembulatan Rp5rb. Ubah biaya bulanan di key rentHppMonthly."],
+  ["rental-home-annual", "Sewa PLTS", "Home — Sewa Tahunan", "per tahun (di muka)", 17670000, "rental-annual", "Auto = bulanan final x 12 x (1 - diskon tahunan). Diskon diatur di Pricing: rentalAnnualDiscountPct."],
+  ["rental-home-buy", "Sewa PLTS", "Home — Harga Beli", "sekali bayar", 45000000, "jasa", "Program sewa: HPP beli tunai di Pricing (key rentBuyHpp). Model jasa (margin 0)."],
+  ["rental-family-monthly", "Sewa PLTS", "Family — Sewa Bulanan", "per bulan", 2150000, "rental-monthly", "Program sewa: biaya bulanan (penyusutan + perawatan + modal) di Pricing. Pembulatan Rp5rb. Ubah biaya bulanan di key rentHppMonthly."],
+  ["rental-family-annual", "Sewa PLTS", "Family — Sewa Tahunan", "per tahun (di muka)", 24510000, "rental-annual", "Auto = bulanan final x 12 x (1 - diskon tahunan). Diskon diatur di Pricing: rentalAnnualDiscountPct."],
+  ["rental-family-buy", "Sewa PLTS", "Family — Harga Beli", "sekali bayar", 63000000, "jasa", "Program sewa: HPP beli tunai di Pricing (key rentBuyHpp). Model jasa (margin 0)."],
+  ["rental-premium-monthly", "Sewa PLTS", "Premium — Sewa Bulanan", "per bulan", 2700000, "rental-monthly", "Program sewa: biaya bulanan (penyusutan + perawatan + modal) di Pricing. Pembulatan Rp5rb. Ubah biaya bulanan di key rentHppMonthly."],
+  ["rental-premium-annual", "Sewa PLTS", "Premium — Sewa Tahunan", "per tahun (di muka)", 30780000, "rental-annual", "Auto = bulanan final x 12 x (1 - diskon tahunan). Diskon diatur di Pricing: rentalAnnualDiscountPct."],
+  ["rental-premium-buy", "Sewa PLTS", "Premium — Harga Beli", "sekali bayar", 81000000, "jasa", "Program sewa: HPP beli tunai di Pricing (key rentBuyHpp). Model jasa (margin 0)."],
+  ["rental-business-monthly", "Sewa PLTS", "Business — Sewa Bulanan", "per bulan", 3250000, "rental-monthly", "Program sewa: biaya bulanan (penyusutan + perawatan + modal) di Pricing. Pembulatan Rp5rb. Ubah biaya bulanan di key rentHppMonthly."],
+  ["rental-business-annual", "Sewa PLTS", "Business — Sewa Tahunan", "per tahun (di muka)", 37050000, "rental-annual", "Auto = bulanan final x 12 x (1 - diskon tahunan). Diskon diatur di Pricing: rentalAnnualDiscountPct."],
+  ["rental-business-buy", "Sewa PLTS", "Business — Harga Beli", "sekali bayar", 98000000, "jasa", "Program sewa: HPP beli tunai di Pricing (key rentBuyHpp). Model jasa (margin 0)."],
+  ["rental-estate-monthly", "Sewa PLTS", "Estate — Sewa Bulanan", "per bulan", 3750000, "rental-monthly", "Program sewa: biaya bulanan (penyusutan + perawatan + modal) di Pricing. Pembulatan Rp5rb. Ubah biaya bulanan di key rentHppMonthly."],
+  ["rental-estate-annual", "Sewa PLTS", "Estate — Sewa Tahunan", "per tahun (di muka)", 42750000, "rental-annual", "Auto = bulanan final x 12 x (1 - diskon tahunan). Diskon diatur di Pricing: rentalAnnualDiscountPct."],
+  ["rental-estate-buy", "Sewa PLTS", "Estate — Harga Beli", "sekali bayar", 114000000, "jasa", "Program sewa: HPP beli tunai di Pricing (key rentBuyHpp). Model jasa (margin 0)."],
+  ["rental-villa-monthly", "Sewa PLTS", "Villa — Sewa Bulanan", "per bulan", 4250000, "rental-monthly", "Program sewa: biaya bulanan (penyusutan + perawatan + modal) di Pricing. Pembulatan Rp5rb. Ubah biaya bulanan di key rentHppMonthly."],
+  ["rental-villa-annual", "Sewa PLTS", "Villa — Sewa Tahunan", "per tahun (di muka)", 48450000, "rental-annual", "Auto = bulanan final x 12 x (1 - diskon tahunan). Diskon diatur di Pricing: rentalAnnualDiscountPct."],
+  ["rental-villa-buy", "Sewa PLTS", "Villa — Harga Beli", "sekali bayar", 129000000, "jasa", "Program sewa: HPP beli tunai di Pricing (key rentBuyHpp). Model jasa (margin 0)."],
+  ["rental-commercial-monthly", "Sewa PLTS", "Commercial — Sewa Bulanan", "per bulan", 4700000, "rental-monthly", "Program sewa: biaya bulanan (penyusutan + perawatan + modal) di Pricing. Pembulatan Rp5rb. Ubah biaya bulanan di key rentHppMonthly."],
+  ["rental-commercial-annual", "Sewa PLTS", "Commercial — Sewa Tahunan", "per tahun (di muka)", 53580000, "rental-annual", "Auto = bulanan final x 12 x (1 - diskon tahunan). Diskon diatur di Pricing: rentalAnnualDiscountPct."],
+  ["rental-commercial-buy", "Sewa PLTS", "Commercial — Harga Beli", "sekali bayar", 143000000, "jasa", "Program sewa: HPP beli tunai di Pricing (key rentBuyHpp). Model jasa (margin 0)."],
+  ["rental-industrial-monthly", "Sewa PLTS", "Industrial — Sewa Bulanan", "per bulan", 5100000, "rental-monthly", "Program sewa: biaya bulanan (penyusutan + perawatan + modal) di Pricing. Pembulatan Rp5rb. Ubah biaya bulanan di key rentHppMonthly."],
+  ["rental-industrial-annual", "Sewa PLTS", "Industrial — Sewa Tahunan", "per tahun (di muka)", 58140000, "rental-annual", "Auto = bulanan final x 12 x (1 - diskon tahunan). Diskon diatur di Pricing: rentalAnnualDiscountPct."],
+  ["rental-industrial-buy", "Sewa PLTS", "Industrial — Harga Beli", "sekali bayar", 156000000, "jasa", "Program sewa: HPP beli tunai di Pricing (key rentBuyHpp). Model jasa (margin 0)."],
+  ["rental-enterprise-monthly", "Sewa PLTS", "Enterprise — Sewa Bulanan", "per bulan", 5750000, "rental-monthly", "Program sewa: biaya bulanan (penyusutan + perawatan + modal) di Pricing. Pembulatan Rp5rb. Ubah biaya bulanan di key rentHppMonthly."],
+  ["rental-enterprise-annual", "Sewa PLTS", "Enterprise — Sewa Tahunan", "per tahun (di muka)", 65550000, "rental-annual", "Auto = bulanan final x 12 x (1 - diskon tahunan). Diskon diatur di Pricing: rentalAnnualDiscountPct."],
+  ["rental-enterprise-buy", "Sewa PLTS", "Enterprise — Harga Beli", "sekali bayar", 180000000, "jasa", "Program sewa: HPP beli tunai di Pricing (key rentBuyHpp). Model jasa (margin 0)."],
+  ["rental-install-1-3", "Sewa PLTS — Instalasi", "Paket 1 – 3 kWp", "sekali bayar (tier kWp)", 2000000, "jasa", "Jasa survei & instalasi awal sewa. Model jasa: final = penjumlahan item (margin jasa di Pengaturan: jasaMarginPct)."],
+  ["rental-install-4-7", "Sewa PLTS — Instalasi", "Paket 4 – 7 kWp", "sekali bayar (tier kWp)", 5000000, "jasa", "Jasa survei & instalasi awal sewa. Model jasa: final = penjumlahan item (margin jasa di Pengaturan: jasaMarginPct)."],
+  ["rental-install-8-10", "Sewa PLTS — Instalasi", "Paket 8 – 10 kWp", "sekali bayar (tier kWp)", 8000000, "jasa", "Jasa survei & instalasi awal sewa. Model jasa: final = penjumlahan item (margin jasa di Pengaturan: jasaMarginPct)."],
+  ["iot-monitoring-basic", "Smart IoT", "Smart Monitoring Basic", "per sistem", 4600000, "jasa", "Model jasa: modul (Pricing: monitoringBasic) + instalasi & konfigurasi. Beda tipis dgn add-on PLTS (add-on pakai margin 35%+PPN)."],
+  ["iot-monitoring-standard", "Smart IoT", "Smart Monitoring Standard", "per sistem", 12200000, "jasa", "Model jasa: modul (Pricing: monitoringStandard) + instalasi & konfigurasi. Beda tipis dgn add-on PLTS."],
+  ["iot-monitoring-industrial", "Smart IoT", "Smart Monitoring Industrial", "per sistem", 38000000, "jasa", "Model jasa: modul (Pricing: monitoringIndustrial) + instalasi SCADA + training. Beda tipis dgn add-on PLTS."],
+  ["iot-cctv-4mp", "Smart IoT", "Solar CCTV 4MP", "per titik", 8500000, "jasa", "Model jasa: kamera solar 4MP + instalasi per titik (panel & baterai terintegrasi di unit)."],
+  ["iot-cctv-8mp", "Smart IoT", "Solar CCTV 8MP", "per titik", 12000000, "jasa", "Model jasa: kamera solar 8MP 4K + instalasi per titik (panel & baterai terintegrasi di unit)."],
+  ["iot-cctv-4ch-nvr", "Smart IoT", "Solar CCTV 4CH NVR Kit", "per sistem", 25000000, "jasa", "Model jasa: 4 kamera kit + NVR 1TB + power kit + instalasi 4 titik."],
+  ["pump-1hp", "Solar Pump", "Solar Pump 1 HP — Non-Hybrid", "per unit", 18000000, "jasa", "Model jasa: pompa + panel + MPPT controller + mounting/BOS + instalasi & perpipaan (final = penjumlahan). Hanya siang hari."],
+  ["pump-1.5hp", "Solar Pump", "Solar Pump 1.5 HP — Non-Hybrid", "per unit", 25000000, "jasa", "Model jasa: pompa + 2 panel + MPPT controller + mounting/BOS + instalasi & perpipaan. Hanya siang hari."],
+  ["pump-2hp", "Solar Pump", "Solar Pump 2 HP — Non-Hybrid", "per unit", 32000000, "jasa", "Model jasa: pompa + 3 panel + MPPT controller + mounting/BOS + instalasi & perpipaan. Hanya siang hari."],
+  ["pump-3hp", "Solar Pump", "Solar Pump 3 HP — Non-Hybrid", "per unit", 45000000, "jasa", "Model jasa: pompa + 4 panel + MPPT controller + mounting/BOS + instalasi & perpipaan. Hanya siang hari."],
+  ["pump-1hp-hybrid", "Solar Pump", "Solar Pump 1 HP — Hybrid", "per unit", 22500000, "jasa", "Model jasa: pompa + panel + inverter hybrid (solar + PLN) + mounting/BOS + instalasi hybrid. Operasi 24 jam — malam via PLN; baterai opsional."],
+  ["pump-1.5hp-hybrid", "Solar Pump", "Solar Pump 1.5 HP — Hybrid", "per unit", 29500000, "jasa", "Model jasa: pompa + 2 panel + inverter hybrid + mounting/BOS + instalasi hybrid. Operasi 24 jam."],
+  ["pump-2hp-hybrid", "Solar Pump", "Solar Pump 2 HP — Hybrid", "per unit", 36500000, "jasa", "Model jasa: pompa + 3 panel + inverter hybrid + mounting/BOS + instalasi hybrid. Operasi 24 jam."],
+  ["pump-3hp-hybrid", "Solar Pump", "Solar Pump 3 HP — Hybrid", "per unit", 49500000, "jasa", "Model jasa: pompa + 4 panel + inverter hybrid + mounting/BOS + instalasi hybrid. Operasi 24 jam."],
+  ["pjuts-30w", "PJUTS", "PJUTS 30W", "per titik lampu", 4500000, "bom", "BOM lengkap: lampu all-in-one + tiang + pemasangan. Auto = HPP x margin x PPN."],
+  ["pjuts-40w", "PJUTS", "PJUTS 40W", "per titik lampu", 5500000, "bom", "BOM lengkap: lampu all-in-one + tiang + pemasangan. Auto = HPP x margin x PPN."],
+  ["pjuts-60w", "PJUTS", "PJUTS 60W", "per titik lampu", 7500000, "bom", "BOM lengkap: lampu all-in-one + tiang + pemasangan. Auto = HPP x margin x PPN."],
+  ["pjuts-80w", "PJUTS", "PJUTS 80W", "per titik lampu", 10000000, "bom", "BOM lengkap: lampu all-in-one + tiang + pemasangan. Auto = HPP x margin x PPN."],
+  ["pjuts-100w", "PJUTS", "PJUTS 100W", "per titik lampu", 13000000, "bom", "BOM lengkap: lampu all-in-one + tiang + pemasangan. Auto = HPP x margin x PPN."],
+  ["pjuts-150w", "PJUTS", "PJUTS 150W", "per titik lampu", 18000000, "bom", "BOM lengkap: lampu all-in-one + tiang + pemasangan. Auto = HPP x margin x PPN."],
+  ["maint-rutin", "Maintenance", "Maintenance Rutin (6 Bulanan)", "/kunjungan", 1500000, "jasa", "Jasa 2 teknisi + transport. Komponen pengganti ditagih terpisah."],
+  ["maint-tahunan", "Maintenance", "Maintenance Tahunan Komprehensif", "/tahun", 5000000, "jasa", "Jasa 4 kunjungan teknisi + 2 mobilisasi + pengujian + laporan. Komponen pengganti terpisah."],
+  ["maint-emergency", "Maintenance", "Emergency Repair", "mulai (per case)", 2500000, "jasa", "Call-out + 2 teknisi + transport. Komponen pengganti ditagih terpisah."],
+  ["maint-audit", "Maintenance", "Audit Sistem PLTS", "/audit", 3000000, "jasa", "Jasa 2 teknisi + metodologi audit + laporan + transport."],
+  ["maint-retrofit", "Maintenance", "Retrofit & Upgrade", "konsultasi (Rp 0)", 0, "statik", "Rp 0 by design — konsultasi dulu, penawaran per proyek. Tanpa BOM."],
+];
+
+// ==================== DATA BOM (rincian komponen per paket) ====================
+// Format: [paket_key, item_kode (key di tab Pricing), qty, satuan]
+const BOM_DATA = [
+  ["plts-1.3", "panelPerUnit", 2, "panel"],
+  ["plts-1.3", "mountingPerPanel", 2, "panel"],
+  ["plts-1.3", "bosPerPanel", 2, "panel"],
+  ["plts-1.3", "laborPerPanel", 2, "panel"],
+  ["plts-1.3", "logisticsPerPanel", 2, "panel"],
+  ["plts-1.3", "inv3k6", 1, "unit"],
+  ["plts-1.3", "laborInverterPerUnit", 1, "unit"],
+  ["plts-1.3", "spdGroundingPerSystem", 1, "sistem"],
+  ["plts-1.3", "surveyDesignFee", 1, "sistem"],
+  ["plts-1.3", "commissioningFee", 1, "sistem"],
+  ["plts-2.6", "panelPerUnit", 4, "panel"],
+  ["plts-2.6", "mountingPerPanel", 4, "panel"],
+  ["plts-2.6", "bosPerPanel", 4, "panel"],
+  ["plts-2.6", "laborPerPanel", 4, "panel"],
+  ["plts-2.6", "logisticsPerPanel", 4, "panel"],
+  ["plts-2.6", "inv3k6", 1, "unit"],
+  ["plts-2.6", "laborInverterPerUnit", 1, "unit"],
+  ["plts-2.6", "spdGroundingPerSystem", 1, "sistem"],
+  ["plts-2.6", "surveyDesignFee", 1, "sistem"],
+  ["plts-2.6", "commissioningFee", 1, "sistem"],
+  ["plts-3.25", "panelPerUnit", 5, "panel"],
+  ["plts-3.25", "mountingPerPanel", 5, "panel"],
+  ["plts-3.25", "bosPerPanel", 5, "panel"],
+  ["plts-3.25", "laborPerPanel", 5, "panel"],
+  ["plts-3.25", "logisticsPerPanel", 5, "panel"],
+  ["plts-3.25", "inv3k6", 1, "unit"],
+  ["plts-3.25", "laborInverterPerUnit", 1, "unit"],
+  ["plts-3.25", "spdGroundingPerSystem", 1, "sistem"],
+  ["plts-3.25", "surveyDesignFee", 1, "sistem"],
+  ["plts-3.25", "commissioningFee", 1, "sistem"],
+  ["plts-5.2", "panelPerUnit", 8, "panel"],
+  ["plts-5.2", "mountingPerPanel", 8, "panel"],
+  ["plts-5.2", "bosPerPanel", 8, "panel"],
+  ["plts-5.2", "laborPerPanel", 8, "panel"],
+  ["plts-5.2", "logisticsPerPanel", 8, "panel"],
+  ["plts-5.2", "inv6k", 1, "unit"],
+  ["plts-5.2", "laborInverterPerUnit", 1, "unit"],
+  ["plts-5.2", "spdGroundingPerSystem", 1, "sistem"],
+  ["plts-5.2", "surveyDesignFee", 1, "sistem"],
+  ["plts-5.2", "commissioningFee", 1, "sistem"],
+  ["plts-7.15", "panelPerUnit", 11, "panel"],
+  ["plts-7.15", "mountingPerPanel", 11, "panel"],
+  ["plts-7.15", "bosPerPanel", 11, "panel"],
+  ["plts-7.15", "laborPerPanel", 11, "panel"],
+  ["plts-7.15", "logisticsPerPanel", 11, "panel"],
+  ["plts-7.15", "inv8k", 1, "unit"],
+  ["plts-7.15", "laborInverterPerUnit", 1, "unit"],
+  ["plts-7.15", "spdGroundingPerSystem", 1, "sistem"],
+  ["plts-7.15", "surveyDesignFee", 1, "sistem"],
+  ["plts-7.15", "commissioningFee", 1, "sistem"],
+  ["plts-10.4", "panelPerUnit", 16, "panel"],
+  ["plts-10.4", "mountingPerPanel", 16, "panel"],
+  ["plts-10.4", "bosPerPanel", 16, "panel"],
+  ["plts-10.4", "laborPerPanel", 16, "panel"],
+  ["plts-10.4", "logisticsPerPanel", 16, "panel"],
+  ["plts-10.4", "inv10k", 1, "unit"],
+  ["plts-10.4", "laborInverterPerUnit", 1, "unit"],
+  ["plts-10.4", "spdGroundingPerSystem", 1, "sistem"],
+  ["plts-10.4", "surveyDesignFee", 1, "sistem"],
+  ["plts-10.4", "commissioningFee", 1, "sistem"],
+  ["plts-11.7", "panelPerUnit", 18, "panel"],
+  ["plts-11.7", "mountingPerPanel", 18, "panel"],
+  ["plts-11.7", "bosPerPanel", 18, "panel"],
+  ["plts-11.7", "laborPerPanel", 18, "panel"],
+  ["plts-11.7", "logisticsPerPanel", 18, "panel"],
+  ["plts-11.7", "inv3p10k", 1, "unit"],
+  ["plts-11.7", "laborInverterPerUnit", 1, "unit"],
+  ["plts-11.7", "spdGroundingPerSystem", 1, "sistem"],
+  ["plts-11.7", "surveyDesignFee", 1, "sistem"],
+  ["plts-11.7", "commissioningFee", 1, "sistem"],
+  ["plts-20.8", "panelPerUnit", 32, "panel"],
+  ["plts-20.8", "mountingPerPanel", 32, "panel"],
+  ["plts-20.8", "bosPerPanel", 32, "panel"],
+  ["plts-20.8", "laborPerPanel", 32, "panel"],
+  ["plts-20.8", "logisticsPerPanel", 32, "panel"],
+  ["plts-20.8", "inv3p20k", 1, "unit"],
+  ["plts-20.8", "laborInverterPerUnit", 1, "unit"],
+  ["plts-20.8", "spdGroundingPerSystem", 1, "sistem"],
+  ["plts-20.8", "surveyDesignFee", 1, "sistem"],
+  ["plts-20.8", "commissioningFee", 1, "sistem"],
+  ["ev-charger-only", "evChargerAcUnit", 1, "unit"],
+  ["ev-charger-only", "evChargerInstall", 1, "sistem"],
+  ["ev-charger-only", "evCommissioning", 1, "sistem"],
+  ["ev-solar-5.2", "panelPerUnit", 8, "panel"],
+  ["ev-solar-5.2", "mountingPerPanel", 8, "panel"],
+  ["ev-solar-5.2", "bosPerPanel", 8, "panel"],
+  ["ev-solar-5.2", "laborPerPanel", 8, "panel"],
+  ["ev-solar-5.2", "logisticsPerPanel", 8, "panel"],
+  ["ev-solar-5.2", "inv6k", 1, "unit"],
+  ["ev-solar-5.2", "laborInverterPerUnit", 1, "unit"],
+  ["ev-solar-5.2", "spdGroundingPerSystem", 1, "sistem"],
+  ["ev-solar-5.2", "surveyDesignFee", 1, "sistem"],
+  ["ev-solar-5.2", "commissioningFee", 1, "sistem"],
+  ["ev-solar-5.2", "evChargerAcUnit", 1, "unit"],
+  ["ev-solar-5.2", "evChargerInstall", 1, "sistem"],
+  ["ev-solar-5.2", "evIntegration52", 1, "sistem (5,2 kWp)"],
+  ["ev-solar-7.8", "panelPerUnit", 12, "panel"],
+  ["ev-solar-7.8", "mountingPerPanel", 12, "panel"],
+  ["ev-solar-7.8", "bosPerPanel", 12, "panel"],
+  ["ev-solar-7.8", "laborPerPanel", 12, "panel"],
+  ["ev-solar-7.8", "logisticsPerPanel", 12, "panel"],
+  ["ev-solar-7.8", "inv8k", 1, "unit"],
+  ["ev-solar-7.8", "laborInverterPerUnit", 1, "unit"],
+  ["ev-solar-7.8", "spdGroundingPerSystem", 1, "sistem"],
+  ["ev-solar-7.8", "surveyDesignFee", 1, "sistem"],
+  ["ev-solar-7.8", "commissioningFee", 1, "sistem"],
+  ["ev-solar-7.8", "evChargerAcUnit", 1, "unit"],
+  ["ev-solar-7.8", "evChargerInstall", 1, "sistem"],
+  ["ev-solar-7.8", "evIntegration78", 1, "sistem (7,8 kWp)"],
+  ["ev-solar-10.4", "panelPerUnit", 16, "panel"],
+  ["ev-solar-10.4", "mountingPerPanel", 16, "panel"],
+  ["ev-solar-10.4", "bosPerPanel", 16, "panel"],
+  ["ev-solar-10.4", "laborPerPanel", 16, "panel"],
+  ["ev-solar-10.4", "logisticsPerPanel", 16, "panel"],
+  ["ev-solar-10.4", "inv3p10k", 1, "unit"],
+  ["ev-solar-10.4", "laborInverterPerUnit", 1, "unit"],
+  ["ev-solar-10.4", "spdGroundingPerSystem", 1, "sistem"],
+  ["ev-solar-10.4", "surveyDesignFee", 1, "sistem"],
+  ["ev-solar-10.4", "commissioningFee", 1, "sistem"],
+  ["ev-solar-10.4", "evChargerAcUnit", 1, "unit"],
+  ["ev-solar-10.4", "evChargerInstall", 1, "sistem"],
+  ["ev-solar-10.4", "evIntegration104", 1, "sistem (10,4 kWp)"],
+  ["iot-monitoring-basic", "monitoringBasic", 1, "sistem"],
+  ["iot-monitoring-basic", "iotSetupBasic", 1, "sistem"],
+  ["iot-monitoring-standard", "monitoringStandard", 1, "sistem"],
+  ["iot-monitoring-standard", "iotSetupStandard", 1, "sistem"],
+  ["iot-monitoring-industrial", "monitoringIndustrial", 1, "sistem"],
+  ["iot-monitoring-industrial", "iotSetupIndustrial", 1, "sistem"],
+  ["iot-cctv-4mp", "cctv4mpUnit", 1, "titik"],
+  ["iot-cctv-4mp", "cctvInstallPerTitik", 1, "titik"],
+  ["iot-cctv-8mp", "cctv8mpUnit", 1, "titik"],
+  ["iot-cctv-8mp", "cctvInstallPerTitik", 1, "titik"],
+  ["iot-cctv-4ch-nvr", "nvrCameraUnit", 4, "kamera"],
+  ["iot-cctv-4ch-nvr", "nvrRecorderUnit", 1, "unit"],
+  ["iot-cctv-4ch-nvr", "nvrPowerKit", 1, "unit"],
+  ["iot-cctv-4ch-nvr", "nvrInstallKit", 1, "sistem"],
+  ["pump-1hp", "pump1hpUnit", 1, "unit"],
+  ["pump-1hp", "panelPerUnit", 1, "panel"],
+  ["pump-1hp", "mpptPumpController", 1, "unit"],
+  ["pump-1hp", "mountingPerPanel", 1, "panel"],
+  ["pump-1hp", "bosPerPanel", 1, "panel"],
+  ["pump-1hp", "laborPerPanel", 1, "panel"],
+  ["pump-1hp", "pumpInstall1hp", 1, "sistem (1 HP)"],
+  ["pump-1.5hp", "pump15Unit", 1, "unit"],
+  ["pump-1.5hp", "panelPerUnit", 2, "panel"],
+  ["pump-1.5hp", "mpptPumpController", 1, "unit"],
+  ["pump-1.5hp", "mountingPerPanel", 2, "panel"],
+  ["pump-1.5hp", "bosPerPanel", 2, "panel"],
+  ["pump-1.5hp", "laborPerPanel", 2, "panel"],
+  ["pump-1.5hp", "pumpInstall15", 1, "sistem (1,5 HP)"],
+  ["pump-2hp", "pump2Unit", 1, "unit"],
+  ["pump-2hp", "panelPerUnit", 3, "panel"],
+  ["pump-2hp", "mpptPumpController", 1, "unit"],
+  ["pump-2hp", "mountingPerPanel", 3, "panel"],
+  ["pump-2hp", "bosPerPanel", 3, "panel"],
+  ["pump-2hp", "laborPerPanel", 3, "panel"],
+  ["pump-2hp", "pumpInstall2", 1, "sistem (2 HP)"],
+  ["pump-3hp", "pump3Unit", 1, "unit"],
+  ["pump-3hp", "panelPerUnit", 4, "panel"],
+  ["pump-3hp", "mpptPumpController", 1, "unit"],
+  ["pump-3hp", "mountingPerPanel", 4, "panel"],
+  ["pump-3hp", "bosPerPanel", 4, "panel"],
+  ["pump-3hp", "laborPerPanel", 4, "panel"],
+  ["pump-3hp", "pumpInstall3", 1, "sistem (3 HP)"],
+  ["pump-1hp-hybrid", "pump1hpUnit", 1, "unit"],
+  ["pump-1hp-hybrid", "panelPerUnit", 1, "panel"],
+  ["pump-1hp-hybrid", "pumpHybridInverter", 1, "unit"],
+  ["pump-1hp-hybrid", "mountingPerPanel", 1, "panel"],
+  ["pump-1hp-hybrid", "bosPerPanel", 1, "panel"],
+  ["pump-1hp-hybrid", "laborPerPanel", 1, "panel"],
+  ["pump-1hp-hybrid", "pumpInstall1hp", 1, "sistem (1 HP)"],
+  ["pump-1hp-hybrid", "pumpHybridInstallDelta", 1, "sistem (hybrid)"],
+  ["pump-1.5hp-hybrid", "pump15Unit", 1, "unit"],
+  ["pump-1.5hp-hybrid", "panelPerUnit", 2, "panel"],
+  ["pump-1.5hp-hybrid", "pumpHybridInverter", 1, "unit"],
+  ["pump-1.5hp-hybrid", "mountingPerPanel", 2, "panel"],
+  ["pump-1.5hp-hybrid", "bosPerPanel", 2, "panel"],
+  ["pump-1.5hp-hybrid", "laborPerPanel", 2, "panel"],
+  ["pump-1.5hp-hybrid", "pumpInstall15", 1, "sistem (1,5 HP)"],
+  ["pump-1.5hp-hybrid", "pumpHybridInstallDelta", 1, "sistem (hybrid)"],
+  ["pump-2hp-hybrid", "pump2Unit", 1, "unit"],
+  ["pump-2hp-hybrid", "panelPerUnit", 3, "panel"],
+  ["pump-2hp-hybrid", "pumpHybridInverter", 1, "unit"],
+  ["pump-2hp-hybrid", "mountingPerPanel", 3, "panel"],
+  ["pump-2hp-hybrid", "bosPerPanel", 3, "panel"],
+  ["pump-2hp-hybrid", "laborPerPanel", 3, "panel"],
+  ["pump-2hp-hybrid", "pumpInstall2", 1, "sistem (2 HP)"],
+  ["pump-2hp-hybrid", "pumpHybridInstallDelta", 1, "sistem (hybrid)"],
+  ["pump-3hp-hybrid", "pump3Unit", 1, "unit"],
+  ["pump-3hp-hybrid", "panelPerUnit", 4, "panel"],
+  ["pump-3hp-hybrid", "pumpHybridInverter", 1, "unit"],
+  ["pump-3hp-hybrid", "mountingPerPanel", 4, "panel"],
+  ["pump-3hp-hybrid", "bosPerPanel", 4, "panel"],
+  ["pump-3hp-hybrid", "laborPerPanel", 4, "panel"],
+  ["pump-3hp-hybrid", "pumpInstall3", 1, "sistem (3 HP)"],
+  ["pump-3hp-hybrid", "pumpHybridInstallDelta", 1, "sistem (hybrid)"],
+  ["pjuts-30w", "pjutsUnit30w", 1, "unit"],
+  ["pjuts-30w", "pjutsTiangStandar", 1, "unit"],
+  ["pjuts-30w", "pjutsPasangStandar", 1, "titik"],
+  ["pjuts-40w", "pjutsUnit40w", 1, "unit"],
+  ["pjuts-40w", "pjutsTiangStandar", 1, "unit"],
+  ["pjuts-40w", "pjutsPasangMedium", 1, "titik"],
+  ["pjuts-60w", "pjutsUnit60w", 1, "unit"],
+  ["pjuts-60w", "pjutsTiangMedium", 1, "unit"],
+  ["pjuts-60w", "pjutsPasangMedium", 1, "titik"],
+  ["pjuts-80w", "pjutsUnit80w", 1, "unit"],
+  ["pjuts-80w", "pjutsTiangMedium", 1, "unit"],
+  ["pjuts-80w", "pjutsPasangBesar", 1, "titik"],
+  ["pjuts-100w", "pjutsUnit100w", 1, "unit"],
+  ["pjuts-100w", "pjutsTiangHeavy", 1, "unit"],
+  ["pjuts-100w", "pjutsPasangHeavy", 1, "titik"],
+  ["pjuts-150w", "pjutsUnit150w", 1, "unit"],
+  ["pjuts-150w", "pjutsTiangXL", 1, "unit"],
+  ["pjuts-150w", "pjutsPasangXL", 1, "titik"],
+  ["rental-starter-monthly", "rentHppMonthlyStarter", 1, "bulan"],
+  ["rental-starter-buy", "rentBuyHppStarter", 1, "paket"],
+  ["rental-home-monthly", "rentHppMonthlyHome", 1, "bulan"],
+  ["rental-home-buy", "rentBuyHppHome", 1, "paket"],
+  ["rental-family-monthly", "rentHppMonthlyFamily", 1, "bulan"],
+  ["rental-family-buy", "rentBuyHppFamily", 1, "paket"],
+  ["rental-premium-monthly", "rentHppMonthlyPremium", 1, "bulan"],
+  ["rental-premium-buy", "rentBuyHppPremium", 1, "paket"],
+  ["rental-business-monthly", "rentHppMonthlyBusiness", 1, "bulan"],
+  ["rental-business-buy", "rentBuyHppBusiness", 1, "paket"],
+  ["rental-estate-monthly", "rentHppMonthlyEstate", 1, "bulan"],
+  ["rental-estate-buy", "rentBuyHppEstate", 1, "paket"],
+  ["rental-villa-monthly", "rentHppMonthlyVilla", 1, "bulan"],
+  ["rental-villa-buy", "rentBuyHppVilla", 1, "paket"],
+  ["rental-commercial-monthly", "rentHppMonthlyCommercial", 1, "bulan"],
+  ["rental-commercial-buy", "rentBuyHppCommercial", 1, "paket"],
+  ["rental-industrial-monthly", "rentHppMonthlyIndustrial", 1, "bulan"],
+  ["rental-industrial-buy", "rentBuyHppIndustrial", 1, "paket"],
+  ["rental-enterprise-monthly", "rentHppMonthlyEnterprise", 1, "bulan"],
+  ["rental-enterprise-buy", "rentBuyHppEnterprise", 1, "paket"],
+  ["rental-install-1-3", "rentalInstall1to3", 1, "paket"],
+  ["rental-install-4-7", "rentalInstall4to7", 1, "paket"],
+  ["rental-install-8-10", "rentalInstall8to10", 1, "paket"],
+  ["maint-rutin", "jasaTeknisiPerKunjungan", 2, "teknisi"],
+  ["maint-rutin", "transportPerKunjungan", 1, "kunjungan"],
+  ["maint-tahunan", "jasaTeknisiPerKunjungan", 4, "teknisi-kunjungan"],
+  ["maint-tahunan", "transportPerKunjungan", 2, "kunjungan"],
+  ["maint-tahunan", "pengujianThermalScan", 1, "sistem"],
+  ["maint-tahunan", "laporanTeknis", 1, "sistem"],
+  ["maint-emergency", "emergencyCalloutFee", 1, "case"],
+  ["maint-emergency", "jasaTeknisiPerKunjungan", 2, "teknisi"],
+  ["maint-emergency", "transportPerKunjungan", 1, "kunjungan"],
+  ["maint-audit", "jasaTeknisiPerKunjungan", 2, "teknisi"],
+  ["maint-audit", "auditLayananFee", 1, "sistem"],
+  ["maint-audit", "laporanTeknis", 1, "sistem"],
+  ["maint-audit", "transportPerKunjungan", 1, "kunjungan"],
+];
 
 // ==================== HELPERS ====================
 
-function jsonResponse(data, statusCode) {
+function jsonResponse(data) {
   return ContentService
     .createTextOutput(JSON.stringify(data))
     .setMimeType(ContentService.MimeType.JSON);
 }
 
-function getSheet() {
+function getSheet(name) {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
-  var sheet = ss.getSheetByName('Pricing');
-  if (!sheet) {
-    sheet = ss.insertSheet('Pricing');
-  }
+  var sheet = ss.getSheetByName(name);
+  if (!sheet) sheet = ss.insertSheet(name);
   return sheet;
 }
 
-// ==================== INITIALIZATION ====================
+// ==================== INISIALISASI TAB PRICING (v1, tetap) ====================
 
-/**
- * Jalankan fungsi ini SEKALI dari Apps Script editor (klik Run > initializeSheet)
- * untuk mengisi sheet dengan data default. Hanya perlu dijalankan sekali.
- */
 function initializeSheet() {
-  var sheet = getSheet();
+  var sheet = getSheet('Pricing');
   var data = sheet.getDataRange().getValues();
-
-  // Check if already initialized
   if (data.length > 2 && data[0][0] === 'key') {
-    Logger.log('Sheet sudah terinisialisasi. Skip.');
+    ensurePricingKeys(sheet);
+    Logger.log('Sheet sudah terinisialisasi; key baru dicek ulang.');
     return;
   }
-
-  // Clear and initialize
   sheet.clear();
-
-  // Headers
   sheet.getRange(1, 1).setValue('key');
   sheet.getRange(1, 2).setValue('value');
   sheet.getRange(1, 3).setValue('label');
   sheet.getRange(1, 4).setValue('category');
-
-  // Header styling
   var headerRange = sheet.getRange(1, 1, 1, 4);
-  headerRange.setFontWeight('bold');
-  headerRange.setBackground('#4285f4');
-  headerRange.setFontColor('#ffffff');
-
-  // Data rows
+  headerRange.setFontWeight('bold').setBackground('#4285f4').setFontColor('#ffffff');
   var row = 2;
   var keys = Object.keys(DEFAULT_PRICING);
   for (var i = 0; i < keys.length; i++) {
@@ -174,54 +788,528 @@ function initializeSheet() {
     sheet.getRange(row, 2).setValue(DEFAULT_PRICING[k]);
     sheet.getRange(row, 3).setValue(LABELS[k] || k);
     sheet.getRange(row, 4).setValue(CATEGORIES[k] || 'Lainnya');
-
-    // Format angka untuk kolom value
     if (typeof DEFAULT_PRICING[k] === 'number' && DEFAULT_PRICING[k] >= 1000) {
       sheet.getRange(row, 2).setNumberFormat('#,##0');
     }
-
     row++;
   }
+  for (var c = 1; c <= 4; c++) sheet.autoResizeColumn(c);
+  sheet.setFrozenRows(1);
+  ensurePricingKeys(sheet);
+  Logger.log('Sheet Pricing berhasil diinisialisasi.');
+}
 
-  // Auto-resize columns
-  for (var c = 1; c <= 4; c++) {
-    sheet.autoResizeColumn(c);
+/** Tambahkan key baru yang belum ada di tab Pricing (tidak menimpa nilai lama). */
+function ensurePricingKeys(sheet) {
+  if (!sheet) sheet = getSheet('Pricing');
+  var values = sheet.getDataRange().getValues();
+  var existing = {};
+  for (var i = 1; i < values.length; i++) {
+    var k = String(values[i][0]).trim();
+    if (k) existing[k] = true;
+  }
+  var nextRow = values.length + 1;
+  for (var j = 0; j < NEW_PRICING_KEYS.length; j++) {
+    var item = NEW_PRICING_KEYS[j];
+    if (existing[item.key]) continue;
+    sheet.getRange(nextRow, 1).setValue(item.key);
+    sheet.getRange(nextRow, 2).setValue(item.value);
+    sheet.getRange(nextRow, 3).setValue(item.label);
+    sheet.getRange(nextRow, 4).setValue(item.category);
+    if (item.value >= 1000) sheet.getRange(nextRow, 2).setNumberFormat('#,##0');
+    Logger.log('Key baru ditambahkan: ' + item.key);
+    nextRow++;
+  }
+}
+
+// ==================== SETUP TAB BOM & PACKAGES ====================
+
+/**
+ * Jalankan SEKALI dari Apps Script editor (pilih "setupPackages" -> Run).
+ * Membuat/menimpa tab "Packages" dan "BOM" berisi seluruh paket situs.
+ * PERHATIAN: mengulang fungsi ini menimpa edit manual pada kedua tab tsb.
+ */
+function setupPackages() {
+  ensurePricingKeys();
+  buildBomSheet();
+  buildPackagesSheet();
+  Logger.log('SELESAI. Tab "Packages" & "BOM" siap (v2.2.1 — kapasitas dinamis, paket pompa Hybrid, freeze tanpa sel gabungan). ' +
+            'Jangan lupa: Deploy -> Manage deployments -> New version -> Deploy (URL tetap).');
+}
+
+/**
+ * PERBAIKAN CEPAT untuk error setupPackages v2.2:
+ *   "Maaf, Anda tidak dapat membekukan kolom yang berisi hanya sebagian
+ *    dari sel gabungan..." (buildPackagesSheet gagal di setFrozenColumns
+ *    terakhir — semua data sebenarnya sudah terbentuk dengan baik).
+ * Penyebab: baris judul/instruksi/ringkasan v2.2 dibuat sebagai sel
+ * gabungan selebar A–Q; kolom A–C lalu dibekukan sehingga terpotong.
+ * Jalankan fungsi ini SATU KALI dari editor Apps Script (dropdown
+ * "fixFreeze" -> Run) untuk memperbaiki tab Packages yang sudah ada —
+ * TANPA menimpa data/harga apa pun:
+ *   1. lepas semua sel gabungan di tab Packages;
+ *   2. nonaktifkan wrap teks judul/instruksi agar tumpah penuh ke kanan;
+ *   3. bekukan 3 baris teratas + 3 kolom kiri (key/segmen/nama paket).
+ * (Code.gs v2.2.1 sudah bebas sel gabungan, jadi setupPackages() di
+ * masa depan tidak akan mengulang error ini.)
+ */
+function fixFreeze() {
+  var sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Packages');
+  if (!sh) {
+    throw new Error('Tab "Packages" tidak ditemukan — jalankan setupPackages() dulu.');
+  }
+  var maxR = sh.getMaxRows();
+  var maxC = sh.getMaxColumns();
+
+  // 1) lepas seluruh sel gabungan (nilai & format sel TIDAK hilang)
+  sh.getRange(1, 1, maxR, maxC).breakApart();
+
+  // 2) cari baris ringkasan "SUMBER HARGA" di bawah tabel, lalu rapikan
+  //    wrap agar teks panjang tumpah ke kanan, bukan terpotong
+  var colA = sh.getRange(1, 1, maxR, 1).getValues();
+  var infoRow = 0;
+  for (var i = 0; i < colA.length; i++) {
+    if (String(colA[i][0]).toUpperCase().indexOf('SUMBER HARGA') >= 0) {
+      infoRow = i + 1;
+      break;
+    }
+  }
+  sh.getRange(1, 1, 1, maxC).setWrap(false);
+  sh.getRange(2, 1, 1, maxC).setWrap(false);
+  if (infoRow > 0) sh.getRange(infoRow, 1, 1, maxC).setWrap(false);
+
+  // 3) bekukan header (3 baris) + kolom identitas paket (A–C)
+  sh.setFrozenRows(3);
+  sh.setFrozenColumns(3);
+
+  Logger.log('fixFreeze SELESAI: sel gabungan dilepas, 3 baris + 3 kolom dibekukan. ' +
+            'Teks judul/instruksi tetap terbaca (tumpah ke kanan). Data & harga tidak tersentuh.');
+}
+
+/**
+ * UPGRADE AMAN v2.1 -> v2.2 — jalankan dari editor Apps Script bila Anda
+ * SUDAH pernah menjalankan setupPackages versi 2.1 (tab Packages & BOM
+ * sudah ada dan mungkin sudah Anda edit). Tidak menimpa edit manual:
+ * - menambah key baru di tab Pricing yang belum ada (pumpHybridInverter,
+ *   pumpHybridInstallDelta, dst.);
+ * - MENAMBAH (bukan menimpa) baris BOM 4 paket pompa Hybrid;
+ * - MENAMBAH baris paket Hybrid di tab Packages + kolom kapasitas O/P/Q
+ *   (bila belum ada) — nilai manual & rumus lama tidak disentuh;
+ * - menandai nama paket pompa DC dengan "— Non-Hybrid" (kosmetik).
+ * Bila tab Packages/BOM BELUM ada, jalankan setupPackages() saja.
+ * Setelah selesai: Deploy -> Manage deployments -> New version -> Deploy.
+ */
+function upgradeV22() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var notes = [];
+
+  // ---- 1) Key Pricing baru ----
+  ensurePricingKeys();
+  notes.push('Tab Pricing: key baru dicek/ditambahkan (pumpHybridInverter, pumpHybridInstallDelta, dst.).');
+
+  // ---- 2) BOM: tambah baris pompa Hybrid yang belum ada ----
+  var bom = ss.getSheetByName('BOM');
+  if (bom) {
+    var bv = bom.getDataRange().getValues();
+    var existingBom = {};
+    var bomLastRow = 0;
+    for (var i = 0; i < bv.length; i++) {
+      var pk = String(bv[i][0]).trim();
+      var ik = String(bv[i][1]).trim();
+      if (pk && ik) existingBom[pk + '|' + ik] = true;
+      if (pk) bomLastRow = i + 1;
+    }
+    var addedBom = 0;
+    for (var b = 0; b < BOM_DATA.length; b++) {
+      var d = BOM_DATA[b];
+      if (String(d[0]).indexOf('hybrid') < 0) continue; // hanya baris Hybrid baru
+      if (existingBom[d[0] + '|' + d[1]]) continue;
+      var row = bomLastRow + 1 + addedBom;
+      bom.getRange(row, 1).setValue(d[0]);
+      bom.getRange(row, 2).setValue(d[1]);
+      bom.getRange(row, 3).setFormula(
+        '=IFERROR(VLOOKUP($B' + row + ',Pricing!$A:$C,3,0),$B' + row + ')');
+      bom.getRange(row, 4).setValue(d[2]);
+      bom.getRange(row, 5).setValue(d[3]);
+      bom.getRange(row, 6).setFormula(
+        '=IFERROR(VLOOKUP($B' + row + ',Pricing!$A:$B,2,0),0)');
+      bom.getRange(row, 7).setFormula('=ROUND($D' + row + '*$F' + row + ',0)');
+      bom.getRange(row, 6, 1, 2).setNumberFormat('#,##0');
+      bom.getRange(row, 1, 1, 8).setBorder(true, true, true, true, true, true);
+      addedBom++;
+    }
+    notes.push('Tab BOM: ' + addedBom + ' baris pompa Hybrid ditambahkan.');
+  } else {
+    notes.push('Tab BOM tidak ditemukan — jalankan setupPackages() sekali (bukan upgradeV22).');
   }
 
-  // Freeze header row
-  sheet.setFrozenRows(1);
+  // ---- 3) Packages: tambah baris Hybrid + kolom kapasitas ----
+  var sh = ss.getSheetByName('Packages');
+  if (!sh) {
+    notes.push('Tab Packages tidak ditemukan — jalankan setupPackages() sekali (bukan upgradeV22).');
+  } else {
+    var sv = sh.getDataRange().getValues();
+    var headerRow = -1;
+    for (var h = 0; h < Math.min(sv.length, 10); h++) {
+      if (String(sv[h][0]).trim().toLowerCase() === 'key') { headerRow = h; break; }
+    }
+    if (headerRow < 0) {
+      notes.push('Header tab Packages tidak ditemukan — jalankan setupPackages().');
+    } else {
+      // kumpulkan key yang sudah ada + baris data terakhir
+      var existingKeys = {};
+      var lastPkgRow = 0;
+      for (var r = headerRow + 1; r < sv.length; r++) {
+        var k = String(sv[r][0]).trim();
+        if (k && k.indexOf(' ') < 0 && k.toUpperCase().indexOf('SUMBER') < 0) {
+          existingKeys[k] = true;
+          lastPkgRow = r + 1; // baris sheet (1-based)
+        }
+      }
 
-  Logger.log('Sheet berhasil diinisialisasi dengan ' + keys.length + ' parameter.');
+      // hapus blok ringkasan lama di bawah tabel agar baris baru tidak bertabrakan
+      var infoRowIdx = -1;
+      for (var r2 = lastPkgRow + 1; r2 <= sv.length; r2++) {
+        if (String(sv[r2 - 1][0]).toUpperCase().indexOf('SUMBER HARGA') >= 0) { infoRowIdx = r2; break; }
+      }
+      if (infoRowIdx > 0) {
+        try { sh.getRange(infoRowIdx, 1, 1, 20).breakApart(); } catch (e1) {}
+        sh.deleteRow(infoRowIdx);
+      }
+
+      // tambah baris paket Hybrid yang belum ada
+      var addedPkg = 0;
+      for (var p = 0; p < PACKAGES.length; p++) {
+        var pkg = PACKAGES[p];
+        if (String(pkg[0]).indexOf('hybrid') < 0) continue;
+        if (existingKeys[pkg[0]]) continue;
+        writePackageRow(sh, lastPkgRow + 1 + addedPkg, pkg);
+        addedPkg++;
+      }
+      if (addedPkg > 0) {
+        var fStart = lastPkgRow + 1;
+        var fEnd = lastPkgRow + addedPkg;
+        sh.getRange(fStart, 5, fEnd - fStart + 1, 13).setBorder(true, true, true, true, true, true);
+        var mc = [5, 7, 9, 10, 11, 12];
+        for (var m = 0; m < mc.length; m++) {
+          sh.getRange(fStart, mc[m], fEnd - fStart + 1, 1).setNumberFormat('#,##0');
+        }
+        sh.getRange(fStart, 6, fEnd - fStart + 1, 1).setNumberFormat('0.##');
+        sh.getRange(fStart, 8, fEnd - fStart + 1, 1).setNumberFormat('0.##');
+        sh.getRange(fStart, 15, fEnd - fStart + 1, 1).setHorizontalAlignment('center');
+        sh.getRange(fStart, 16, fEnd - fStart + 1, 2).setNumberFormat('0.##');
+        sh.getRange(fStart, 11, fEnd - fStart + 1, 1).setBackground('#FEF3C7').setFontWeight('bold');
+        sh.getRange(fStart, 12, fEnd - fStart + 1, 1).setBackground('#DCFCE7').setFontWeight('bold');
+        sh.getRange(fStart, 17, fEnd - fStart + 1, 1).setBackground('#FEF3C7').setFontWeight('bold');
+        sh.getRange(fStart, 16, fEnd - fStart + 1, 1).setBackground('#DCFCE7').setFontWeight('bold');
+      }
+      notes.push('Tab Packages: ' + addedPkg + ' paket pompa Hybrid ditambahkan.');
+
+      // kolom kapasitas (O/P/Q) bila belum ada
+      var hasCapacity = false;
+      var hdr = sv[headerRow];
+      for (var c = 0; c < hdr.length; c++) {
+        var hd = String(hdr[c]).trim().toLowerCase();
+        if (hd.indexOf('kapasitas') >= 0 && hd.indexOf('kwp') >= 0 && hd.indexOf('manual') < 0) {
+          hasCapacity = true; break;
+        }
+      }
+      if (!hasCapacity) {
+        var capEnd = lastPkgRow + addedPkg;
+        sh.getRange(headerRow + 1, 15).setValue('Jumlah Panel (auto)');
+        sh.getRange(headerRow + 1, 16).setValue('KAPASITAS (kWp) — KE SITUS');
+        sh.getRange(headerRow + 1, 17).setValue('Kapasitas Manual (kWp) — opsional');
+        sh.getRange(headerRow + 1, 15, 1, 3)
+          .setFontWeight('bold').setBackground('#4285f4').setFontColor('#ffffff').setWrap(true);
+        for (var rr = headerRow + 2; rr <= capEnd; rr++) {
+          writeCapacityCells(sh, rr);
+        }
+        sh.getRange(headerRow + 2, 15, capEnd - headerRow - 1, 1).setHorizontalAlignment('center');
+        sh.getRange(headerRow + 2, 16, capEnd - headerRow - 1, 2).setNumberFormat('0.##');
+        sh.getRange(headerRow + 2, 17, capEnd - headerRow - 1, 1).setBackground('#FEF3C7').setFontWeight('bold');
+        sh.getRange(headerRow + 2, 16, capEnd - headerRow - 1, 1).setBackground('#DCFCE7').setFontWeight('bold');
+        sh.setColumnWidth(15, 110); sh.setColumnWidth(16, 150); sh.setColumnWidth(17, 170);
+        notes.push('Kolom kapasitas O/P/Q ditambahkan (kapasitas = jumlah panel BOM x wattase panel).');
+      } else {
+        notes.push('Kolom kapasitas sudah ada — dilewati.');
+      }
+
+      // tandai nama paket pompa DC dengan "— Non-Hybrid" (kosmetik, hanya
+      // bila nama masih polos agar edit manual tidak tertimpa)
+      var renamed = 0;
+      for (var r3 = headerRow + 2; r3 <= lastPkgRow + addedPkg; r3++) {
+        var kk = String(sh.getRange(r3, 1).getValue()).trim();
+        var nm = String(sh.getRange(r3, 3).getValue()).trim();
+        if (kk.indexOf('pump-') === 0 && kk.indexOf('hybrid') < 0 &&
+            nm.indexOf('Solar Pump') === 0 && nm.indexOf('—') < 0) {
+          sh.getRange(r3, 3).setValue(nm + ' — Non-Hybrid');
+          renamed++;
+        }
+      }
+      if (renamed > 0) notes.push(renamed + ' nama paket pompa ditandai "— Non-Hybrid".');
+
+      // pasang kembali blok ringkasan di bawah tabel (v2.2.1 — tanpa
+      // merge: sel gabungan A–Q terpotong freeze kolom A–C)
+      var newInfo = lastPkgRow + addedPkg + 2;
+      sh.getRange(newInfo, 1).setValue(
+        'SUMBER HARGA: MANUAL = kolom K diisi | AUTO (komponen) = dihitung dari tab BOM x margin x PPN | ' +
+        'STATIK = harga situs saat ini (pakai BOM bila ingin otomatis). ' +
+        'SUMBER KAPASITAS: kolom P = otomatis (jumlah panel di BOM x "Wattase Panel" di tab Pricing) ' +
+        'atau kolom Q bila diisi manual. Harga & kapasitas final dipakai situs via Apps Script.');
+      sh.getRange(newInfo, 1, 1, 17).setBackground('#E2E8F0')
+        .setWrap(false).setFontStyle('italic');
+    }
+  }
+
+  Logger.log('upgradeV22 SELESAI:\n- ' + notes.join('\n- ') +
+    '\n\nJangan lupa: Deploy -> Manage deployments -> New version -> Deploy (URL tetap).');
+}
+
+function buildBomSheet() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = ss.getSheetByName('BOM');
+  if (sheet) ss.deleteSheet(sheet);
+  sheet = ss.insertSheet('BOM');
+
+  sheet.getRange(1, 1).setValue(
+    'RINCIAN KOMPONEN PER PAKET (BOM) — qty boleh diubah; baris baru: isi paket_key sama + item (key Pricing) + qty. Harga satuan otomatis dari tab Pricing.');
+  sheet.getRange(1, 1, 1, 8).merge()
+    .setFontWeight('bold').setBackground('#0F766E').setFontColor('#ffffff')
+    .setWrap(true).setVerticalAlignment('middle');
+  sheet.setRowHeight(1, 34);
+
+  var headers = ['paket_key', 'item (kode di tab Pricing)', 'Nama Item', 'qty',
+                 'Satuan', 'Harga Satuan (Rp)', 'Subtotal (Rp)', 'Catatan'];
+  for (var c = 0; c < headers.length; c++) {
+    sheet.getRange(2, c + 1).setValue(headers[c]);
+  }
+  sheet.getRange(2, 1, 1, headers.length)
+    .setFontWeight('bold').setBackground('#4285f4').setFontColor('#ffffff');
+
+  var start = 3;
+  for (var i = 0; i < BOM_DATA.length; i++) {
+    var r = start + i;
+    var d = BOM_DATA[i];
+    sheet.getRange(r, 1).setValue(d[0]);
+    sheet.getRange(r, 2).setValue(d[1]);
+    sheet.getRange(r, 3).setFormula(
+      '=IFERROR(VLOOKUP($B' + r + ',Pricing!$A:$C,3,0),$B' + r + ')');
+    sheet.getRange(r, 4).setValue(d[2]);
+    sheet.getRange(r, 5).setValue(d[3]);
+    sheet.getRange(r, 6).setFormula(
+      '=IFERROR(VLOOKUP($B' + r + ',Pricing!$A:$B,2,0),0)');
+    sheet.getRange(r, 7).setFormula('=ROUND($D' + r + '*$F' + r + ',0)');
+  }
+  var last = start + BOM_DATA.length - 1;
+  sheet.getRange(start, 1, last - start + 1, 8).setBorder(true, true, true, true, true, true);
+  sheet.getRange(start, 6, last - start + 1, 2).setNumberFormat('#,##0');
+  sheet.getRange(start, 4, last - start + 1, 1).setHorizontalAlignment('center');
+  // selang-seling agar mudah dibaca
+  for (var rr = start; rr <= last; rr++) {
+    if ((rr - start) % 2 === 1) sheet.getRange(rr, 1, 1, 8).setBackground('#F8FAFC');
+  }
+  sheet.setFrozenRows(2);
+  sheet.setColumnWidth(1, 140); sheet.setColumnWidth(2, 200); sheet.setColumnWidth(3, 260);
+  sheet.setColumnWidth(4, 60); sheet.setColumnWidth(5, 80);
+  sheet.setColumnWidth(6, 140); sheet.setColumnWidth(7, 140); sheet.setColumnWidth(8, 220);
+}
+
+function buildPackagesSheet() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = ss.getSheetByName('Packages');
+  if (sheet) ss.deleteSheet(sheet);
+  sheet = ss.insertSheet('Packages');
+
+  // Baris 1: judul — baris 2: cara pakai.
+  // PENTING: jangan buat sel gabungan (merge) selebar A–Q di sheet ini —
+  // sel gabungan yang terpotong batas freeze membuat setFrozenColumns()
+  // di bawah melempar error. Teks panjang cukup ditulis di kolom A
+  // (otomatis "tumpah" ke kanan selama sel sebelahnya kosong); warna
+  // latar tetap diberikan ke seluruh lebar baris, jadi tampilannya
+  // tetap seperti banner tanpa sel gabungan.
+  sheet.getRange(1, 1).setValue(
+    'DAFTAR HARGA & KAPASITAS PER PAKET — situs membaca kolom "HARGA FINAL" (L) dan "KAPASITAS" (P); update ± 1 menit.');
+  sheet.getRange(1, 1, 1, 17)
+    .setFontWeight('bold').setFontSize(12).setBackground('#0F766E')
+    .setFontColor('#ffffff').setVerticalAlignment('middle').setWrap(false);
+  sheet.getRange(2, 1).setValue(
+    'CARA PAKAI — HARGA: isi kolom KUNING "Harga Manual" bila ingin harga final khusus (tanpa rumus); ' +
+    'kosongkan agar dihitung otomatis: HPP BOM (tab BOM) x margin x PPN, dibulatkan Rp100rb. ' +
+    'KAPASITAS: ubah "Wattase Panel (Wp)" (key panelWattage) di tab Pricing — seluruh kolom KAPASITAS (kWp) ' +
+    'otomatis ikut (jumlah panel BOM x wattase; contoh: panel 740 Wp -> Paket 1.48 kWp). ' +
+    'Isi kolom "Kapasitas Manual" hanya bila perlu angka khusus. Jangan mengubah kolom key & formula.');
+  sheet.getRange(2, 1, 1, 17)
+    .setBackground('#FEF9C3').setWrap(false).setVerticalAlignment('middle');
+  sheet.setRowHeight(1, 30); sheet.setRowHeight(2, 34);
+
+  var headers = ['key', 'Segmen', 'Nama Paket', 'Satuan', 'HPP BOM (Rp)',
+                 'Margin (%)', 'Subtotal+Margin (Rp)', 'PPN (%)', 'Harga Auto (Rp)',
+                 'Harga Situs Saat Ini (Rp)', 'Harga Manual — ISI (Rp)',
+                 'HARGA FINAL KE SITUS (Rp)', 'Sumber', 'Catatan',
+                 'Jumlah Panel (auto)', 'KAPASITAS (kWp) — KE SITUS',
+                 'Kapasitas Manual (kWp) — opsional'];
+  for (var c = 0; c < headers.length; c++) {
+    sheet.getRange(3, c + 1).setValue(headers[c]);
+  }
+  sheet.getRange(3, 1, 1, headers.length)
+    .setFontWeight('bold').setBackground('#4285f4').setFontColor('#ffffff')
+    .setWrap(true).setVerticalAlignment('middle');
+  sheet.setRowHeight(3, 54);
+
+  var start = 4;
+  for (var i = 0; i < PACKAGES.length; i++) {
+    writePackageRow(sheet, start + i, PACKAGES[i]);
+  }
+  var last = start + PACKAGES.length - 1;
+
+  // format angka + border + selang-seling
+  sheet.getRange(start, 5, last - start + 1, 13).setBorder(true, true, true, true, true, true);
+  var moneyCols = [5, 7, 9, 10, 11, 12];
+  for (var m = 0; m < moneyCols.length; m++) {
+    sheet.getRange(start, moneyCols[m], last - start + 1, 1).setNumberFormat('#,##0');
+  }
+  sheet.getRange(start, 6, last - start + 1, 1).setNumberFormat('0.##');
+  sheet.getRange(start, 8, last - start + 1, 1).setNumberFormat('0.##');
+  sheet.getRange(start, 15, last - start + 1, 1).setHorizontalAlignment('center');
+  sheet.getRange(start, 16, last - start + 1, 2).setNumberFormat('0.##');
+  for (var rr = start; rr <= last; rr++) {
+    if ((rr - start) % 2 === 1) {
+      sheet.getRange(rr, 1, 1, 17).setBackground('#F8FAFC');
+    }
+  }
+
+  // kolom input (K, Q) kuning; kolom FINAL (L) & KAPASITAS (P) hijau
+  sheet.getRange(start, 11, last - start + 1, 1)
+    .setBackground('#FEF3C7').setFontWeight('bold');
+  sheet.getRange(start, 12, last - start + 1, 1)
+    .setBackground('#DCFCE7').setFontWeight('bold');
+  sheet.getRange(start, 17, last - start + 1, 1)
+    .setBackground('#FEF3C7').setFontWeight('bold');
+  sheet.getRange(start, 16, last - start + 1, 1)
+    .setBackground('#DCFCE7').setFontWeight('bold');
+
+  // validasi input harga manual: angka >= 0
+  var rule = SpreadsheetApp.newDataValidation()
+    .requireNumberGreaterThanOrEqualTo(0)
+    .setAllowInvalid(true)
+    .setHelpText('Isi angka Rupiah tanpa titik, mis. 35000000. Kosongkan agar dihitung otomatis.')
+    .build();
+  sheet.getRange(start, 11, last - start + 1, 1).setDataValidation(rule);
+
+  // validasi input kapasitas manual: angka >= 0 (kWp)
+  var ruleCap = SpreadsheetApp.newDataValidation()
+    .requireNumberGreaterThanOrEqualTo(0)
+    .setAllowInvalid(true)
+    .setHelpText('Isi angka kWp, mis. 1.48. Kosongkan agar dihitung otomatis dari jumlah panel x wattase panel.')
+    .build();
+  sheet.getRange(start, 17, last - start + 1, 1).setDataValidation(ruleCap);
+
+  // blok ringkasan segmen di bawah tabel (tanpa merge — lihat catatan
+  // freeze di atas: sel gabungan A–Q terpotong freeze kolom A–C)
+  var infoRow = last + 2;
+  sheet.getRange(infoRow, 1).setValue(
+    'SUMBER HARGA: MANUAL = kolom K diisi | AUTO (komponen) = dihitung dari tab BOM x margin x PPN | ' +
+    'STATIK = harga situs saat ini (pakai BOM bila ingin otomatis). ' +
+    'SUMBER KAPASITAS: kolom P = otomatis (jumlah panel di BOM x "Wattase Panel" di tab Pricing) ' +
+    'atau kolom Q bila diisi manual. Harga & kapasitas final dipakai situs via Apps Script.');
+  sheet.getRange(infoRow, 1, 1, 17).setBackground('#E2E8F0')
+    .setWrap(false).setFontStyle('italic');
+
+  // Aman: sheet ini kini bebas sel gabungan, sehingga freeze baris 1–3
+  // + kolom A–C tidak lagi memotong sel gabungan (penyebab error di v2.2).
+  sheet.setFrozenRows(3);
+  sheet.setFrozenColumns(3);
+  sheet.setColumnWidth(1, 150); sheet.setColumnWidth(2, 170); sheet.setColumnWidth(3, 230);
+  sheet.setColumnWidth(4, 130); sheet.setColumnWidth(5, 120); sheet.setColumnWidth(6, 90);
+  sheet.setColumnWidth(7, 140); sheet.setColumnWidth(8, 80); sheet.setColumnWidth(9, 140);
+  sheet.setColumnWidth(10, 150); sheet.setColumnWidth(11, 150); sheet.setColumnWidth(12, 160);
+  sheet.setColumnWidth(13, 140); sheet.setColumnWidth(14, 300);
+  sheet.setColumnWidth(15, 110); sheet.setColumnWidth(16, 150); sheet.setColumnWidth(17, 170);
+}
+
+/**
+ * Tulis satu baris paket + seluruh formula (dipakai buildPackagesSheet &
+ * upgradeV22 agar strukturnya identik).
+ */
+function writePackageRow(sheet, r, p) {
+  sheet.getRange(r, 1).setValue(p[0]);   // key
+  sheet.getRange(r, 2).setValue(p[1]);   // segmen
+  sheet.getRange(r, 3).setValue(p[2]);   // nama
+  sheet.getRange(r, 4).setValue(p[3]);   // satuan
+  sheet.getRange(r, 5).setFormula(       // E: HPP BOM
+    '=SUMIF(BOM!$A:$A,$A' + r + ',BOM!$G:$G)');
+  // margin/PPN: paket jasa & sewa bulanan memakai key jasa (default 0 = final = penjumlahan item)
+  var mKey = (p[5] === 'jasa' || p[5] === 'rental-monthly') ? 'jasaMarginPct' : 'marginPct';
+  var pKey = (p[5] === 'jasa' || p[5] === 'rental-monthly') ? 'jasaPpnPct' : 'ppnPct';
+  sheet.getRange(r, 6).setFormula(       // F: margin %
+    '=IFERROR(VLOOKUP("' + mKey + '",Pricing!$A:$B,2,0),0)');
+  sheet.getRange(r, 7).setFormula(       // G: subtotal + margin
+    '=IF($E' + r + '>0,ROUND($E' + r + '*(1+$F' + r + '/100)),"")');
+  sheet.getRange(r, 8).setFormula(       // H: PPN %
+    '=IFERROR(VLOOKUP("' + pKey + '",Pricing!$A:$B,2,0),0)');
+
+  // I: Harga Auto
+  if (p[5] === 'rental-annual') {
+    // sewa tahunan = bulanan final x 12 x (1 - diskon tahunan)
+    sheet.getRange(r, 9).setFormula(
+      '=IF($E' + r + '>0,ROUND($G' + r + '*(1+$H' + r + '/100)/100000)*100000,' +
+      'IFERROR(ROUND($L' + (r - 1) + '*12*(1-VLOOKUP("rentalAnnualDiscountPct",Pricing!$A:$B,2,0)/100),0),$J' + r + '))');
+  } else if (p[5] === 'rental-monthly') {
+    // sewa bulanan: pembulatan Rp5.000
+    sheet.getRange(r, 9).setFormula(
+      '=IF($E' + r + '>0,ROUND($G' + r + '*(1+$H' + r + '/100)/5000)*5000,$J' + r + ')');
+  } else {
+    sheet.getRange(r, 9).setFormula(
+      '=IF($E' + r + '>0,ROUND($G' + r + '*(1+$H' + r + '/100)/100000)*100000,$J' + r + ')');
+  }
+  sheet.getRange(r, 10).setValue(p[4]);   // J: harga situs saat ini (statik)
+  // K: Harga Manual — dibiarkan kosong (input)
+  sheet.getRange(r, 12).setFormula(      // L: FINAL
+    '=IF($K' + r + '<>"",$K' + r + ',$I' + r + ')');
+  // M: sumber harga — label statis per jenis paket
+  var statikLabel = (p[5] === 'rental-annual')
+    ? '"TURUNAN (bulanan x 12 x diskon)"' : '"STATIK"';
+  sheet.getRange(r, 13).setFormula(
+    '=IF($K' + r + '<>"","MANUAL",IF($E' + r + '>0,"AUTO (komponen)",' + statikLabel + '))');
+  sheet.getRange(r, 14).setValue(p[6]);  // N: catatan
+  writeCapacityCells(sheet, r);
+}
+
+/**
+ * Tulis kolom kapasitas (O jumlah panel, P kWp ke situs) untuk satu
+ * baris paket. Kolom Q (Kapasitas Manual) dibiarkan kosong sebagai input.
+ * Kapasitas = jumlah panel (item "panelPerUnit" di tab BOM) x wattase
+ * panel (key "panelWattage" di tab Pricing), dibulatkan 2 desimal.
+ */
+function writeCapacityCells(sheet, r) {
+  sheet.getRange(r, 15).setFormula(       // O: jumlah panel (auto)
+    '=SUMIFS(BOM!$D:$D,BOM!$A:$A,$A' + r + ',BOM!$B:$B,"panelPerUnit")');
+  sheet.getRange(r, 16).setFormula(       // P: KAPASITAS (kWp) KE SITUS
+    '=IF($Q' + r + '<>"",$Q' + r +
+    ',IF(AND($O' + r + '>0,ISNUMBER(VLOOKUP("panelWattage",Pricing!$A:$B,2,0))),' +
+    'ROUND($O' + r + '*VLOOKUP("panelWattage",Pricing!$A:$B,2,0)/1000,2),""))');
 }
 
 // ==================== API HANDLERS ====================
 
 /**
- * GET handler — Membaca semua data harga dari sheet.
- * Digunakan oleh landing page untuk menampilkan harga terbaru.
- *
- * Query params: ?key=YOUR_API_KEY
- *
- * Response:
- * {
- *   "success": true,
- *   "data": { "panelWattage": 650, ... },
- *   "updatedAt": "2026-05-19T10:00:00.000Z"
- * }
+ * GET handler — membaca harga komponen (tab Pricing), harga final per paket
+ * (tab Packages kolom L), dan kapasitas kWp per paket (kolom P). Response:
+ * { success: true, data: { panelWattage: 650, ... },
+ *   packages: { "plts-1.3": 35900000, ... },
+ *   capacities: { "plts-1.3": 1.3, ... },
+ *   updatedAt: "..." }
  */
 function doGet(e) {
   try {
-    // Verify API key
     var key = e.parameter.key;
     if (key !== API_KEY) {
-      return jsonResponse({ error: 'API key tidak valid' }, 401);
+      return jsonResponse({ error: 'API key tidak valid' });
     }
 
-    var sheet = getSheet();
+    var sheet = getSheet('Pricing');
     var data = sheet.getDataRange().getValues();
     var pricing = {};
-
-    // Row 1 is headers, data starts from row 2
     for (var i = 1; i < data.length; i++) {
       var k = String(data[i][0]).trim();
       if (k && !k.startsWith('_')) {
@@ -233,54 +1321,132 @@ function doGet(e) {
     return jsonResponse({
       success: true,
       data: pricing,
+      packages: readPackagePrices(),
+      capacities: readPackageCapacities(),
       updatedAt: new Date().toISOString()
-    }, 200);
+    });
 
   } catch (err) {
-    return jsonResponse({ error: err.toString() }, 500);
+    return jsonResponse({ error: err.toString() });
   }
 }
 
 /**
- * POST handler — Menyimpan data harga ke sheet.
- * Digunakan oleh halaman /kalibrasi-harga saat klik "Simpan".
- *
- * Query params: ?key=YOUR_API_KEY
- * Body: { "data": { "panelWattage": 650, "panelPerUnit": 2500000, ... } }
- *
- * Response:
- * {
- *   "success": true,
- *   "updatedAt": "2026-05-19T10:00:00.000Z"
- * }
+ * Baca harga final per paket dari tab Packages.
+ * - cari baris header (kolom A == 'key', scan 10 baris pertama)
+ * - cari kolom yang mengandung kata 'final'
+ * - baris valid = key terisi + harga final berupa angka > 0
+ * Robust: bila tab belum ada / format berubah, kembalikan {} (situs
+ * otomatis fallback ke perhitungan komponen).
+ */
+function readPackagePrices() {
+  try {
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    var sheet = ss.getSheetByName('Packages');
+    if (!sheet) return {};
+
+    var values = sheet.getDataRange().getValues();
+    var headerRow = -1;
+    for (var i = 0; i < Math.min(values.length, 10); i++) {
+      if (String(values[i][0]).trim().toLowerCase() === 'key') { headerRow = i; break; }
+    }
+    if (headerRow < 0) return {};
+
+    var finalCol = -1;
+    var headers = values[headerRow];
+    for (var j = 0; j < headers.length; j++) {
+      var h = String(headers[j]).trim().toLowerCase();
+      if (h.indexOf('final') >= 0) { finalCol = j; break; }
+    }
+    if (finalCol < 0) return {};
+
+    var out = {};
+    for (var r = headerRow + 1; r < values.length; r++) {
+      var k = String(values[r][0]).trim();
+      if (!k || k.indexOf(' ') >= 0 || k.indexOf('SUMBER') >= 0) continue;
+      var v = values[r][finalCol];
+      var num = (typeof v === 'number') ? v : Number(String(v).replace(/[^\d.-]/g, ''));
+      if (k && isFinite(num) && num > 0) out[k] = Math.round(num);
+    }
+    return out;
+  } catch (err2) {
+    return {};
+  }
+}
+
+/**
+ * Baca kapasitas (kWp) per paket dari tab Packages (kolom "KAPASITAS (kWp)
+ * — KE SITUS"). Kapasitas dihitung rumus kolom P: jumlah panel di BOM ×
+ * panelWattage (atau "Kapasitas Manual" bila diisi).
+ * Robust: bila tab belum ada / kolom belum ada / nilai bukan angka
+ * 0–100 kWp yang wajar -> kembalikan {} (situs otomatis fallback
+ * ke hitungan kode: jumlah panel kode × panelWattage).
+ */
+function readPackageCapacities() {
+  try {
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    var sheet = ss.getSheetByName('Packages');
+    if (!sheet) return {};
+
+    var values = sheet.getDataRange().getValues();
+    var headerRow = -1;
+    for (var i = 0; i < Math.min(values.length, 10); i++) {
+      if (String(values[i][0]).trim().toLowerCase() === 'key') { headerRow = i; break; }
+    }
+    if (headerRow < 0) return {};
+
+    var capCol = -1;
+    var headers = values[headerRow];
+    for (var j = 0; j < headers.length; j++) {
+      var h = String(headers[j]).trim().toLowerCase();
+      if (h.indexOf('kapasitas') >= 0 && h.indexOf('kwp') >= 0 && h.indexOf('manual') < 0) {
+        capCol = j; break;
+      }
+    }
+    if (capCol < 0) return {};
+
+    var out = {};
+    for (var r = headerRow + 1; r < values.length; r++) {
+      var k = String(values[r][0]).trim();
+      if (!k || k.indexOf(' ') >= 0 || k.toUpperCase().indexOf('SUMBER') >= 0) continue;
+      var v = values[r][capCol];
+      var num = (typeof v === 'number') ? v : Number(String(v).replace(',', '.'));
+      if (k && isFinite(num) && num > 0 && num < 100) {
+        out[k] = Math.round(num * 100) / 100;
+      }
+    }
+    return out;
+  } catch (err2) {
+    return {};
+  }
+}
+
+/**
+ * POST handler — menyimpan harga KOMPONEN ke tab Pricing
+ * (dipakai halaman /kalibrasi-harga; tidak menyentuh tab Packages).
  */
 function doPost(e) {
   try {
-    // Verify API key
     var key = e.parameter.key;
     if (key !== API_KEY) {
-      return jsonResponse({ error: 'API key tidak valid' }, 401);
+      return jsonResponse({ error: 'API key tidak valid' });
     }
 
     var body = JSON.parse(e.postData.contents);
     var pricingData = body.data || body;
 
-    var sheet = getSheet();
+    var sheet = getSheet('Pricing');
     var existing = sheet.getDataRange().getValues();
-
-    // Build key → row mapping
     var keyToRow = {};
     for (var i = 1; i < existing.length; i++) {
       var k = String(existing[i][0]).trim();
-      if (k) keyToRow[k] = i + 1; // 1-indexed row number
+      if (k) keyToRow[k] = i + 1;
     }
 
-    // Update existing keys or add new ones
     var keys = Object.keys(pricingData);
     for (var j = 0; j < keys.length; j++) {
       var k2 = keys[j];
-      if (k2.startsWith('_')) continue; // skip metadata
-
+      if (k2.startsWith('_')) continue;
       var val = pricingData[k2];
       if (keyToRow[k2]) {
         sheet.getRange(keyToRow[k2], 2).setValue(val);
@@ -290,25 +1456,25 @@ function doPost(e) {
         sheet.getRange(nextRow, 2).setValue(val);
         sheet.getRange(nextRow, 3).setValue(LABELS[k2] || k2);
         sheet.getRange(nextRow, 4).setValue(CATEGORIES[k2] || 'Lainnya');
-        existing.push([k2, val]); // track for subsequent rows
+        existing.push([k2, val]);
       }
     }
 
-    return jsonResponse({
-      success: true,
-      updatedAt: new Date().toISOString()
-    }, 200);
-
+    return jsonResponse({ success: true, updatedAt: new Date().toISOString() });
   } catch (err) {
-    return jsonResponse({ error: err.toString() }, 500);
+    return jsonResponse({ error: err.toString() });
   }
 }
 
-/**
- * Fungsi utilitas untuk test manual dari Apps Script editor.
- * Jalankan testGet() untuk memverifikasi GET handler.
- */
+/** Test manual: jalankan dari editor untuk melihat respons GET. */
 function testGet() {
   var result = doGet({ parameter: { key: API_KEY } });
   Logger.log('GET response: ' + result.getContent());
+}
+
+/** Test manual: jalankan dari editor untuk melihat peta harga paket. */
+function testGetPackages() {
+  var pkgs = readPackagePrices();
+  Logger.log('Jumlah paket terbaca: ' + Object.keys(pkgs).length);
+  Logger.log(JSON.stringify(pkgs, null, 2));
 }

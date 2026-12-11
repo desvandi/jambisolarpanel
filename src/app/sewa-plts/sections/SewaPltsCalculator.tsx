@@ -25,10 +25,15 @@ import {
   formatRentalRp,
   formatRentalRpShort,
   buildWhatsAppUrl,
-  getInstallationFee,
-  getInstallationInstallment,
+  getActiveRentalPackages,
   type PackageSavingsResult,
 } from "@/lib/rentalPackages";
+import {
+  applyRentalPriceOverrides,
+  getInstallationFeeWithOverrides,
+  getInstallationInstallmentWithOverrides,
+} from "@/lib/package-prices";
+import { useLivePackagePrices } from "@/lib/use-live-package-prices";
 
 /**
  * Section "Kalkulator" — simulator yang merekomendasikan paket sewa
@@ -48,17 +53,28 @@ export function SewaPltsCalculator() {
   const [showAssumptions, setShowAssumptions] = useState(false);
   const [showAllPackages, setShowAllPackages] = useState(false);
 
-  const recommendation = recommendRentalPackage(usage, budget);
+  // Harga final per paket (tab "Packages") menang atas harga statis kode.
+  const { prices } = useLivePackagePrices();
+  const activePkgs = applyRentalPriceOverrides(
+    getActiveRentalPackages(),
+    prices
+  );
+
+  const recommendation = recommendRentalPackage(usage, budget, activePkgs);
   const pkg = recommendation?.package;
   const recSavings = recommendation?.savings ?? null;
 
   // Hitung savings untuk semua paket (untuk tabel komparasi)
-  const allSavings = computeAllPackageSavings(usage, budget);
+  const allSavings = computeAllPackageSavings(usage, budget, undefined, activePkgs);
 
   // Nilai-nilai dari rekomendasi utama
   const plnCostBefore = usage * rentalCalculatorConfig.plnTariffPerKwh;
-  const installationFee = pkg ? getInstallationFee(pkg.kWp) : 0;
-  const installment = pkg ? getInstallationInstallment(pkg.kWp) : null;
+  const installationFee = pkg
+    ? getInstallationFeeWithOverrides(pkg.kWp, prices)
+    : 0;
+  const installment = pkg
+    ? getInstallationInstallmentWithOverrides(pkg.kWp, prices)
+    : null;
   const annualSavings = pkg ? pkg.monthlyPrice * 12 - pkg.annualPrice : 0;
 
   // Tampilkan hanya top 5 di default, sisanya bisa di-expand

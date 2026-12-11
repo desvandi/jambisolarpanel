@@ -3,9 +3,11 @@ import { Home, ChevronRight, Sun, Battery, Zap, Shield } from "lucide-react";
 import {
   rentalHero,
   buildWhatsAppUrl,
-  getCheapestRentalPackage,
   formatRentalRp,
+  getActiveRentalPackages,
 } from "@/lib/rentalPackages";
+import { applyRentalPriceOverrides } from "@/lib/package-prices";
+import { getServerPricing } from "@/lib/server-pricing";
 
 /**
  * Hero section untuk halaman Sewa PLTS.
@@ -19,8 +21,15 @@ import {
  * + inline animation-delay; CTA memakai anchor murni (scroll-behavior:
  * smooth sudah global di html) — tanpa JS sama sekali.
  */
-export function SewaPltsHero() {
-  const cheapest = getCheapestRentalPackage();
+export async function SewaPltsHero() {
+  // Harga final per paket (tab "Packages") menang atas harga statis kode.
+  const pricing = await getServerPricing();
+  const cheapest = applyRentalPriceOverrides(
+    getActiveRentalPackages(),
+    pricing.packages
+  )
+    .sort((a, b) => a.monthlyPrice - b.monthlyPrice)
+    .at(0);
 
   return (
     <section className="relative pt-32 pb-16 md:pt-40 md:pb-24 overflow-hidden">

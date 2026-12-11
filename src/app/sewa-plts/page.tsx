@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import SewaPltsPage from "./SewaPltsPage";
-import { rentalPackages, rentalFaqs } from "@/lib/rentalPackages";
+import { rentalPackages, rentalFaqs, getActiveRentalPackages } from "@/lib/rentalPackages";
+import { applyRentalPriceOverrides } from "@/lib/package-prices";
+import { getServerPricing } from "@/lib/server-pricing";
 import { JsonLd } from "@/components/seo/JsonLd";
 import {
   SITE_URL,
@@ -19,8 +21,12 @@ export const metadata: Metadata = buildMetadata({
   ogImageAlt: "Sewa PLTS Hybrid Off-Grid di Jambi — panel surya bayar bulanan",
 });
 
-/** JSON-LD structured data untuk SEO. */
-const serviceJsonLd = {
+/** ISR: harga sewa di JSON-LD ikut harga final dari tab "Packages". */
+export const revalidate = 60;
+
+/** JSON-LD structured data untuk SEO (offers dibangun per-render). */
+function buildServiceJsonLd(monthlyPrices: Record<string, number>) {
+  return {
   "@context": "https://schema.org",
   "@type": "Service",
   name: "Sewa PLTS Hybrid Off-Grid — Solar as a Service",
@@ -47,9 +53,10 @@ const serviceJsonLd = {
   })),
   description:
     "Program Sewa PLTS Hybrid Off-Grid. Nikmati listrik tenaga surya tanpa investasi awal. Mulai Rp 875.000/bulan, sudah termasuk instalasi, baterai, dan maintenance.",
-  offers: rentalPackages
-    .filter((p) => p.active)
-    .map((p) => ({
+  offers: applyRentalPriceOverrides(
+    getActiveRentalPackages(),
+    monthlyPrices
+  ).map((p) => ({
       "@type": "Offer",
       name: `Sewa PLTS ${p.name} — ${p.kWp} kWp + ${p.storageKwh} kWh`,
       price: p.monthlyPrice,
@@ -57,9 +64,12 @@ const serviceJsonLd = {
       description: p.description,
       url: `${SITE_URL}/sewa-plts`,
     })),
-};
+  };
+}
 
-export default function Page() {
+export default async function Page() {
+  const pricing = await getServerPricing();
+  const serviceJsonLd = buildServiceJsonLd(pricing.packages);
   return (
     <>
       <JsonLd data={serviceJsonLd} />

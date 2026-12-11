@@ -1083,9 +1083,10 @@ export function computePackageSavings(
 export function computeAllPackageSavings(
   monthlyKwh: number,
   monthlyBudget: number,
-  plnTariffPerKwh: number = rentalCalculatorConfig.plnTariffPerKwh
+  plnTariffPerKwh: number = rentalCalculatorConfig.plnTariffPerKwh,
+  packages: RentalPackage[] = getActiveRentalPackages()
 ): PackageSavingsResult[] {
-  return getActiveRentalPackages()
+  return packages
     .map((pkg) => computePackageSavings(pkg, monthlyKwh, monthlyBudget, plnTariffPerKwh))
     .sort((a, b) => b.netSaving - a.netSaving);
 }
@@ -1110,12 +1111,18 @@ export function computeAllPackageSavings(
  */
 export function recommendRentalPackage(
   monthlyKwh: number,
-  monthlyBudget: number
+  monthlyBudget: number,
+  packages: RentalPackage[] = getActiveRentalPackages()
 ): { package: RentalPackage; reason: string; savings: PackageSavingsResult | null } | null {
-  const active = getActiveRentalPackages();
+  const active = packages;
   if (active.length === 0) return null;
 
-  const allSavings = computeAllPackageSavings(monthlyKwh, monthlyBudget);
+  const allSavings = computeAllPackageSavings(
+    monthlyKwh,
+    monthlyBudget,
+    rentalCalculatorConfig.plnTariffPerKwh,
+    packages
+  );
 
   // 1. Filter paket terjangkau (affordable)
   const affordable = allSavings.filter((s) => s.affordable);
