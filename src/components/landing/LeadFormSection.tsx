@@ -148,7 +148,7 @@ export function LeadFormSection() {
               ) : (
                 <form onSubmit={handleSubmit} className="space-y-4">
                   <div>
-                    <label className="block text-sm font-medium text-navy dark:text-white mb-1.5">
+                    <label htmlFor="lead-nama" className="block text-sm font-medium text-navy dark:text-white mb-1.5">
                       Nama Lengkap
                     </label>
                     <div className="relative">
@@ -156,6 +156,7 @@ export function LeadFormSection() {
                       <input
                         type="text"
                         required
+                        id="lead-nama"
                         value={form.name}
                         onChange={(e) =>
                           setForm({ ...form, name: e.target.value })
@@ -167,7 +168,7 @@ export function LeadFormSection() {
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-navy dark:text-white mb-1.5">
+                    <label htmlFor="lead-lokasi" className="block text-sm font-medium text-navy dark:text-white mb-1.5">
                       Lokasi / Kota
                     </label>
                     <div className="relative">
@@ -175,6 +176,7 @@ export function LeadFormSection() {
                       <input
                         type="text"
                         required
+                        id="lead-lokasi"
                         value={form.location}
                         onChange={(e) =>
                           setForm({ ...form, location: e.target.value })
@@ -186,13 +188,14 @@ export function LeadFormSection() {
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-navy dark:text-white mb-1.5">
+                    <label htmlFor="lead-kebutuhan" className="block text-sm font-medium text-navy dark:text-white mb-1.5">
                       Kebutuhan Listrik
                     </label>
                     <div className="relative">
                       <Zap className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                       <select
                         required
+                        id="lead-kebutuhan"
                         value={form.need}
                         onChange={(e) =>
                           setForm({ ...form, need: e.target.value })
@@ -221,7 +224,7 @@ export function LeadFormSection() {
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-navy dark:text-white mb-1.5">
+                    <label htmlFor="lead-whatsapp" className="block text-sm font-medium text-navy dark:text-white mb-1.5">
                       Nomor WhatsApp
                     </label>
                     <div className="relative">
@@ -229,6 +232,7 @@ export function LeadFormSection() {
                       <input
                         type="tel"
                         required
+                        id="lead-whatsapp"
                         pattern="[0-9]{10,13}"
                         minLength={10}
                         maxLength={13}

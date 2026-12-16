@@ -52,6 +52,7 @@ export async function SewaPltsHero() {
             className="hover:text-solar-light transition-colors flex items-center gap-1"
           >
             <Home className="w-3.5 h-3.5" />
+            <span className="sr-only">Home</span>
           </Link>
           <ChevronRight className="w-3 h-3" />
           <span className="text-solar-light">{rentalHero.badge}</span>

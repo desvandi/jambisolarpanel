@@ -63,12 +63,13 @@ Mohon informasi lebih lanjut. Terima kasih.`;
       <form onSubmit={handleSubmit} className="space-y-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-sm font-medium text-navy dark:text-white mb-1.5">
+            <label htmlFor="konsultasi-nama" className="block text-sm font-medium text-navy dark:text-white mb-1.5">
               Nama Lengkap
             </label>
             <input
               type="text"
               required
+              id="konsultasi-nama"
               value={form.nama}
               onChange={(e) => setForm({ ...form, nama: e.target.value })}
               placeholder="Masukkan nama Anda"
@@ -76,11 +77,12 @@ Mohon informasi lebih lanjut. Terima kasih.`;
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-navy dark:text-white mb-1.5">
+            <label htmlFor="konsultasi-email" className="block text-sm font-medium text-navy dark:text-white mb-1.5">
               Email
             </label>
             <input
               type="email"
+              id="konsultasi-email"
               value={form.email}
               onChange={(e) => setForm({ ...form, email: e.target.value })}
               placeholder="email@contoh.com"
@@ -91,12 +93,13 @@ Mohon informasi lebih lanjut. Terima kasih.`;
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-sm font-medium text-navy dark:text-white mb-1.5">
+            <label htmlFor="konsultasi-hp" className="block text-sm font-medium text-navy dark:text-white mb-1.5">
               No. HP / WhatsApp
             </label>
             <input
               type="tel"
               required
+              id="konsultasi-hp"
               value={form.hp}
               onChange={(e) => setForm({ ...form, hp: e.target.value })}
               placeholder="08xxxxxxxxxx"
@@ -104,10 +107,11 @@ Mohon informasi lebih lanjut. Terima kasih.`;
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-navy dark:text-white mb-1.5">
+            <label htmlFor="konsultasi-kebutuhan" className="block text-sm font-medium text-navy dark:text-white mb-1.5">
               Kebutuhan
             </label>
             <select
+              id="konsultasi-kebutuhan"
               value={form.kebutuhan}
               onChange={(e) => setForm({ ...form, kebutuhan: e.target.value })}
               className="w-full px-4 py-3 rounded-xl border border-border bg-background text-foreground focus:ring-2 focus:ring-solar focus:border-transparent outline-none transition-all text-sm"
@@ -122,11 +126,12 @@ Mohon informasi lebih lanjut. Terima kasih.`;
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-navy dark:text-white mb-1.5">
+          <label htmlFor="konsultasi-pesan" className="block text-sm font-medium text-navy dark:text-white mb-1.5">
             Pesan (Opsional)
           </label>
           <textarea
             rows={3}
+            id="konsultasi-pesan"
             value={form.pesan}
             onChange={(e) => setForm({ ...form, pesan: e.target.value })}
             placeholder="Jelaskan kebutuhan Anda secara singkat..."

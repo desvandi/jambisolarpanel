@@ -178,7 +178,7 @@ export default async function MaintenancePage() {
                     <s.icon className={`w-5 h-5 ${s.popular ? "text-gold-light" : "text-solar"}`} />
                   </div>
                   <div>
-                    <h4 className={`font-bold text-sm ${s.popular ? "text-white" : "text-navy dark:text-white"}`}>{s.name}</h4>
+                    <h3 className={`font-bold text-sm ${s.popular ? "text-white" : "text-navy dark:text-white"}`}>{s.name}</h3>
                   </div>
                 </div>
 
