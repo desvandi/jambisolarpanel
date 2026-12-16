@@ -95,10 +95,10 @@ export function Footer() {
           {/* Links */}
           {Object.entries(footerLinks).map(([title, links]) => (
             <div key={title}>
-              <h4 className="flex items-center gap-2 text-sm font-bold text-white mb-4">
+              <h3 className="flex items-center gap-2 text-sm font-bold text-white mb-4">
                 <span aria-hidden="true" className="w-1 h-4 rounded-full bg-solar" />
                 {title}
-              </h4>
+              </h3>
               <ul className="space-y-2.5">
                 {links.map((link) => (
                   <li key={link.label}>
@@ -171,7 +171,7 @@ export function Footer() {
 
         {/* Sub-brands */}
         <div className="py-6 border-t border-white/10 mb-6">
-          <p className="text-xs text-white/30 uppercase tracking-wider font-semibold mb-3">Sub-Brands</p>
+          <p className="text-xs text-white/30 uppercase tracking-wier font-semibold mb-3">Sub-Brands</p>
           <div className="flex flex-wrap gap-3">
             {["Jambi Solar Home", "Jambi Solar Commercial", "Jambi Solar Agro", "Jambi Solar EV", "Jambi Solar IoT", "Jambi Solar Infrastructure"].map(brand => (
               <span key={brand} className="px-3 py-1 text-xs text-white/50 bg-white/5 rounded-full border border-white/10 hover:text-solar-light hover:border-solar/30 transition-colors">

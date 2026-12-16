@@ -177,9 +177,9 @@ export default async function SolarHomePage() {
 
                   <div className="flex items-center gap-2 mb-3">
                     <Zap className={`w-5 h-5 ${pkg.popular ? "text-gold-light" : "text-solar"}`} />
-                    <h4 className={`text-base font-bold ${pkg.popular ? "text-white" : "text-navy dark:text-white"}`}>
+                    <h3 className={`text-base font-bold ${pkg.popular ? "text-white" : "text-navy dark:text-white"}`}>
                       {pkg.name}
-                    </h4>
+                    </h3>
                   </div>
 
                   <p className={`text-sm mb-3 leading-relaxed ${pkg.popular ? "text-white/80" : "text-muted-foreground"}`}>
