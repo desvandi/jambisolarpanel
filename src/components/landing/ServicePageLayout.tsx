@@ -66,7 +66,7 @@ export function ServicePageLayout({
     <div className="min-h-screen flex flex-col bg-background text-foreground">
       <Navbar />
 
-      <main className="flex-1">
+      <main id="main-content" className="flex-1">
         {/* Hero Header */}
         <section className="relative pt-32 pb-16 md:pt-40 md:pb-24 overflow-hidden">
           {/* Background gradient */}

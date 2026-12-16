@@ -157,6 +157,7 @@ export function SewaPltsCalculator() {
                 <label className="text-xs text-muted-foreground">Atau ketik manual:</label>
                 <input
                   type="number"
+                  aria-label="Pemakaian listrik bulanan (kWh)"
                   min={rentalCalculatorConfig.usageMin}
                   max={rentalCalculatorConfig.usageMax}
                   value={usage}
@@ -207,6 +208,7 @@ export function SewaPltsCalculator() {
                 <label className="text-xs text-muted-foreground">Atau ketik manual:</label>
                 <input
                   type="number"
+                  aria-label="Budget bulanan sewa PLTS (Rp)"
                   min={rentalCalculatorConfig.budgetMin}
                   max={rentalCalculatorConfig.budgetMax}
                   step={50000}
