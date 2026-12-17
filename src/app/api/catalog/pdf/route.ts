@@ -113,6 +113,10 @@ export async function GET(request: NextRequest) {
         ? process.env.PUPPETEER_EXECUTABLE_PATH
         : undefined;
 
+    // Headless-to-PDF tidak membutuhkan GPU — matikan graphics mode untuk
+    // menghemat memori lambda (menghindari OOM 1 GB di Hobby plan).
+    if (!localChrome) chromium.setGraphicsMode = false;
+
     const executablePath = localChrome ?? (await chromium.executablePath());
 
     browser = await puppeteer.launch({
@@ -170,9 +174,18 @@ export async function GET(request: NextRequest) {
     }
   } catch (err) {
     console.error("[api/catalog/pdf] render PDF gagal:", err);
+    // Reason code utk diagnosis (bukan rahasia): browser_launch = Chromium
+    // gagal start (binary/lambda), render = halaman/PDF-step, unknown = lain.
+    const msg = err instanceof Error ? err.message : String(err);
+    const reason = /Failed to launch|browserType\.launch|Process|executable/i.test(msg)
+      ? "browser_launch"
+      : /setContent|pdf|Page|Target|timeout/i.test(msg)
+        ? "render"
+        : "unknown";
     return Response.json(
       {
         error: "render_failed",
+        reason,
         message:
           "Katalog gagal diproses menjadi PDF. Silakan coba kembali beberapa saat lagi.",
       },
