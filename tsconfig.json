@@ -21,7 +21,7 @@
     "incremental": true,
     "plugins": [
       {
-        "next"
+        "name": "next"
       }
     ],
     "paths": {
