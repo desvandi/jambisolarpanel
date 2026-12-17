@@ -30,7 +30,7 @@ const comparisons = [
   {
     category: "Masa Pakai Sistem",
     pln: { icon: Plug, text: "Terikat berlangganan tanpa batas", value: "Selamanya bayar", color: "text-red-700" },
-    solar: { icon: Battery, text: "Panel bergaransi performa hingga 25 tahun; inverter &amp; baterai punya masa garansi berbeda dan mungkin perlu penggantian", value: "Garansi 25 thn", color: "text-solar-text" },
+    solar: { icon: Battery, text: "Panel bergaransi performa hingga 25 tahun; inverter & baterai punya masa garansi berbeda dan mungkin perlu penggantian", value: "Garansi 25 thn", color: "text-solar-text" },
   },
   {
     category: "Dampak Lingkungan",

@@ -180,7 +180,7 @@ export default async function SolarCommercialPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="stagger-item text-center mb-12" style={{ animationDelay: "0s" }}>
             <span className="inline-block px-4 py-1.5 mb-4 text-sm font-semibold text-solar-text bg-solar/10 rounded-full">
-              Paket Gold &amp; Platinum
+              Paket Gold & Platinum
             </span>
             <h2 className="text-2xl sm:text-3xl font-extrabold text-navy dark:text-white mb-4">
               Pilih Paket PLTS untuk Bisnis Anda
@@ -194,7 +194,7 @@ export default async function SolarCommercialPage() {
                 <Zap className="w-5 h-5 text-amber-500" />
               </div>
               <div>
-                <h3 className="text-xl font-bold text-navy dark:text-white">Gold — Bisnis &amp; UMKM (1 Fase)</h3>
+                <h3 className="text-xl font-bold text-navy dark:text-white">Gold — Bisnis & UMKM (1 Fase)</h3>
                 <p className="text-sm text-muted-foreground">Hybrid System untuk kantor, toko, gudang, restoran</p>
               </div>
             </div>

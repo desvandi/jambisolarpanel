@@ -473,7 +473,7 @@ export function SewaPltsPackages() {
                         pkg.popular ? "text-white/90" : "text-navy dark:text-white"
                       }`}
                     >
-                      Survey &amp; Instalasi Awal:{" "}
+                      Survey & Instalasi Awal:{" "}
                       <span className={pkg.popular ? "text-gold-light" : "text-solar-text"}>
                         {formatRentalRp(installationFee)}
                       </span>

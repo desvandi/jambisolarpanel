@@ -61,7 +61,7 @@ const billOptions: { value: BillRange; label: string; hint: string }[] = [
 const goalOptions: { value: Goal; label: string; desc: string }[] = [
   { value: "hemat", label: "Hemat Tagihan", desc: "Tekan biaya listrik bulanan" },
   { value: "backup", label: "Listrik Cadangan", desc: "Tetap nyala saat PLN padam" },
-  { value: "keduanya", label: "Keduanya", desc: "Hemat sekaligut backup" },
+  { value: "keduanya", label: "Keduanya", desc: "Hemat sekaligus backup" },
   { value: "sewa", label: "Coba Dulu (Sewa)", desc: "Bayar bulanan tanpa investasi awal" },
 ];
 
@@ -423,7 +423,7 @@ export function ConsultationWizard() {
                   e.preventDefault();
                   document
                     .getElementById("kalkulator")
-                    ?.scrollIntoView({ behavior: "smooth", block: "start" });
+                    ?.scrollIntoView({ behavior: "smooth" });
                 }}
                 className="flex items-center justify-center gap-2 py-3 bg-muted/50 hover:bg-muted border border-border text-foreground font-semibold text-sm rounded-xl transition-colors"
               >

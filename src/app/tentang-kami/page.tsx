@@ -277,7 +277,7 @@ export default function TentangKamiPage() {
                 Kami menyediakan solusi energi secara menyeluruh — mulai dari
                 survei, desain sistem, pengadaan peralatan, instalasi, hingga
                 maintenance. Setiap sistem dirancang khusus oleh insinyur kami
-                berdasarkan kondisi nyata lokasi Anda: {" "}
+                berdasarkan kondisi nyata lokasi Anda:{" "}
                 <Link href="/artikel/potensi-energi-surya-jambi" className="text-solar-text font-semibold hover:underline underline-offset-2">
                   potensi energi surya di Jambi sangat baik sepanjang tahun
                 </Link>
