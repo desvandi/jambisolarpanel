@@ -78,7 +78,7 @@ export default async function EVChargingPage() {
               <div className="p-5 rounded-xl bg-red-50 dark:bg-red-900/10 border border-red-200 dark:border-red-800/30">
                 <div className="flex items-center gap-2 mb-4">
                   <Zap className="w-5 h-5 text-red-500" />
-                  <h3 className="font-bold text-red-600 dark:text-red-400">Charging full dari PLN</h3>
+                  <h3 className="font-bold text-red-700 dark:text-red-400">Charging full dari PLN</h3>
                 </div>
                 <div className="space-y-3">
                   <div className="flex justify-between text-sm">
@@ -96,14 +96,14 @@ export default async function EVChargingPage() {
                   <div className="pt-3 border-t border-red-200 dark:border-red-800/30">
                     <div className="flex justify-between items-center">
                       <span className="text-sm text-muted-foreground">Biaya per bulan</span>
-                      <span className="text-xl font-extrabold text-red-600 dark:text-red-400">
+                      <span className="text-xl font-extrabold text-red-700 dark:text-red-400">
                         {formatRp(evAssumptions.monthlyPlnCost)}
                       </span>
                     </div>
                   </div>
                   <div className="flex justify-between items-center">
                     <span className="text-sm text-muted-foreground">Biaya per tahun</span>
-                    <span className="text-lg font-bold text-red-600 dark:text-red-400">
+                    <span className="text-lg font-bold text-red-700 dark:text-red-400">
                       {formatRp(evAssumptions.annualPlnCost)}
                     </span>
                   </div>
@@ -152,14 +152,14 @@ export default async function EVChargingPage() {
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-center">
                 <div>
                   <p className="text-xs text-muted-foreground mb-1">Penghematan Per Bulan</p>
-                  <p className="text-2xl font-extrabold text-solar">
+                  <p className="text-2xl font-extrabold text-solar-text">
                     {formatRp(evAssumptions.monthlySolarSavings)}
                   </p>
                   <p className="text-xs text-muted-foreground mt-0.5">(±{evAssumptions.solarOffsetPct}% dari biaya charging)</p>
                 </div>
                 <div>
                   <p className="text-xs text-muted-foreground mb-1">Penghematan Per Tahun</p>
-                  <p className="text-2xl font-extrabold text-solar">
+                  <p className="text-2xl font-extrabold text-solar-text">
                     {formatRp(evAssumptions.annualSolarSavings)}
                   </p>
                 </div>

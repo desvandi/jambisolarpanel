@@ -59,7 +59,7 @@ export default function NotFound() {
             <SearchX className="w-10 h-10 text-solar" />
           </div>
 
-          <p className="text-sm font-bold tracking-widest text-solar uppercase mb-3">
+          <p className="text-sm font-bold tracking-widest text-solar-text uppercase mb-3">
             Error 404
           </p>
           <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-navy dark:text-white mb-4 leading-tight">
@@ -75,14 +75,14 @@ export default function NotFound() {
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-14">
             <Link
               href="/"
-              className="inline-flex items-center gap-2 px-8 py-3.5 bg-solar hover:bg-solar-dark text-white font-bold rounded-full transition-all duration-300 hover:shadow-lg hover:shadow-solar/30 hover:-translate-y-0.5"
+              className="inline-flex items-center gap-2 px-8 py-3.5 bg-solar-dark hover:bg-[#146532] text-white font-bold rounded-full transition-all duration-300 hover:shadow-lg hover:shadow-solar/30 hover:-translate-y-0.5"
             >
               <Home className="w-5 h-5" />
               Kembali ke Beranda
             </Link>
             <Link
               href="/harga-panel-surya-jambi"
-              className="inline-flex items-center gap-2 px-8 py-3.5 bg-white dark:bg-navy border-2 border-solar/30 text-solar font-semibold rounded-full transition-all duration-300 hover:border-solar hover:bg-solar/5"
+              className="inline-flex items-center gap-2 px-8 py-3.5 bg-white dark:bg-navy border-2 border-solar/30 text-solar-text font-semibold rounded-full transition-all duration-300 hover:border-solar hover:bg-solar/5"
             >
               <Calculator className="w-5 h-5" />
               Lihat Harga Paket PLTS
@@ -122,14 +122,14 @@ export default function NotFound() {
               Atau jelajahi{" "}
               <Link
                 href="/artikel"
-                className="text-solar font-semibold hover:underline underline-offset-2"
+                className="text-solar-text font-semibold hover:underline underline-offset-2"
               >
                 artikel &amp; panduan panel surya
               </Link>{" "}
               dan{" "}
               <Link
                 href="/istilah-plts"
-                className="text-solar font-semibold hover:underline underline-offset-2"
+                className="text-solar-text font-semibold hover:underline underline-offset-2"
               >
                 kamus istilah PLTS
               </Link>{" "}

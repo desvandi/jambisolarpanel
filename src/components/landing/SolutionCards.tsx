@@ -71,7 +71,7 @@ export function SolutionCards() {
         <div
           className="text-center max-w-3xl mx-auto mb-16"
         >
-          <span className="inline-block px-4 py-1.5 mb-4 text-sm font-semibold text-solar bg-solar/10 rounded-full">
+          <span className="inline-block px-4 py-1.5 mb-4 text-sm font-semibold text-solar-text bg-solar/10 rounded-full">
             Solusi Lengkap
           </span>
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-navy dark:text-white mb-6">
@@ -81,7 +81,7 @@ export function SolutionCards() {
           <p className="text-lg text-muted-foreground leading-relaxed">
             Dari rumah tangga hingga infrastruktur besar — kami menyediakan solusi
             energi surya Off-Grid &amp; Hybrid yang komprehensif. Melayani rumah, kebun, bisnis, dan proyek infrastruktur di Sumatera &amp; Jawa. Lihat{" "}
-            <Link href="/harga-panel-surya-jambi" className="text-solar font-bold hover:underline underline-offset-2">
+            <Link href="/harga-panel-surya-jambi" className="text-solar-text font-bold hover:underline underline-offset-2">
               harga paket PLTS
             </Link>
             .
@@ -105,14 +105,14 @@ export function SolutionCards() {
                 <h3 className="text-base font-bold text-navy dark:text-white mb-1">
                   {sol.subBrand}
                 </h3>
-                <p className="text-sm font-semibold text-solar mb-3">
+                <p className="text-sm font-semibold text-solar-text mb-3">
                   {sol.title}
                 </p>
                 <p className="text-sm text-muted-foreground leading-relaxed mb-4">
                   {sol.description}
                 </p>
 
-                <span className="inline-flex items-center gap-1 text-sm font-semibold text-solar group-hover:gap-2 transition-all duration-300">
+                <span className="inline-flex items-center gap-1 text-sm font-semibold text-solar-text group-hover:gap-2 transition-all duration-300">
                   Selengkapnya
                   <ArrowRight className="w-4 h-4" />
                 </span>

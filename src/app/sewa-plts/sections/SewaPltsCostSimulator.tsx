@@ -98,7 +98,7 @@ export function SewaPltsCostSimulator() {
           className="stagger-item text-center mb-12 max-w-3xl mx-auto"
           style={{ animationDelay: "0s" }}
         >
-          <span className="inline-flex items-center gap-2 px-4 py-1.5 mb-4 text-sm font-semibold text-solar bg-solar/10 rounded-full">
+          <span className="inline-flex items-center gap-2 px-4 py-1.5 mb-4 text-sm font-semibold text-solar-text bg-solar/10 rounded-full">
             <CalcIcon className="w-4 h-4" />
             Simulasi Biaya — Beli vs Sewa
           </span>
@@ -118,7 +118,7 @@ export function SewaPltsCostSimulator() {
           style={{ animationDelay: "0.15s" }}
         >
           {/* Package chips */}
-          <p className="text-xs font-bold text-solar uppercase tracking-wider mb-3">
+          <p className="text-xs font-bold text-solar-text uppercase tracking-wider mb-3">
             1 — Pilih Paket
           </p>
           <div className="flex flex-wrap gap-2 mb-7">
@@ -130,14 +130,14 @@ export function SewaPltsCostSimulator() {
                 aria-pressed={p.id === pkgId}
                 className={`px-4 py-2 rounded-full text-sm font-semibold border transition-all duration-200 ${
                   p.id === pkgId
-                    ? "bg-solar text-white border-solar shadow-md shadow-solar/30"
+                    ? "bg-solar-dark text-white border-solar shadow-md shadow-solar/30"
                     : "bg-background border-border text-foreground/80 hover:border-solar/40 hover:text-solar"
                 }`}
               >
                 {p.name}
                 <span
                   className={`ml-1.5 text-xs font-normal ${
-                    p.id === pkgId ? "text-white/80" : "text-muted-foreground"
+                    p.id === pkgId ? "text-white" : "text-muted-foreground"
                   }`}
                 >
                   {p.kWp} kWp
@@ -147,7 +147,7 @@ export function SewaPltsCostSimulator() {
           </div>
 
           {/* Mode toggle */}
-          <p className="text-xs font-bold text-solar uppercase tracking-wider mb-3">
+          <p className="text-xs font-bold text-solar-text uppercase tracking-wider mb-3">
             2 — Skema Pembayaran Sewa
           </p>
           <div className="inline-flex p-1 rounded-xl bg-muted border border-border mb-7" role="group" aria-label="Skema pembayaran">
@@ -175,7 +175,7 @@ export function SewaPltsCostSimulator() {
 
           {/* Horizon slider */}
           <div className="flex items-center justify-between gap-4 mb-2">
-            <p className="text-xs font-bold text-solar uppercase tracking-wider">
+            <p className="text-xs font-bold text-solar-text uppercase tracking-wider">
               3 — Periode Pemakaian
             </p>
             <p className="text-sm font-bold text-navy dark:text-white">
@@ -307,7 +307,7 @@ export function SewaPltsCostSimulator() {
                   </p>
                 </div>
               </div>
-              <p className="text-2xl sm:text-3xl font-extrabold text-solar mb-1">
+              <p className="text-2xl sm:text-3xl font-extrabold text-solar-text mb-1">
                 ± {pluralBulan(breakevenMonths)}
               </p>
               <p
@@ -319,7 +319,7 @@ export function SewaPltsCostSimulator() {
                   <>
                     Pada periode <strong>{pluralBulan(months)}</strong>, total
                     sewa masih{" "}
-                    <strong className="text-solar">
+                    <strong className="text-solar-text">
                       {formatRentalRp(diff)} di bawah
                     </strong>{" "}
                     harga beli — tanpa investasi di depan, dan maintenance
@@ -366,7 +366,7 @@ export function SewaPltsCostSimulator() {
             href={buildWhatsAppUrl(waMessage)}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 px-6 py-3 bg-solar hover:bg-solar-dark text-white font-bold text-sm rounded-full transition-all duration-300 hover:shadow-xl hover:shadow-solar/30 flex-shrink-0"
+            className="inline-flex items-center gap-2 px-6 py-3 bg-solar-dark hover:bg-[#146532] text-white font-bold text-sm rounded-full transition-all duration-300 hover:shadow-xl hover:shadow-solar/30 flex-shrink-0"
           >
             Diskusikan Skema Terbaik
             <ArrowRight className="w-4 h-4" />

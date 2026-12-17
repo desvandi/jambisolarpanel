@@ -193,7 +193,7 @@ export function KebutuhanCalculator() {
             usaha Anda — kalkulator ini memakai{" "}
             <Link
               href="/artikel/cara-menentukan-kapasitas-plts"
-              className="text-solar font-semibold hover:underline underline-offset-2"
+              className="text-solar-text font-semibold hover:underline underline-offset-2"
             >
               data audit beban dari artikel teknis kami
             </Link>
@@ -212,12 +212,12 @@ export function KebutuhanCalculator() {
               return (
                 <div
                   key={a.id}
-                  className={`grid grid-cols-1 md:grid-cols-[minmax(0,1.5fr)_repeat(3,minmax(0,1fr))_auto] gap-3 md:gap-4 md:items-center p-4 rounded-xl border border-border/70 bg-background/40 appliance-row ${inactive ? "opacity-60" : ""}`}
+                  className={`grid grid-cols-1 md:grid-cols-[minmax(0,1.5fr)_repeat(3,minmax(0,1fr))_auto] gap-3 md:gap-4 md:items-center p-4 rounded-xl border border-border/70 bg-background/40 appliance-row ${inactive ? "opacity-90" : ""}`}
                 >
                   {/* Nama + daya acuan */}
                   <div className="flex items-center gap-3 min-w-0">
                     <div className="w-9 h-9 rounded-lg bg-solar/10 flex items-center justify-center flex-shrink-0">
-                      <a.icon className="w-[18px] h-[18px] text-solar" />
+                      <a.icon className="w-[18px] h-[18px] text-solar-text" />
                     </div>
                     <div className="min-w-0">
                       <p className="font-semibold text-sm text-navy dark:text-white truncate">
@@ -333,7 +333,7 @@ export function KebutuhanCalculator() {
                     </p>
                     <p
                       className={`text-sm font-bold tabular-nums ${
-                        inactive ? "text-muted-foreground" : "text-solar"
+                        inactive ? "text-muted-foreground" : "text-solar-text"
                       }`}
                     >
                       {inactive
@@ -408,7 +408,7 @@ export function KebutuhanCalculator() {
                   </p>
                   {matched ? (
                     <>
-                      <p className="text-base font-extrabold text-solar leading-tight">
+                      <p className="text-base font-extrabold text-solar-text leading-tight">
                         {matched.name}
                       </p>
                       <p className="text-[11px] text-muted-foreground">
@@ -446,7 +446,7 @@ export function KebutuhanCalculator() {
                 Beban simultan menentukan kapasitas{" "}
                 <Link
                   href="/istilah-plts#inverter-hybrid"
-                  className="text-solar font-semibold hover:underline underline-offset-2"
+                  className="text-solar-text font-semibold hover:underline underline-offset-2"
                 >
                   inverter
                 </Link>
@@ -464,7 +464,7 @@ export function KebutuhanCalculator() {
                 href={`https://wa.me/6281328190707?text=${encodeURIComponent(waMessage)}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-solar hover:bg-solar-dark text-white font-bold text-sm rounded-full transition-all duration-300 hover:shadow-lg hover:shadow-solar/30 btn-shine flex-shrink-0"
+                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-solar-dark hover:bg-[#146532] text-white font-bold text-sm rounded-full transition-all duration-300 hover:shadow-lg hover:shadow-solar/30 btn-shine flex-shrink-0"
               >
                 <MessageCircle className="w-4 h-4" />
                 Konsultasikan Kebutuhan Saya

@@ -9,33 +9,33 @@ const WA_LINK =
 const comparisons = [
   {
     category: "Biaya Bulanan",
-    pln: { icon: Plug, text: "Naik terus setiap tahun", value: "Terus membayar", color: "text-red-500" },
-    solar: { icon: Zap, text: "Hampir Rp 0 setelah ROI", value: "Rp 0*", color: "text-solar" },
+    pln: { icon: Plug, text: "Naik terus setiap tahun", value: "Terus membayar", color: "text-red-700" },
+    solar: { icon: Zap, text: "Hampir Rp 0 setelah ROI", value: "Rp 0*", color: "text-solar-text" },
   },
   {
     category: "Kenaikan Tarif",
-    pln: { icon: Plug, text: "Tarif non-subsidi bisa naik dari waktu ke waktu — simulasi kami memakai asumsi 6%/tahun", value: "±6%/thn*", color: "text-red-500" },
-    solar: { icon: Zap, text: "Tidak terpengaruh tarif PLN", value: "0%", color: "text-solar" },
+    pln: { icon: Plug, text: "Tarif non-subsidi bisa naik dari waktu ke waktu — simulasi kami memakai asumsi 6%/tahun", value: "±6%/thn*", color: "text-red-700" },
+    solar: { icon: Zap, text: "Tidak terpengaruh tarif PLN", value: "0%", color: "text-solar-text" },
   },
   {
     category: "Keandalan",
-    pln: { icon: Plug, text: "Risiko padam, terutama daerah tertentu", value: "Tidak pasti", color: "text-red-500" },
-    solar: { icon: Battery, text: "Energi tersimpan di baterai, hujan atau cerah", value: "Backup 24/7", color: "text-solar" },
+    pln: { icon: Plug, text: "Risiko padam, terutama daerah tertentu", value: "Tidak pasti", color: "text-red-700" },
+    solar: { icon: Battery, text: "Energi tersimpan di baterai, hujan atau cerah", value: "Backup 24/7", color: "text-solar-text" },
   },
   {
     category: "Nilai Properti",
-    pln: { icon: Plug, text: "Tidak ada peningkatan nilai", value: "—", color: "text-red-500" },
-    solar: { icon: Zap, text: "Instalasi PLTS menjadi nilai tambah aset", value: "Nilai tambah", color: "text-solar" },
+    pln: { icon: Plug, text: "Tidak ada peningkatan nilai", value: "—", color: "text-red-700" },
+    solar: { icon: Zap, text: "Instalasi PLTS menjadi nilai tambah aset", value: "Nilai tambah", color: "text-solar-text" },
   },
   {
     category: "Masa Pakai Sistem",
-    pln: { icon: Plug, text: "Terikat berlangganan tanpa batas", value: "Selamanya bayar", color: "text-red-500" },
-    solar: { icon: Battery, text: "Panel bergaransi performa hingga 25 tahun; inverter & baterai punya masa garansi berbeda dan mungkin perlu penggantian", value: "Garansi 25 thn", color: "text-solar" },
+    pln: { icon: Plug, text: "Terikat berlangganan tanpa batas", value: "Selamanya bayar", color: "text-red-700" },
+    solar: { icon: Battery, text: "Panel bergaransi performa hingga 25 tahun; inverter & baterai punya masa garansi berbeda dan mungkin perlu penggantian", value: "Garansi 25 thn", color: "text-solar-text" },
   },
   {
     category: "Dampak Lingkungan",
-    pln: { icon: Plug, text: "Emisi karbon tinggi dari batu bara", value: "CO2 Tinggi", color: "text-red-500" },
-    solar: { icon: Zap, text: "Energi bersih, bebas emisi", value: "100% Hijau", color: "text-solar" },
+    pln: { icon: Plug, text: "Emisi karbon tinggi dari batu bara", value: "CO2 Tinggi", color: "text-red-700" },
+    solar: { icon: Zap, text: "Energi bersih, bebas emisi", value: "100% Hijau", color: "text-solar-text" },
   },
 ];
 
@@ -48,7 +48,7 @@ export function ComparisonSection() {
         <div
           className="text-center max-w-3xl mx-auto mb-16"
         >
-          <span className="inline-flex items-center gap-2 px-4 py-1.5 mb-4 text-sm font-semibold text-solar bg-solar/10 rounded-full">
+          <span className="inline-flex items-center gap-2 px-4 py-1.5 mb-4 text-sm font-semibold text-solar-text bg-solar/10 rounded-full">
             <BarChart3 className="w-4 h-4" />
             Perbandingan
           </span>
@@ -69,7 +69,7 @@ export function ComparisonSection() {
               onClick={() => setShowSolar(false)}
               className={`px-6 py-2.5 rounded-full text-sm font-semibold transition-all duration-300 ${
                 !showSolar
-                  ? "bg-red-500 text-white shadow-lg"
+                  ? "bg-red-700 text-white shadow-lg"
                   : "text-muted-foreground hover:text-navy dark:hover:text-white"
               }`}
             >
@@ -79,7 +79,7 @@ export function ComparisonSection() {
               onClick={() => setShowSolar(true)}
               className={`px-6 py-2.5 rounded-full text-sm font-semibold transition-all duration-300 ${
                 showSolar
-                  ? "bg-solar text-white shadow-lg"
+                  ? "bg-solar-dark text-white shadow-lg"
                   : "text-muted-foreground hover:text-navy dark:hover:text-white"
               }`}
             >
@@ -142,7 +142,7 @@ export function ComparisonSection() {
             href={WA_LINK}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 px-8 py-4 bg-solar hover:bg-solar-dark text-white font-bold rounded-full transition-all duration-300 hover:shadow-xl hover:scale-105"
+            className="inline-flex items-center gap-2 px-8 py-4 bg-solar-dark hover:bg-[#146532] text-white font-bold rounded-full transition-all duration-300 hover:shadow-xl hover:scale-105"
           >
             Beralih ke Panel Surya Sekarang
           </a>

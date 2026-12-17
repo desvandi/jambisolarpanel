@@ -586,7 +586,7 @@ function DisplayValue({
 function SectionHeader({
   icon: Icon,
   title,
-  color = "text-solar",
+  color = "text-solar-text",
 }: {
   icon: React.ComponentType<{ className?: string }>;
   title: string;
@@ -958,7 +958,7 @@ export default function KalibrasiHargaPage() {
               <Button
                 size="sm"
                 onClick={handleSave}
-                className="gap-1.5 bg-solar hover:bg-solar-dark"
+                className="gap-1.5 bg-solar-dark hover:bg-[#146532]"
               >
                 <Save className="w-3.5 h-3.5" />
                 Simpan
@@ -1185,7 +1185,7 @@ export default function KalibrasiHargaPage() {
                   <SectionHeader
                     icon={Wrench}
                     title="Kanopi Carport (Add-on)"
-                    color="text-gold"
+                    color="text-gold-text"
                   />
 
                   <RupiahInput
@@ -1222,7 +1222,7 @@ export default function KalibrasiHargaPage() {
               {/* ============ TAB 4: Baterai LiFePO4 ============ */}
               <TabsContent value="battery" className="mt-4 space-y-4">
                 <div className="p-4 rounded-xl bg-card border space-y-4">
-                  <SectionHeader icon={Battery} title="Baterai LiFePO4" color="text-gold" />
+                  <SectionHeader icon={Battery} title="Baterai LiFePO4" color="text-gold-text" />
 
                   <TextInput
                     label="Brand"
@@ -1676,7 +1676,7 @@ export default function KalibrasiHargaPage() {
                 )}
               </Button>
               <Button
-                className="w-full gap-2 bg-solar hover:bg-solar-dark text-white"
+                className="w-full gap-2 bg-solar-dark hover:bg-[#146532] text-white"
                 onClick={handleGenerateCode}
               >
                 {copiedCode ? (
@@ -1724,7 +1724,7 @@ export default function KalibrasiHargaPage() {
                           </Badge>
                         )}
                       </div>
-                      <p className="text-lg font-extrabold text-solar whitespace-nowrap">
+                      <p className="text-lg font-extrabold text-solar-text whitespace-nowrap">
                         {pkg.priceFormatted}
                       </p>
                     </div>
@@ -1744,7 +1744,7 @@ export default function KalibrasiHargaPage() {
                       </div>
                       <div className="p-2 rounded-lg bg-muted/50">
                         <p className="text-[10px] text-muted-foreground">Hemat/bln</p>
-                        <p className="text-xs font-semibold text-solar">
+                        <p className="text-xs font-semibold text-solar-text">
                           {pkg.savingsRange}
                         </p>
                       </div>
@@ -1777,7 +1777,7 @@ export default function KalibrasiHargaPage() {
                         PPN
                       </th>
                       <th className="p-3 font-semibold text-navy dark:text-white text-xs text-right">
-                        <span className="bg-solar/10 text-solar px-2 py-0.5 rounded-full">
+                        <span className="bg-solar/10 text-solar-text px-2 py-0.5 rounded-full">
                           Harga Jual
                         </span>
                       </th>
@@ -1823,14 +1823,14 @@ export default function KalibrasiHargaPage() {
                           {formatRp(pkg.ppn)}
                         </td>
                         <td className="p-3 text-right">
-                          <span className="font-extrabold text-solar text-sm">
+                          <span className="font-extrabold text-solar-text text-sm">
                             {pkg.priceFormatted}
                           </span>
                         </td>
                         <td className="p-3 text-center text-xs text-muted-foreground">
                           {pkg.dailyProduction}
                         </td>
-                        <td className="p-3 text-center text-xs text-solar font-medium">
+                        <td className="p-3 text-center text-xs text-solar-text font-medium">
                           {pkg.savingsRange}
                         </td>
                       </tr>
@@ -1847,7 +1847,7 @@ export default function KalibrasiHargaPage() {
                       <td className="p-3 text-right text-xs text-navy dark:text-white font-mono">
                         {formatRp(totalPpn)}
                       </td>
-                      <td className="p-3 text-right text-xs text-solar font-extrabold">
+                      <td className="p-3 text-right text-xs text-solar-text font-extrabold">
                         {formatRp(results.reduce((s, r) => s + r.price, 0))}
                       </td>
                       <td colSpan={2}></td>

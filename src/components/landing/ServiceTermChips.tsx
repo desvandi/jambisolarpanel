@@ -24,7 +24,7 @@ export function ServiceTermChips({ ids }: { ids: string[] }) {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
-            <p className="flex items-center gap-2 text-xs font-bold text-solar uppercase tracking-wider mb-2">
+            <p className="flex items-center gap-2 text-xs font-bold text-solar-text uppercase tracking-wider mb-2">
               <BookMarked className="w-3.5 h-3.5" />
               Istilah Penting Layanan Ini
             </p>
@@ -43,7 +43,7 @@ export function ServiceTermChips({ ids }: { ids: string[] }) {
           </div>
           <Link
             href="/istilah-plts"
-            className="group inline-flex items-center gap-1.5 text-sm font-semibold text-solar hover:underline underline-offset-2 flex-shrink-0"
+            className="group inline-flex items-center gap-1.5 text-sm font-semibold text-solar-text hover:underline underline-offset-2 flex-shrink-0"
           >
             Buka Kamus Istilah
             <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />

@@ -108,7 +108,7 @@ export async function SewaPltsHero() {
             >
               <a
                 href="#kalkulator-sewa"
-                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-solar hover:bg-solar-dark text-white font-bold rounded-full transition-all duration-300 hover:shadow-xl hover:shadow-solar/30 hover:scale-105"
+                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-solar-dark hover:bg-[#146532] text-white font-bold rounded-full transition-all duration-300 hover:shadow-xl hover:shadow-solar/30 hover:scale-105"
               >
                 <Zap className="w-5 h-5" />
                 {rentalHero.primaryCta}
@@ -151,7 +151,7 @@ export async function SewaPltsHero() {
 
             {/* Catatan kaki stat ber-* — klaim jujur & dapat direproduksi */}
             <p
-              className="stagger-item mt-3 max-w-2xl text-[11px] leading-relaxed text-white/40"
+              className="stagger-item mt-3 max-w-2xl text-[11px] leading-relaxed text-white/60"
               style={{ animationDelay: "0.4s" }}
             >
               {rentalHero.statsNote}

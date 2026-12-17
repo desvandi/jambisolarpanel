@@ -54,6 +54,8 @@ html {
   --color-navy-light: #1e293b;
   --color-gold: #d4a017;
   --color-gold-light: #f59e0b;
+  --color-solar-text: var(--solar-text);
+  --color-gold-text: var(--gold-text);
 }
 
 :root {
@@ -69,7 +71,9 @@ html {
   --secondary: oklch(0.968 0.005 142);
   --secondary-foreground: oklch(0.243 0.042 265);
   --muted: oklch(0.968 0.005 142);
-  --muted-foreground: oklch(0.556 0.01 265);
+  --solar-text: #166534;
+  --gold-text: #a16207;
+  --muted-foreground: oklch(0.48 0.01 265);
   --accent: oklch(0.968 0.005 142);
   --accent-foreground: oklch(0.243 0.042 265);
   --destructive: oklch(0.577 0.245 27.325);
@@ -104,6 +108,8 @@ html {
   --secondary-foreground: oklch(0.985 0 0);
   --muted: oklch(0.243 0.02 265);
   --muted-foreground: oklch(0.708 0.01 265);
+  --solar-text: #16a34a;
+  --gold-text: #d4a017;
   --accent: oklch(0.243 0.02 265);
   --accent-foreground: oklch(0.985 0 0);
   --destructive: oklch(0.704 0.191 22.216);
@@ -298,7 +304,7 @@ html {
   font-size: 0.8125rem;
   line-height: 1.25rem;
   font-weight: 600;
-  color: var(--color-solar);
+  color: var(--solar-text);
   background: rgba(22, 163, 74, 0.08);
   border: 1px solid rgba(22, 163, 74, 0.2);
   border-radius: 999px;

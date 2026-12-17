@@ -59,7 +59,7 @@ export function SewaPltsIncluded() {
         >
           {/* Header */}
           <div className="text-center mb-8">
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 mb-3 rounded-full bg-emerald-600 text-white text-sm font-bold">
+            <div className="inline-flex items-center gap-2 px-4 py-1.5 mb-3 rounded-full bg-emerald-700 text-white text-sm font-bold">
               <ShieldCheck className="w-4 h-4" />
               Sudah Termasuk
             </div>

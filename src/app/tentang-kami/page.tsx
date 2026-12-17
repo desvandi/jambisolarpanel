@@ -278,14 +278,14 @@ export default function TentangKamiPage() {
                 survei, desain sistem, pengadaan peralatan, instalasi, hingga
                 maintenance. Setiap sistem dirancang khusus oleh insinyur kami
                 berdasarkan kondisi nyata lokasi Anda:{" "}
-                <Link href="/artikel/potensi-energi-surya-jambi" className="text-solar font-semibold hover:underline underline-offset-2">
+                <Link href="/artikel/potensi-energi-surya-jambi" className="text-solar-text font-semibold hover:underline underline-offset-2">
                   potensi energi surya di Jambi sangat baik sepanjang tahun
                 </Link>
                 , dan kami memanfaatkannya seoptimal mungkin.
               </p>
               <p>
                 Artikel dan panduan di website ini — termasuk{" "}
-                <Link href="/artikel" className="text-solar font-semibold hover:underline underline-offset-2">
+                <Link href="/artikel" className="text-solar-text font-semibold hover:underline underline-offset-2">
                   Knowledge Center kami
                 </Link>{" "}
                 — ditulis oleh tim teknis berdasarkan praktik perancangan dan
@@ -329,7 +329,7 @@ export default function TentangKamiPage() {
                 />
               </div>
               <div>
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-solar/10 border border-solar/25 text-xs font-bold text-solar mb-4">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-solar/10 border border-solar/25 text-xs font-bold text-solar-text mb-4">
                   <BadgeCheck className="w-3.5 h-3.5" />
                   Owner Supervised
                 </span>
@@ -379,7 +379,7 @@ export default function TentangKamiPage() {
                 </p>
                 <a
                   href="https://wa.me/6281328190707?text=Halo%20PT.%20Jaya%20Mandiri%20Smart%20Energy%2C%20saya%20ingin%20bicara%20dengan%20tim%20tentang%20proyek%20PLTS%20saya"
-                  className="inline-flex items-center gap-2 mt-6 px-6 py-3 bg-solar hover:bg-solar-dark text-white font-semibold text-sm rounded-full transition-all duration-300 hover:shadow-lg hover:shadow-solar/30"
+                  className="inline-flex items-center gap-2 mt-6 px-6 py-3 bg-solar-dark hover:bg-[#146532] text-white font-semibold text-sm rounded-full transition-all duration-300 hover:shadow-lg hover:shadow-solar/30"
                 >
                   Bicara Langsung dengan Tim Kami
                   <ArrowRight className="w-4 h-4" />
@@ -392,7 +392,7 @@ export default function TentangKamiPage() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
             {ownerSupervisedPoints.map((p, i) => (
               <div key={p.title} className="relative p-6 rounded-2xl bg-card border border-border hover:border-solar/30 hover-lift transition-all duration-300">
-                <span className="absolute -top-3 left-5 w-7 h-7 rounded-full bg-solar text-white text-xs font-extrabold flex items-center justify-center shadow-md shadow-solar/40">
+                <span className="absolute -top-3 left-5 w-7 h-7 rounded-full bg-solar-dark text-white text-xs font-extrabold flex items-center justify-center shadow-md shadow-solar/40">
                   {i + 1}
                 </span>
                 <h4 className="font-bold text-navy dark:text-white mb-2 pt-1">
@@ -428,11 +428,11 @@ export default function TentangKamiPage() {
           {/* Link silang ke knowledge center */}
           <p className="mt-8 text-center text-sm text-muted-foreground">
             Ingin menilai sendiri cara kami bekerja?{" "}
-            <Link href="/artikel" className="link-underline font-semibold text-solar">
+            <Link href="/artikel" className="link-underline font-semibold text-solar-text">
               Baca Knowledge Center kami
             </Link>{" "}
             — {articles.length} panduan teknis yang kami tulis sendiri, atau{" "}
-            <Link href="/proyek" className="link-underline font-semibold text-solar">
+            <Link href="/proyek" className="link-underline font-semibold text-solar-text">
               lihat proyek yang telah dikerjakan
             </Link>
             .
@@ -557,7 +557,7 @@ export default function TentangKamiPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {workProcess.map((w) => (
               <div key={w.step} className="p-6 rounded-2xl bg-card border border-border">
-                <span className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-solar text-white font-extrabold mb-4">
+                <span className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-solar-dark text-white font-extrabold mb-4">
                   {w.step}
                 </span>
                 <h3 className="text-lg font-bold text-navy dark:text-white mb-2">
@@ -682,7 +682,7 @@ export default function TentangKamiPage() {
               href="https://wa.me/6281328190707?text=Halo%20PT.%20Jaya%20Mandiri%20Smart%20Energy%2C%20saya%20ingin%20konsultasi%20solusi%20panel%20surya"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-8 py-4 bg-solar hover:bg-solar-dark text-white font-bold rounded-full transition-colors"
+              className="inline-flex items-center gap-2 px-8 py-4 bg-solar-dark hover:bg-[#146532] text-white font-bold rounded-full transition-colors"
             >
               Konsultasi Gratis via WhatsApp
               <ArrowRight className="w-4 h-4" />

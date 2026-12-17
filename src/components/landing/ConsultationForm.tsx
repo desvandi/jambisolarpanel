@@ -141,7 +141,7 @@ Mohon informasi lebih lanjut. Terima kasih.`;
 
         <button
           type="submit"
-          className="w-full flex items-center justify-center gap-2 px-6 py-3.5 bg-solar hover:bg-solar-dark text-white font-bold rounded-xl transition-all duration-300 hover:shadow-lg hover:shadow-solar/30 hover:scale-[1.02]"
+          className="w-full flex items-center justify-center gap-2 px-6 py-3.5 bg-solar-dark hover:bg-[#146532] text-white font-bold rounded-xl transition-all duration-300 hover:shadow-lg hover:shadow-solar/30 hover:scale-[1.02]"
         >
           <Send className="w-4 h-4" />
           Kirim via WhatsApp

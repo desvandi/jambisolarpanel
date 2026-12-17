@@ -37,7 +37,7 @@ export function FloatingButtons() {
                 (window as unknown as Record<string, (...args: unknown[]) => void>).fbq!('track', 'Lead');
               }
             }}
-            className="flex-1 flex items-center justify-center gap-2 py-3 bg-[#25D366] text-white font-bold text-sm rounded-xl shadow-lg shadow-[#25D366]/30"
+            className="flex-1 flex items-center justify-center gap-2 py-3 bg-[#075E54] text-white font-bold text-sm rounded-xl shadow-lg shadow-[#25D366]/30"
           >
             <MessageCircle className="w-5 h-5" />
             Cek Kebutuhan PLTS Gratis

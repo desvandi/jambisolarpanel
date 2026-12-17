@@ -215,7 +215,7 @@ export function ProductSection() {
         <div
           className="text-center max-w-3xl mx-auto mb-10"
         >
-          <span className="inline-block px-4 py-1.5 mb-4 text-sm font-semibold text-solar bg-solar/10 rounded-full">
+          <span className="inline-block px-4 py-1.5 mb-4 text-sm font-semibold text-solar-text bg-solar/10 rounded-full">
             Paket &amp; Harga
           </span>
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-navy dark:text-white mb-6">
@@ -242,7 +242,7 @@ export function ProductSection() {
               }}
               className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-sm font-medium transition-all duration-200 ${
                 (activeFilter === tab.id) || (tab.id === "plantation" && activeFilter === "silver")
-                  ? "bg-solar text-white shadow-lg shadow-solar/30"
+                  ? "bg-solar-dark text-white shadow-lg shadow-solar/30"
                   : "bg-card border border-border text-muted-foreground hover:border-solar/30 hover:text-solar"
               }`}
             >
@@ -372,7 +372,7 @@ export function ProductSection() {
                       <div className="flex items-center gap-2 mb-3">
                         <Zap
                           className={`w-5 h-5 ${
-                            product.popular ? "text-gold-light" : "text-solar"
+                            product.popular ? "text-gold-light" : "text-solar-text"
                           }`}
                         />
                         <h4
@@ -422,7 +422,7 @@ export function ProductSection() {
                             </p>
                             <p
                               className={`text-lg font-bold ${
-                                product.popular ? "text-gold-light" : "text-solar"
+                                product.popular ? "text-gold-light" : "text-solar-text"
                               }`}
                             >
                               {product.savingsRange}
@@ -443,7 +443,7 @@ export function ProductSection() {
                                 ROI ~{roiData.roiYearsWithIncrease} tahun
                               </span>
                               <span className={`text-xs font-semibold ${
-                                product.popular ? "text-gold-light" : "text-gold"
+                                product.popular ? "text-gold-light" : "text-gold-text"
                               }`}>
                                 Hemat 25thn {roiData.returnMultiplier}x
                               </span>
@@ -463,7 +463,7 @@ export function ProductSection() {
                       {addOnTotal > 0 && (
                         <p
                           className={`text-xs mb-1 font-medium ${
-                            product.popular ? "text-gold-light" : "text-solar"
+                            product.popular ? "text-gold-light" : "text-solar-text"
                           }`}
                         >
                           + Add-on: {formatRp(addOnTotal)} = {formatRp(product.price + addOnTotal)}
@@ -512,7 +512,7 @@ export function ProductSection() {
                               onClick={() => setBattery(product.name, 0)}
                               className={`flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors ${
                                 !hasBatterySelected
-                                  ? product.popular ? "bg-gold/20 text-gold-light ring-1 ring-gold/40" : "bg-solar/10 text-solar ring-1 ring-solar/40"
+                                  ? product.popular ? "bg-gold/20 text-gold-light ring-1 ring-gold/40" : "bg-solar/10 text-solar-text ring-1 ring-solar/40"
                                   : product.popular ? "bg-white/5 text-white/40 hover:bg-white/10" : "bg-card hover:bg-muted"
                               }`}
                             >
@@ -526,7 +526,7 @@ export function ProductSection() {
                                 onClick={() => setBattery(product.name, opt.kwh)}
                                 className={`relative flex flex-col items-start px-2.5 py-1.5 rounded-lg text-xs transition-colors ${
                                   currentAddOns?.battery === opt.kwh
-                                    ? product.popular ? "bg-gold/20 text-gold-light ring-1 ring-gold/40" : "bg-solar/10 text-solar ring-1 ring-solar/40"
+                                    ? product.popular ? "bg-gold/20 text-gold-light ring-1 ring-gold/40" : "bg-solar/10 text-solar-text ring-1 ring-solar/40"
                                     : product.popular ? "bg-white/5 text-white/50 hover:bg-white/10" : "bg-card hover:bg-muted"
                                 }`}
                                 title={`${opt.kwh} kWh = ${opt.unitCount}x unit ${product.batteryUnitKwh} kWh`}
@@ -564,7 +564,7 @@ export function ProductSection() {
                               onClick={() => toggleCarport(product.name)}
                               className={`w-full flex items-center justify-between p-2 rounded-lg text-xs mb-2 transition-colors ${
                                 currentAddOns?.carport
-                                  ? product.popular ? "bg-gold/20 text-gold-light" : "bg-solar/10 text-solar"
+                                  ? product.popular ? "bg-gold/20 text-gold-light" : "bg-solar/10 text-solar-text"
                                   : product.popular ? "bg-white/5 text-white/50 hover:bg-white/10" : "bg-card hover:bg-muted"
                               }`}
                             >
@@ -589,7 +589,7 @@ export function ProductSection() {
                                   onClick={() => setMonitoring(product.name, currentAddOns?.monitoring === m.level ? "none" : m.level)}
                                   className={`w-full flex items-center justify-between p-2 rounded-lg text-xs transition-colors ${
                                     currentAddOns?.monitoring === m.level
-                                      ? product.popular ? "bg-gold/20 text-gold-light" : "bg-solar/10 text-solar"
+                                      ? product.popular ? "bg-gold/20 text-gold-light" : "bg-solar/10 text-solar-text"
                                       : product.popular ? "bg-white/5 text-white/50 hover:bg-white/10" : "bg-card hover:bg-muted"
                                   }`}
                                 >
@@ -616,8 +616,8 @@ export function ProductSection() {
                         }}
                         className={`flex items-center justify-center gap-2 w-full py-3 rounded-xl font-semibold text-sm transition-all duration-300 ${
                           product.popular
-                            ? "bg-white text-solar hover:bg-white/90 hover:shadow-lg"
-                            : "bg-solar text-white hover:bg-solar-dark"
+                            ? "bg-white text-solar-text hover:bg-white/90 hover:shadow-lg"
+                            : "bg-solar-dark text-white hover:bg-[#146532]"
                         }`}
                       >
                         <MessageCircle className="w-4 h-4" />

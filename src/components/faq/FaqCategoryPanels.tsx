@@ -69,7 +69,7 @@ export function FaqCategoryPanels({ categories }: { categories: FaqCategory[] })
                 }}
                 className={`link-underline relative inline-flex items-center gap-2 px-4 py-2 rounded-full border text-sm font-semibold whitespace-nowrap transition-all duration-200 ${
                   active
-                    ? "border-solar bg-solar/10 text-solar"
+                    ? "border-solar bg-solar/10 text-solar-text"
                     : "border-border bg-card text-muted-foreground hover:text-foreground hover:border-foreground/20"
                 }`}
               >
@@ -77,7 +77,7 @@ export function FaqCategoryPanels({ categories }: { categories: FaqCategory[] })
                 {cat.title}
                 <span
                   className={`text-[10px] px-1.5 py-0.5 rounded-full ${
-                    active ? "bg-solar/20 text-solar" : "bg-muted text-muted-foreground"
+                    active ? "bg-solar/20 text-solar-text" : "bg-muted text-muted-foreground"
                   }`}
                 >
                   {cat.items.length}

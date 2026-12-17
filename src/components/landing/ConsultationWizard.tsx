@@ -306,7 +306,7 @@ export function ConsultationWizard() {
                 />
                 <p
                   className={`text-[10px] font-semibold mt-1.5 hidden sm:block transition-colors ${
-                    s.id === step ? "text-solar" : "text-muted-foreground"
+                    s.id === step ? "text-solar-text" : "text-muted-foreground"
                   }`}
                 >
                   {s.title}
@@ -317,7 +317,7 @@ export function ConsultationWizard() {
 
           {/* Question */}
           <div>
-            <p className="text-xs font-bold text-solar uppercase tracking-wider mb-1">
+            <p className="text-xs font-bold text-solar-text uppercase tracking-wider mb-1">
               Langkah {step} dari 4
             </p>
             <h4 className="text-lg font-bold text-navy dark:text-white">
@@ -343,7 +343,7 @@ export function ConsultationWizard() {
               type="button"
               onClick={() => setStep((s) => Math.min(steps.length, s + 1))}
               disabled={!canNext}
-              className="inline-flex items-center gap-2 px-6 py-2.5 bg-solar hover:bg-solar-dark disabled:bg-muted disabled:text-muted-foreground text-white font-bold text-sm rounded-xl transition-all duration-300 enabled:hover:shadow-lg enabled:hover:shadow-solar/30"
+              className="inline-flex items-center gap-2 px-6 py-2.5 bg-solar-dark hover:bg-[#146532] disabled:bg-muted disabled:text-muted-foreground text-white font-bold text-sm rounded-xl transition-all duration-300 enabled:hover:shadow-lg enabled:hover:shadow-solar/30"
             >
               {isLast ? "Lihat Rekomendasi" : "Lanjut"}
               <ArrowRight className="w-4 h-4" />
@@ -361,7 +361,7 @@ export function ConsultationWizard() {
               <Sparkles className="w-5 h-5 text-solar" />
             </div>
             <div>
-              <p className="text-xs font-bold text-solar uppercase tracking-wider">
+              <p className="text-xs font-bold text-solar-text uppercase tracking-wider">
                 Rekomendasi Awal Anda
               </p>
               <h4 className="text-lg font-bold text-navy dark:text-white leading-snug">
@@ -404,7 +404,7 @@ export function ConsultationWizard() {
               href={waMessage()}
               target="_blank"
               rel="noopener noreferrer"
-              className="w-full flex items-center justify-center gap-2 py-4 bg-solar hover:bg-solar-dark text-white font-bold text-base rounded-xl transition-all duration-300 hover:shadow-lg hover:shadow-solar/30"
+              className="w-full flex items-center justify-center gap-2 py-4 bg-solar-dark hover:bg-[#146532] text-white font-bold text-base rounded-xl transition-all duration-300 hover:shadow-lg hover:shadow-solar/30"
             >
               <MessageCircle className="w-5 h-5" />
               Lanjut Konsultasi via WhatsApp
@@ -412,7 +412,7 @@ export function ConsultationWizard() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <Link
                 href={rec.serviceHref}
-                className="flex items-center justify-center gap-2 py-3 bg-white dark:bg-navy border-2 border-solar/30 text-solar font-semibold text-sm rounded-xl transition-all duration-300 hover:bg-solar/5 hover:border-solar"
+                className="flex items-center justify-center gap-2 py-3 bg-white dark:bg-navy border-2 border-solar/30 text-solar-text font-semibold text-sm rounded-xl transition-all duration-300 hover:bg-solar/5 hover:border-solar"
               >
                 {rec.serviceLabel}
                 <ArrowRight className="w-4 h-4" />
