@@ -95,10 +95,10 @@ export function Footer() {
           {/* Links */}
           {Object.entries(footerLinks).map(([title, links]) => (
             <div key={title}>
-              <h4 className="flex items-center gap-2 text-sm font-bold text-white mb-4">
+              <h3 className="flex items-center gap-2 text-sm font-bold text-white mb-4">
                 <span aria-hidden="true" className="w-1 h-4 rounded-full bg-solar" />
                 {title}
-              </h4>
+              </h3>
               <ul className="space-y-2.5">
                 {links.map((link) => (
                   <li key={link.label}>

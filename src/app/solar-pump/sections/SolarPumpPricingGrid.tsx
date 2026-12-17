@@ -126,9 +126,9 @@ export function SolarPumpPricingGrid({
               )}
 
               <div className="flex items-center justify-between gap-2 mb-2">
-                <h4 className={`text-lg font-bold ${pkg.hp === 2 ? "text-white" : "text-navy dark:text-white"}`}>
+                <h3 className={`text-lg font-bold ${pkg.hp === 2 ? "text-white" : "text-navy dark:text-white"}`}>
                   {pkg.name}
-                </h4>
+                </h3>
                 <span
                   className={`text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full flex-shrink-0 ${
                     pkg.variant === "hybrid"
