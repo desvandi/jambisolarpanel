@@ -143,7 +143,7 @@ export function SolarPumpPricingGrid({
                   {SOLAR_PUMP_VARIANT_LABEL[pkg.variant]}
                 </span>
               </div>
-              <p className={`text-sm mb-4 leading-relaxed ${pkg.hp === 2 ? "text-white/80" : "text-muted-foreground"}"}>
+              <p className={`text-sm mb-4 leading-relaxed ${pkg.hp === 2 ? "text-white/80" : "text-muted-foreground"}`}>
                 {pkg.desc}
               </p>
 
