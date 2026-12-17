@@ -87,9 +87,9 @@ export default async function SolarPumpPage() {
               <thead>
                 <tr className="border-b border-border">
                   <th className="text-left p-3 font-semibold text-navy dark:text-white">Aspek</th>
-                  <th className="text-center p-3 font-semibold text-red-500">PLN</th>
-                  <th className="text-center p-3 font-semibold text-orange-500">Genset</th>
-                  <th className="text-center p-3 font-semibold text-solar">Solar Pump</th>
+                  <th className="text-center p-3 font-semibold text-red-700">PLN</th>
+                  <th className="text-center p-3 font-semibold text-orange-700">Genset</th>
+                  <th className="text-center p-3 font-semibold text-solar-text">Solar Pump</th>
                 </tr>
               </thead>
               <tbody>
@@ -105,9 +105,9 @@ export default async function SolarPumpPage() {
                 ].map(([label, pln, genset, solar], i) => (
                   <tr key={i} className="border-b border-border/50 hover:bg-muted/30">
                     <td className="p-3 text-muted-foreground">{label}</td>
-                    <td className="p-3 text-center text-red-500/80">{pln}</td>
-                    <td className="p-3 text-center text-orange-500/80">{genset}</td>
-                    <td className={`p-3 text-center font-medium ${i <= 1 ? "text-solar font-bold" : "text-solar/80"}`}>{solar}</td>
+                    <td className="p-3 text-center text-red-700">{pln}</td>
+                    <td className="p-3 text-center text-orange-700">{genset}</td>
+                    <td className={`p-3 text-center font-medium ${i <= 1 ? "text-solar-text font-bold" : "text-solar-text"}`}>{solar}</td>
                   </tr>
                 ))}
               </tbody>
@@ -119,7 +119,7 @@ export default async function SolarPumpPage() {
           </p>
           <div className="mt-4 p-4 rounded-xl bg-solar/5 border border-solar/10 text-center">
             <p className="text-sm text-muted-foreground">
-              Estimasi kasar: balik modal <strong className="text-solar">± 2–4 tahun</strong> dari
+              Estimasi kasar: balik modal <strong className="text-solar-text">± 2–4 tahun</strong> dari
               penghematan biaya BBM/listrik. Setelah itu, biaya operasional tinggal perawatan
               rutin — panel surya bergaransi performa hingga 25 tahun.
             </p>
@@ -196,9 +196,9 @@ export default async function SolarPumpPage() {
             </p>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 mb-4">
               {[
-                { label: "Biaya BBM Genset/Bulan", value: "Rp 3-8 jt", color: "text-red-500" },
-                { label: "Biaya BBM & Listrik Solar Pump", value: "Rp 0", color: "text-solar" },
-                { label: "Estimasi Balik Modal", value: "± 2-4 tahun", color: "text-gold" },
+                { label: "Biaya BBM Genset/Bulan", value: "Rp 3-8 jt", color: "text-red-700" },
+                { label: "Biaya BBM & Listrik Solar Pump", value: "Rp 0", color: "text-solar-text" },
+                { label: "Estimasi Balik Modal", value: "± 2-4 tahun", color: "text-gold-text" },
               ].map(item => (
                 <div key={item.label} className="p-3 rounded-xl bg-solar/5 border border-solar/10">
                   <p className="text-xs text-muted-foreground mb-1">{item.label}</p>
