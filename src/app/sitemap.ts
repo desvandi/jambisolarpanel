@@ -77,8 +77,10 @@ const LAST_MODIFIED = {
   faq: "2026-09-24",
   kalkulatorPlts: "2026-09-24",
   // 2026-12-17: definisi "sewa PLTS" — angka harga bulanan diperbarui
-  // mengikuti aturan baru (Rp700rb).
+  // mengikuti aturan baru (Rp850rb, paket cash ÷ 36).
   istilahPlts: "2026-12-17",
+  // 2026-12-17: katalog digital dinamis (harga live + unduh PDF) — halaman baru.
+  katalog: "2026-12-17",
 } as const;
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -100,6 +102,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${SITE_URL}/faq`, lastModified: LAST_MODIFIED.faq },
     { url: `${SITE_URL}/kalkulator-plts`, lastModified: LAST_MODIFIED.kalkulatorPlts },
     { url: `${SITE_URL}/istilah-plts`, lastModified: LAST_MODIFIED.istilahPlts },
+    { url: `${SITE_URL}/katalog`, lastModified: LAST_MODIFIED.katalog },
   ];
 
   const caseStudyPages: MetadataRoute.Sitemap = caseStudies.map((cs) => ({
