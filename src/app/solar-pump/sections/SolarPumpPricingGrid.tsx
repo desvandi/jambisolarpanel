@@ -52,7 +52,7 @@ export function SolarPumpPricingGrid({
     <section id="harga" className="py-16 md:py-20">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="stagger-item text-center mb-10" style={{ animationDelay: "0s" }}>
-          <span className="inline-block px-4 py-1.5 mb-4 text-sm font-semibold text-blue-600 bg-blue-600/10 rounded-full">
+          <span className="inline-block px-4 py-1.5 mb-4 text-sm font-semibold text-blue-700 bg-blue-600/10 rounded-full">
             Harga Paket Solar Pump
           </span>
           <h2 className="text-2xl sm:text-3xl font-extrabold text-navy dark:text-white mb-4">
@@ -143,7 +143,7 @@ export function SolarPumpPricingGrid({
                   {SOLAR_PUMP_VARIANT_LABEL[pkg.variant]}
                 </span>
               </div>
-              <p className={`text-sm mb-4 leading-relaxed ${pkg.hp === 2 ? "text-white/80" : "text-muted-foreground"}`}>
+              <p className={`text-sm mb-4 leading-relaxed ${pkg.hp === 2 ? "text-white/80" : "text-muted-foreground"}"}>
                 {pkg.desc}
               </p>
 
