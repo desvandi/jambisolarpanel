@@ -51,15 +51,18 @@ const PUBLIC_DIR = path.join(process.cwd(), "public");
 /** Foto katalog dari public/ (sudah ada di repo) — dibaca fs + data-URI.
  * Font TIDAK via fs: subset WOFF2 disematkan sebagai modul base64
  * (catalog-fonts.ts) agar repositori tetap full-text dan trace lambda
- * tetap ramping. */
+ * tetap ramping.
+ * 2026-12: SEMUA foto (kecuali product = foto konfigurasi komponen)
+ * adalah dokumentasi proyek riil upload owner; hero/cover memakai
+ * foto dokumentasi atap industri (rasio 3:4 — nyaris tanpa crop A4). */
 const IMAGE_FILES: Record<keyof CatalogImages, string> = {
-  hero: "hero-solar.jpg",
+  hero: "portfolio-industrial.jpg",
   logo: "logo-jmse.png",
   owner: "team-owner.jpg",
   villa: "studi-kasus-villa.jpg",
   sawit: "studi-kasus-sawit.jpg",
-  gudang: "studi-kasus-gudang.jpg",
   residential: "portfolio-residential.jpg",
+  plantation: "portfolio-plantation.jpg",
   product: "product-system.jpg",
 };
 

@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import Image from "next/image";
 import { notFound } from "next/navigation";
 import {
   ArrowRight,
@@ -76,20 +75,19 @@ export default async function CaseStudyPage({ params }: Props) {
 
       <article className="py-12 md:py-16">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          {/* Foto proyek */}
-          <figure className="relative aspect-[16/9] rounded-2xl overflow-hidden border border-border mb-10">
-            <Image
+          {/* Foto proyek — tampil UTUH mengikuti rasio asli foto
+              dokumentasi (tidak dipaksa 16:9 / tidak terpotong;
+              sebagian foto dokumentasi owner berorientasi portrait) */}
+          <figure className="relative rounded-2xl overflow-hidden border border-border mb-10 bg-muted">
+            <img
               src={cs.image}
               alt={cs.imageAlt}
-              fill
-              className="object-cover"
-              sizes="(max-width: 1024px) 100vw, 896px"
-              priority
+              className="w-auto h-auto max-h-[560px] mx-auto block"
             />
             <span className="absolute top-4 left-4 px-3 py-1 bg-solar-dark text-white text-xs font-semibold rounded-full">
               {cs.segment}
             </span>
-            <figcaption className="absolute bottom-0 left-0 right-0 px-4 py-2 bg-gradient-to-t from-black/70 to-transparent text-[11px] text-white/85">
+            <figcaption className="bg-muted px-4 py-2.5 text-[11px] text-muted-foreground border-t border-border">
               {cs.imageCaption}
             </figcaption>
           </figure>

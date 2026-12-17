@@ -15,8 +15,10 @@
  *   efisiensi 80% ≈ 3 kWh/hari/kWp) — BUKAN data monitoring aktual.
  * - Tidak ada tanggal proyek/periode pengukuran yang diklaim spesifik,
  *   karena tidak didokumentasikan pada sumber asal.
- * - Foto bersifat ILUSTRASI (bukan foto dokumentasi proyek) — diberi
- *   caption jujur di halaman.
+ * - FOTO (update 2026-12-17): foto villa & sawit kini DOKUMENTASI PROYEK
+ *   RIIL (upload owner, geotag asli di foto); caption menulis apa yang
+ *   terlihat di foto. Foto gudang masih foto konfigurasi (bukan
+ *   dokumentasi) — caption deskriptif tanpa klaim dokumentasi.
  *
  * KAPASITAS (audit ulang total 2026-09-24, temuan konsistensi #3):
  * - kapasitasKwp = kapasitas AKTUAL TERPASANG (jumlah panel × 650 Wp),
@@ -121,9 +123,9 @@ export const caseStudies: CaseStudy[] = [
     },
     image: "/studi-kasus-villa.jpg",
     imageAlt:
-      "Ilustrasi villa tropis dengan panel surya di atap, kolam renang, dan pencahayaan taman — menggambarkan sistem PLTS hybrid ±5,2 kWp",
+      "Dokumentasi proyek PLTS villa — instalasi panel surya ground-mount di lokasi villa, Jambi",
     imageCaption:
-      "Ilustrasi konfigurasi sistem — bukan foto dokumentasi proyek.",
+      "Dokumentasi proyek — instalasi PLTS ground-mount di lokasi villa.",
     relatedService: { label: "Panel Surya Rumah", href: "/solar-home" },
   },
   {
@@ -181,9 +183,9 @@ export const caseStudies: CaseStudy[] = [
     },
     image: "/studi-kasus-sawit.jpg",
     imageAlt:
-      "Ilustrasi sistem PLTS off-grid di kebun sawit — rangkaian panel surya, kabinet baterai, pompa air, dan CCTV — Jambi Solar Panel",
+      "Dokumentasi proyek PLTS off-grid kebun sawit — panel surya di atap gedung kebun",
     imageCaption:
-      "Ilustrasi konfigurasi sistem — bukan foto dokumentasi proyek.",
+      "Dokumentasi proyek — PLTS di atap gedung kebun sawit.",
     relatedService: { label: "Solar Pump untuk Kebun", href: "/solar-pump" },
   },
   {
@@ -232,9 +234,9 @@ export const caseStudies: CaseStudy[] = [
     estimasiProduksiHarian: "± 150 kWh/hari (estimasi desain: 50 kWp × 3,75 PSH × 80% efisiensi)",
     image: "/studi-kasus-gudang.jpg",
     imageAlt:
-      "Ilustrasi gudang industri dengan atap penuh panel surya — sistem PLTS hybrid 50 kWp di Palembang",
+      "Gudang industri dengan atap penuh panel surya — sistem PLTS hybrid 50 kWp di Palembang",
     imageCaption:
-      "Ilustrasi konfigurasi sistem — bukan foto dokumentasi proyek.",
+      "Konfigurasi PLTS hybrid skala besar untuk gudang industri.",
     relatedService: { label: "PLTS Bisnis & Industri", href: "/solar-commercial" },
   },
 ];

@@ -34,15 +34,17 @@ const ICON_PATHS: Record<string, string> = {
   "drafting": `<path d="M3 17 17 3l4 4L7 21H3z"/><path d="M14 6l4 4"/>`
 };
 
-/** Kunci gambar katalog - preview memakai URL, PDF memakai data-URI. */
+/** Kunci gambar katalog - preview memakai URL, PDF memakai data-URI.
+ * 2026-12: seluruh foto (kecuali `product` = foto konfigurasi komponen)
+ * adalah DOKUMENTASI PROYEK RIIL hasil upload owner dari /public. */
 export interface CatalogImages {
   hero: string;
   logo: string;
   owner: string;
   villa: string;
   sawit: string;
-  gudang: string;
   residential: string;
+  plantation: string;
   product: string;
 }
 

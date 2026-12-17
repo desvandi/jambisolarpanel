@@ -40,8 +40,9 @@ const PAGE = {
   addon: 10,
   proses: 11,
   kasus: 12,
-  garansi: 13,
-  kontak: 14,
+  kasusSawit: 13,
+  garansi: 14,
+  kontak: 15,
 } as const;
 
 const FOOTER_LEFT = "JAMBI SOLAR PANEL  ·  KATALOG PRODUK & LAYANAN 2026";
@@ -98,21 +99,32 @@ function SectionHead({
   );
 }
 
+/**
+ * Foto katalog — TANPA CROP (permintaan owner 2026-12: foto dokumentasi
+ * proyek riil harus tampil utuh). Kotak foto mengikuti rasio asli
+ * gambar: lebar dikendalikan pemanggil, tinggi otomatis. `maxHeight`
+ * hanya pagar pengaman utk rasio ekstrem — object-fit: contain
+ * menjamin tidak ada bagian foto yang terpotong. Caption dirender
+ * SEBAGAI STRIP DI BAWAH foto (bukan overlay) agar tidak menimpa
+ * stempel GPS/tanggal bawaan foto dokumentasi.
+ */
 function Photo({
   src,
   alt,
-  height,
+  width,
+  maxHeight,
   caption,
 }: {
   src: string;
   alt: string;
-  height: string;
+  width: string;
+  maxHeight?: string;
   caption?: string;
 }) {
   return (
-    <figure className="cat-photo avoid-break" style={{ height }}>
-      <img src={src} alt={alt} />
-      {caption ? <figcaption className="cat-photo-cap">{caption}</figcaption> : null}
+    <figure className="cat-photo avoid-break" style={{ width }}>
+      <img src={src} alt={alt} style={maxHeight ? { maxHeight } : undefined} />
+      {caption ? <figcaption className="cat-photo-cap-under">{caption}</figcaption> : null}
     </figure>
   );
 }
@@ -263,9 +275,12 @@ export function CatalogDocument({
       {/* ============ HALAMAN 1 — COVER (full-bleed) ============ */}
       <section className="cat-page cat-cover">
         <div className="cat-cover-bg">
-          <img src={images.hero} alt="Instalasi panel surya — ilustrasi hero Jambi Solar Panel" />
+          <img src={images.hero} alt="Dokumentasi instalasi PLTS atap industri — sampul katalog Jambi Solar Panel" />
         </div>
         <div className="cat-cover-overlay" />
+        {/* Band bawah opak — menutup penuh stempel GPS/tanggal bawaan
+            foto dokumentasi (bawah ±15% frame) tanpa memotong foto. */}
+        <div className="cat-cover-solidbottom" />
         <div className="cat-cover-inner">
           <div className="cat-cover-brandrow">
             <img src={images.logo} alt="Logo Jambi Solar Panel" />
@@ -437,11 +452,10 @@ export function CatalogDocument({
             <div style={{ flex: "none", width: "46mm" }}>
               <Photo
                 src={images.owner}
-                alt="Owner PT. Jaya Mandiri Smart Energy mengawasi pemasangan panel surya"
-                height="34mm"
-                caption="Owner mengawasi pemasangan di lokasi proyek."
+                alt="Pemilik PT. Jaya Mandiri Smart Energy"
+                width="46mm"
+                caption="Pemilik perusahaan — PT. Jaya Mandiri Smart Energy"
               />
-
             </div>
             <div style={{ flex: 1 }}>
               <p>
@@ -589,13 +603,22 @@ export function CatalogDocument({
             ))}
           </div>
 
-          <div style={{ marginTop: "3mm" }}>
-            <Photo
-              src={images.residential}
-              alt="Instalasi panel surya pada atap hunian — ilustrasi portofolio"
-              height="50mm"
-              caption="Instalasi PLTS pada atap hunian — ilustrasi portofolio JMSE."
-            />
+          <div style={{ marginTop: "4mm" }}>
+            <div className="cat-fact-label">Dokumentasi proyek terpasang</div>
+            <div className="cat-doc-strip">
+              <Photo
+                src={images.residential}
+                alt="Dokumentasi pemasangan panel surya pada atap hunian di Pasar Jambi, Kota Jambi"
+                width="59.8mm"
+                caption="Pemasangan PLTS atap hunian — Ps. Jambi, Kota Jambi."
+              />
+              <Photo
+                src={images.plantation}
+                alt="Dokumentasi instalasi PLTS ground-mount di lahan perkebunan Tebu Ilir, Kabupaten Tebo"
+                width="106.2mm"
+                caption="PLTS ground-mount — Tebu Ilir, Kab. Tebo."
+              />
+            </div>
           </div>
         </div>
         <PageFoot no={PAGE.solusi} />
@@ -787,18 +810,25 @@ export function CatalogDocument({
             </div>
           </div>
 
-          <div style={{ marginTop: "4mm" }}>
+          <div className="cat-media-row" style={{ marginTop: "4mm" }}>
             <Photo
               src={images.product}
-              alt="Sistem pompa air tenaga surya — ilustrasi"
-              height="40mm"
-              caption="Sistem pompa tenaga surya — ilustrasi konfigurasi."
+              alt="Komponen paket solar pump — panel surya, inverter, dan kontroler"
+              width="74mm"
+              caption="Pompa, panel, dan kontroler — konfigurasi paket solar pump."
             />
-          </div>
-          <div className="cat-chips" style={{ marginTop: "3mm" }}>
-            {["Irigasi sawit", "Pertanian", "Peternakan", "Kolam & tambak", "Air baku"].map((u) => (
-              <span className="cat-chip" key={u}>{u}</span>
-            ))}
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div className="cat-fact-label">Aplikasi lapangan</div>
+              <div className="cat-chips" style={{ marginTop: "1mm" }}>
+                {["Irigasi sawit", "Pertanian", "Peternakan", "Kolam & tambak", "Air baku"].map((u) => (
+                  <span className="cat-chip" key={u}>{u}</span>
+                ))}
+              </div>
+              <div className="cat-note" style={{ marginTop: "3mm" }}>
+                Kapasitas panel tiap paket pompa disesuaikan dengan daya pompa
+                dan kebutuhan debit air di lokasi — final ditentukan saat survei.
+              </div>
+            </div>
           </div>
         </div>
         <PageFoot no={PAGE.pump} />
@@ -970,100 +1000,129 @@ export function CatalogDocument({
         <PageFoot no={PAGE.proses} />
       </section>
 
-      {/* ============ HALAMAN 11 — STUDI KASUS ============ */}
+      {/* ============ HALAMAN 12 — STUDI KASUS 1/2 (VILLA) ============ */}
       <section className="cat-page">
-        <PageHead chapter="09 — STUDI KASUS" section="CONTOH SISTEM" />
+        <PageHead chapter="09 — STUDI KASUS" section="CONTOH SISTEM · 1 DARI 2" />
         <div className="cat-page-body">
-          <div className="cat-eyebrow">STUDI KASUS</div>
+          <div className="cat-eyebrow">STUDI KASUS · 1 DARI 2</div>
           <h1 className="cat-h1">Contoh sistem &amp; hasil terlapor</h1>
+          <p className="cat-lead">
+            Foto pada bab ini adalah dokumentasi proyek kami — diambil
+            langsung di lokasi pemasangan.
+          </p>
 
           <div className="cat-case">
             <div className="cat-case-kicker">
               {villa.segment.toUpperCase()} · {villa.jenisSistem.toUpperCase()}
             </div>
             <div className="cat-case-title">{villa.title}</div>
-            <Photo
-              src={images.villa}
-              alt={villa.imageAlt}
-              height="32mm"
-              caption={villa.imageCaption}
-            />
-            <div className="cat-case-result">
-              {villa.hasil.slice(0, 3).map((h) => (
-                <span className="cat-case-chip" key={h.label}>
-                  {h.label}: <b>{h.value}</b>
-                </span>
-              ))}
-            </div>
-            <div className="cat-case-specs">
-              {villa.spesifikasi.slice(0, 3).map((s) => (
-                <span className="cat-case-spec" key={s.label}>
-                  <b>{s.label}:</b> {s.value}
-                </span>
-              ))}
-              <span className="cat-case-spec">
-                <b>Produksi:</b> {villa.estimasiProduksiHarian}
-              </span>
-            </div>
-            {villa.testimoni ? (
-              <div className="cat-case-quote">
-                “{villa.testimoni.quote}”
-                <div className="cat-case-quote-by">
-                  {villa.testimoni.nama} — {villa.testimoni.peran}
+            <div className="cat-media-row">
+              <Photo
+                src={images.villa}
+                alt={villa.imageAlt}
+                width="70mm"
+                caption={villa.imageCaption}
+              />
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div className="cat-case-result">
+                  {villa.hasil.slice(0, 3).map((h) => (
+                    <span className="cat-case-chip" key={h.label}>
+                      {h.label}: <b>{h.value}</b>
+                    </span>
+                  ))}
                 </div>
+                <div className="cat-case-specs">
+                  {villa.spesifikasi.slice(0, 3).map((s) => (
+                    <span className="cat-case-spec" key={s.label}>
+                      <b>{s.label}:</b> {s.value}
+                    </span>
+                  ))}
+                  <span className="cat-case-spec">
+                    <b>Produksi:</b> {villa.estimasiProduksiHarian}
+                  </span>
+                </div>
+                {villa.testimoni ? (
+                  <div className="cat-case-quote">
+                    “{villa.testimoni.quote}”
+                    <div className="cat-case-quote-by">
+                      {villa.testimoni.nama} — {villa.testimoni.peran}
+                    </div>
+                  </div>
+                ) : null}
+                <div className="cat-fact-label" style={{ marginTop: "4mm" }}>Sumber data</div>
+                <div className="cat-note">{villa.metodeData[0]}</div>
               </div>
-            ) : null}
+            </div>
           </div>
+        </div>
+        <PageFoot no={PAGE.kasus} />
+      </section>
+
+      {/* ============ HALAMAN 13 — STUDI KASUS 2/2 (KEBUN SAWIT) ============ */}
+      <section className="cat-page">
+        <PageHead chapter="09 — STUDI KASUS" section="CONTOH SISTEM · 2 DARI 2" />
+        <div className="cat-page-body">
+          <div className="cat-eyebrow">STUDI KASUS · 2 DARI 2</div>
+          <h1 className="cat-h1">Kebun sawit — listrik mandiri 24 jam</h1>
+          <p className="cat-lead">
+            Lokasi jauh dari jangkauan PLN memaksa desain kemandirian penuh —
+            berikut hasil yang dilaporkan pengelola kebun.
+          </p>
 
           <div className="cat-case">
             <div className="cat-case-kicker">
               {sawit.segment.toUpperCase()} · {sawit.jenisSistem.toUpperCase()}
             </div>
             <div className="cat-case-title">{sawit.title}</div>
-            <Photo
-              src={images.sawit}
-              alt={sawit.imageAlt}
-              height="32mm"
-              caption={sawit.imageCaption}
-            />
-            <div className="cat-case-result">
-              {sawit.hasil.slice(0, 3).map((h) => (
-                <span className="cat-case-chip" key={h.label}>
-                  {h.label}: <b>{h.value}</b>
-                </span>
-              ))}
-            </div>
-            <div className="cat-case-specs">
-              {sawit.spesifikasi.slice(0, 3).map((s) => (
-                <span className="cat-case-spec" key={s.label}>
-                  <b>{s.label}:</b> {s.value}
-                </span>
-              ))}
-              <span className="cat-case-spec">
-                <b>Produksi:</b> {sawit.estimasiProduksiHarian}
-              </span>
-            </div>
-            {sawit.testimoni ? (
-              <div className="cat-case-quote">
-                “{sawit.testimoni.quote}”
-                <div className="cat-case-quote-by">
-                  {sawit.testimoni.nama} — {sawit.testimoni.peran}
+            <div className="cat-media-row">
+              <Photo
+                src={images.sawit}
+                alt={sawit.imageAlt}
+                width="70mm"
+                caption={sawit.imageCaption}
+              />
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div className="cat-case-result">
+                  {sawit.hasil.slice(0, 3).map((h) => (
+                    <span className="cat-case-chip" key={h.label}>
+                      {h.label}: <b>{h.value}</b>
+                    </span>
+                  ))}
                 </div>
+                <div className="cat-case-specs">
+                  {sawit.spesifikasi.slice(0, 3).map((s) => (
+                    <span className="cat-case-spec" key={s.label}>
+                      <b>{s.label}:</b> {s.value}
+                    </span>
+                  ))}
+                  <span className="cat-case-spec">
+                    <b>Produksi:</b> {sawit.estimasiProduksiHarian}
+                  </span>
+                </div>
+                {sawit.testimoni ? (
+                  <div className="cat-case-quote">
+                    “{sawit.testimoni.quote}”
+                    <div className="cat-case-quote-by">
+                      {sawit.testimoni.nama} — {sawit.testimoni.peran}
+                    </div>
+                  </div>
+                ) : null}
+                <div className="cat-fact-label" style={{ marginTop: "4mm" }}>Sumber data</div>
+                <div className="cat-note">{sawit.metodeData[0]}</div>
               </div>
-            ) : null}
+            </div>
           </div>
 
-          <div className="cat-note" style={{ marginTop: "3mm" }}>
+          <div className="cat-note" style={{ marginTop: "4mm" }}>
             Angka hasil pada studi kasus dilaporkan pemilik/pengelola dari
-            tagihan PLN mereka — bukan pembacaan meter oleh tim kami. Foto
-            bersifat ilustrasi konfigurasi. Studi kasus lengkap (termasuk
-            batasan sistem dan metode data): {c.website.replace("https://", "")}/studi-kasus.
+            tagihan PLN mereka — bukan pembacaan meter oleh tim kami. Studi
+            kasus lengkap (termasuk batasan sistem dan metode data): {c.website.replace("https://", "")}/studi-kasus.
           </div>
         </div>
-        <PageFoot no={PAGE.kasus} />
+        <PageFoot no={PAGE.kasusSawit} />
       </section>
 
-      {/* ============ HALAMAN 12 — GARANSI & FAQ ============ */}
+      {/* ============ HALAMAN 14 — GARANSI & FAQ ============ */}
       <section className="cat-page">
         <PageHead chapter="10 — GARANSI & FAQ" section="PURNAJUAL" />
         <div className="cat-page-body">

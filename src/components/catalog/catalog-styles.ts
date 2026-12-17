@@ -511,30 +511,49 @@ export const catalogCss = `
 .cat-callout.cat-navy-panel .cat-callout-title { color: #fff; }
 .cat-callout.cat-navy-panel .cat-callout-text { color: #D5E0EA; }
 
-/* ---------- Foto + band caption ---------- */
+/* ---------- Foto + band caption ----------
+   TANPA CROP (owner 2026-12): kotak foto mengikuti rasio asli gambar
+   — lebar dari pemanggil, tinggi otomatis. object-fit: contain =
+   foto dokumentasi TIDAK PERNAH terpotong; pias latar (bila rasio
+   ekstrem) memakai warna --cat-grey-pale agar tampak disengaja. */
 .cat-photo {
   position: relative;
   border-radius: 1.4mm;
   overflow: hidden;
+  background: var(--cat-grey-pale);
   break-inside: avoid;
 }
 .cat-photo img {
   display: block;
   width: 100%;
-  object-fit: cover;
+  height: auto;
+  object-fit: contain;
 }
-.cat-photo-cap {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(7, 21, 33, 0.88);
-  color: #fff;
+/* Caption strip DI BAWAH foto (bukan overlay) — tidak menimpa stempel
+   GPS/tanggal bawaan foto dokumentasi; mengikuti lebar foto. */
+.cat-photo-cap-under {
+  padding: 1.5mm 2.2mm 1.8mm 2.2mm;
   font-size: 6.8pt;
+  line-height: 9.6pt;
   font-weight: 500;
-  padding: 1.7mm 3mm;
+  color: var(--cat-grey);
 }
 .cat-photo + .cat-caption { margin-top: 1.6mm; }
+
+/* Baris foto + teks (foto kiri / teks kanan) — mobile: menumpuk */
+.cat-media-row {
+  display: flex;
+  gap: 7mm;
+  align-items: flex-start;
+  margin-top: 2.6mm;
+}
+/* Strip dokumentasi proyek (foto rasio beda, sejajar atas) */
+.cat-doc-strip {
+  display: flex;
+  gap: 4mm;
+  align-items: flex-start;
+  margin-top: 1.6mm;
+}
 
 /* ---------- Diagram ---------- */
 .cat-diagram {
@@ -674,15 +693,33 @@ export const catalogCss = `
   object-fit: cover;
   display: block;
 }
+/* Overlay cover: top muting 0.84, mid 0.58 (array terbaca), lalu naik
+   menuju OPAQUE di 100% — stempel GPS/tanggal bawaan foto dokumentasi
+   (bawah ±12% frame) tertutup penuh agar tak bertabrakan dengan strip
+   info sampul. */
 .cat-cover-overlay {
   position: absolute;
   inset: 0;
   background: linear-gradient(
     180deg,
-    rgba(7, 21, 33, 0.78) 0%,
-    rgba(10, 30, 45, 0.62) 45%,
-    rgba(7, 21, 33, 0.9) 100%
+    rgba(7, 21, 33, 0.84) 0%,
+    rgba(10, 30, 45, 0.58) 40%,
+    rgba(7, 21, 33, 0.87) 65%,
+    rgba(7, 21, 33, 0.97) 85%,
+    rgba(7, 21, 33, 1) 100%
   );
+}
+/* Band bawah opak khusus cover — zona stempel GPS/tanggal foto
+   dokumentasi (bawah ±15% frame = ±45mm) tertutup PENUH; strip info
+   sampul (EDISI/DATA HARGA/...) duduk di atasnya. Tinggi 48mm. */
+.cat-cover-solidbottom {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 48mm;
+  background: var(--cat-navy-deep);
+  z-index: 1;
 }
 .cat-cover-inner {
   position: relative;
@@ -931,6 +968,10 @@ export const catalogCss = `
 }
 .cat-back-qrs { flex-direction: column; gap: 8mm; }
   .cat-back-contact { position: static; margin-top: 6mm; left: auto; }
+  .cat-media-row,
+  .cat-doc-strip { flex-direction: column; }
+  .cat-media-row .cat-photo,
+  .cat-doc-strip .cat-photo { max-width: 100%; }
 }
 
 /* ---------- Pemenggalan (PDF & print) ---------- */

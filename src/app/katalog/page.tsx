@@ -15,15 +15,17 @@ import { catalogCss, catalogFontCss } from "@/components/catalog/catalog-styles"
 import { catalogFontDataSources } from "@/components/catalog/catalog-fonts";
 import type { CatalogImages } from "@/components/catalog/catalog-assets";
 
-/** Sumber gambar preview — URL public/ (PDF memakai data-URI base64). */
+/** Sumber gambar preview — URL public/ (PDF memakai data-URI base64).
+ * 2026-12: foto dokumentasi proyek riil (kecuali product = foto
+ * konfigurasi komponen); hero/cover = foto dokumentasi atap industri. */
 const previewImages: CatalogImages = {
-  hero: "/hero-solar.jpg",
+  hero: "/portfolio-industrial.jpg",
   logo: "/logo-jmse.png",
   owner: "/team-owner.jpg",
   villa: "/studi-kasus-villa.jpg",
   sawit: "/studi-kasus-sawit.jpg",
-  gudang: "/studi-kasus-gudang.jpg",
   residential: "/portfolio-residential.jpg",
+  plantation: "/portfolio-plantation.jpg",
   product: "/product-system.jpg",
 };
 
