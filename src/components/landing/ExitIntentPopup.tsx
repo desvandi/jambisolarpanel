@@ -109,7 +109,7 @@ export function ExitIntentPopup() {
               }
               handleClose();
             }}
-            className="flex items-center justify-center gap-2 w-full py-3.5 bg-solar hover:bg-solar-dark text-white font-bold rounded-xl transition-all duration-300 hover:shadow-lg"
+            className="flex items-center justify-center gap-2 w-full py-3.5 bg-solar-dark hover:bg-[#146532] text-white font-bold rounded-xl transition-all duration-300 hover:shadow-lg"
           >
             <MessageCircle className="w-5 h-5" />
             Klaim Penawaran via WhatsApp

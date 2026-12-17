@@ -103,7 +103,7 @@ export function ProcessTimeline() {
                         isEven ? "sm:justify-end" : ""
                       }`}
                     >
-                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-solar/10 text-solar text-xs font-semibold">
+                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-solar/10 text-solar-text text-xs font-semibold">
                         {step.duration}
                       </span>
                     </div>

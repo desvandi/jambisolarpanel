@@ -351,7 +351,7 @@ export function SavingsCalculator() {
                     onClick={() => handleBillChange(preset.value)}
                     className={`px-5 py-2.5 rounded-full text-sm font-semibold transition-all duration-200 ${
                       bill === preset.value
-                        ? "bg-solar text-white shadow-lg shadow-solar/30"
+                        ? "bg-solar-dark text-white shadow-lg shadow-solar/30"
                         : "bg-white dark:bg-navy text-navy dark:text-white border border-border hover:border-solar/50"
                     }`}
                   >
@@ -385,7 +385,7 @@ export function SavingsCalculator() {
                 </div>
               </div>
 
-              <div className="text-4xl sm:text-5xl font-extrabold text-solar">
+              <div className="text-4xl sm:text-5xl font-extrabold text-solar-text">
                 {formatRp(bill)}
                 <span className="text-lg font-medium text-muted-foreground">/bulan</span>
               </div>
@@ -419,7 +419,7 @@ export function SavingsCalculator() {
                       </span>
                       <span
                         className={`text-xs font-bold ${
-                          profileId === p.id ? "text-solar" : "text-muted-foreground"
+                          profileId === p.id ? "text-solar-text" : "text-muted-foreground"
                         }`}
                       >
                         {Math.round(p.rate * 100)}%
@@ -467,7 +467,7 @@ export function SavingsCalculator() {
                   </div>
                   <div>
                     <p className="text-xs text-muted-foreground">Rekomendasi Paket</p>
-                    <p className="font-bold text-solar">{rec.name}</p>
+                    <p className="font-bold text-solar-text">{rec.name}</p>
                   </div>
                 </div>
 
@@ -518,7 +518,7 @@ export function SavingsCalculator() {
               <div className="text-center p-4 rounded-2xl bg-solar/5 border border-solar/10">
                 <TrendingDown className="w-6 h-6 text-solar mx-auto mb-2" />
                 <p className="text-xs text-muted-foreground mb-1">Hemat / Bulan</p>
-                <p className="text-xl sm:text-2xl font-bold text-solar">
+                <p className="text-xl sm:text-2xl font-bold text-solar-text">
                   {formatRpShort(roi.monthlySavingsBase)}
                 </p>
                 <p className="text-[10px] text-muted-foreground">
@@ -528,7 +528,7 @@ export function SavingsCalculator() {
               <div className="text-center p-4 rounded-2xl bg-solar/5 border border-solar/10">
                 <TrendingDown className="w-6 h-6 text-solar mx-auto mb-2" />
                 <p className="text-xs text-muted-foreground mb-1">Hemat / Tahun</p>
-                <p className="text-xl sm:text-2xl font-bold text-solar">
+                <p className="text-xl sm:text-2xl font-bold text-solar-text">
                   {formatRpShort(roi.annualSavingsBase)}
                 </p>
                 <p className="text-[10px] text-muted-foreground">
@@ -540,7 +540,7 @@ export function SavingsCalculator() {
                 <p className="text-xs text-muted-foreground mb-1">
                   Estimasi ROI
                 </p>
-                <p className="text-xl sm:text-2xl font-bold text-gold">
+                <p className="text-xl sm:text-2xl font-bold text-gold-text">
                   ~{roi.roiYearsWithIncrease} thn
                 </p>
                 <p className="text-[10px] text-muted-foreground">
@@ -552,7 +552,7 @@ export function SavingsCalculator() {
                 <p className="text-xs text-muted-foreground mb-1">
                   Total Hemat 25 Thn
                 </p>
-                <p className="text-xl sm:text-2xl font-bold text-gold">
+                <p className="text-xl sm:text-2xl font-bold text-gold-text">
                   {formatRpShort(roi.return25Year + rec.price)}
                 </p>
                 <p className="text-[10px] text-muted-foreground">
@@ -657,7 +657,7 @@ export function SavingsCalculator() {
                 href={waHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-8 py-4 bg-solar hover:bg-solar-dark text-white font-bold rounded-full transition-all duration-300 hover:shadow-xl hover:shadow-solar/30 hover:scale-105 btn-shine"
+                className="inline-flex items-center gap-2 px-8 py-4 bg-solar-dark hover:bg-[#146532] text-white font-bold rounded-full transition-all duration-300 hover:shadow-xl hover:shadow-solar/30 hover:scale-105 btn-shine"
               >
                 <MessageCircle className="w-5 h-5" />
                 Konsultasi Gratis Sekarang
