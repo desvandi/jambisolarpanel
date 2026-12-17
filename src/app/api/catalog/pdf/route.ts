@@ -27,6 +27,7 @@ export const maxDuration = 60;
 import puppeteer from "puppeteer-core";
 import chromium from "@sparticuz/chromium";
 import { fetchFreshPricing, PricingSourceError } from "@/lib/server/pricing-source";
+import { checkCatalogPdfRateLimit } from "@/lib/server/rate-limit";
 import { buildCatalogData } from "@/lib/server/catalog-data";
 import { renderCatalogHtml } from "@/lib/server/catalog-render";
 import { catalogCss, catalogFontCss } from "@/components/catalog/catalog-styles";
@@ -92,26 +93,28 @@ async function loadDesignAssets() {
   return assetsCache;
 }
 
-/* ---------- Rate limit best-effort ---------- */
+/* ---------- Rate limit (counter bersama antar-instance) ---------- */
 
-/** Rate limit best-effort: 5 unduhan / IP / 5 menit per instance. */
-const RATE_LIMIT_MAX = 5;
-const RATE_LIMIT_WINDOW_MS = 5 * 60 * 1000;
-const rateBucket = new Map<string, number[]>();
+/*
+ * Rate limit 5 unduhan / IP / 5 menit via Upstash Redis REST — counter
+ * SHARED antar instance serverless Vercel (in-memory Map lama tidak
+ * konsisten: tiap instance punya memori sendiri). Detail kebijakan:
+ * - IP diambil dari header platform Vercel (x-real-ip), lalu di-hash
+ *   untuk key — IP mentah tidak disimpan.
+ * - Batas terlampaui -> 429 + Retry-After (sisa TTL jendela).
+ * - Store tidak dikonfigurasi / tidak dapat diakses -> 503 EKSPLISIT
+ *   (fail-closed; TIDAK ada fallback in-memory diam-diam — pembatasan
+ *   yang "tampak berlaku" tapi tidak, lebih berbahaya daripada error
+ *   jelas). Lihat src/lib/server/rate-limit.ts.
+ */
 
-function rateLimited(ip: string): boolean {
-  const now = Date.now();
-  const hits = (rateBucket.get(ip) ?? []).filter((t) => now - t < RATE_LIMIT_WINDOW_MS);
-  hits.push(now);
-  rateBucket.set(ip, hits);
-  // Bersihkan bucket usang agar memori tidak bocor.
-  if (rateBucket.size > 500) {
-    for (const [k, v] of rateBucket) {
-      if (v.every((t) => now - t >= RATE_LIMIT_WINDOW_MS)) rateBucket.delete(k);
-    }
-  }
-  return hits.length > RATE_LIMIT_MAX;
-}
+/** Pesan publik aman utk kegagalan rate limiter (fail-closed). */
+const MSG_RATE_LIMIT_UNAVAILABLE =
+  "Maaf, layanan unduh katalog sedang tidak tersedia. Silakan coba kembali beberapa saat lagi.";
+
+/** Pesan publik utk terlampaui batas unduhan. */
+const MSG_RATE_LIMITED =
+  "Terlalu banyak permintaan unduh katalog. Mohon tunggu beberapa menit sebelum mencoba lagi.";
 
 /** Tanggal Asia/Jakarta utk nama file Katalog-Jambi-Solar-Panel-YYYY-MM-DD.pdf. */
 function jakartaDateStamp(): string {
@@ -125,19 +128,36 @@ function jakartaDateStamp(): string {
 
 export async function GET(request: NextRequest) {
   // Validasi method dilakukan oleh ekspor GET saja (Next menolak method lain
-  // dengan 405 otomatis). Rate limit best-effort:
-  const ip =
-    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-    request.headers.get("x-real-ip") ||
-    "unknown";
-  if (rateLimited(ip)) {
+  // dengan 405 otomatis). Rate limit counter bersama (Upstash):
+  const rateLimit = await checkCatalogPdfRateLimit(request);
+  if (rateLimit.result === "limited") {
+    return Response.json(
+      { error: "rate_limited", message: MSG_RATE_LIMITED },
+      {
+        status: 429,
+        headers: {
+          "Cache-Control": "no-store",
+          "Retry-After": String(rateLimit.retryAfterSeconds),
+        },
+      }
+    );
+  }
+  if (rateLimit.result === "unavailable") {
+    // Fail-closed eksplisit — tanpa ini pembatasan bisa "hilang" diam-diam
+    // saat store down / belum dikonfigurasi.
+    console.error(
+      "[api/catalog/pdf] rate limiter tidak tersedia:",
+      rateLimit.reason
+    );
     return Response.json(
       {
-        error: "rate_limited",
-        message:
-          "Terlalu banyak permintaan unduh katalog. Mohon tunggu beberapa menit sebelum mencoba lagi.",
+        error:
+          rateLimit.reason === "not_configured"
+            ? "rate_limiter_not_configured"
+            : "rate_limiter_unavailable",
+        message: MSG_RATE_LIMIT_UNAVAILABLE,
       },
-      { status: 429, headers: { "Cache-Control": "no-store" } }
+      { status: 503, headers: { "Cache-Control": "no-store" } }
     );
   }
 
