@@ -17,7 +17,7 @@ export const metadata: Metadata = buildMetadata({
   path: "/sewa-plts",
   title: "Sewa PLTS Jambi | Panel Surya Bayar Bulanan",
   description:
-    "Program Sewa PLTS Hybrid Off-Grid di Jambi — listrik tenaga surya tanpa investasi puluhan juta rupiah. Mulai Rp 700.000/bulan (harga beli tunai ÷ 36), sudah termasuk instalasi & maintenance. Konsultasi gratis.",
+    "Program Sewa PLTS Hybrid Off-Grid di Jambi — listrik tenaga surya tanpa investasi puluhan juta rupiah. Mulai Rp 850.000/bulan (harga paket cash ÷ 36), sudah termasuk instalasi & maintenance. Konsultasi gratis.",
   ogImageAlt: "Sewa PLTS Hybrid Off-Grid di Jambi — panel surya bayar bulanan",
 });
 
@@ -52,7 +52,7 @@ function buildServiceJsonLd(monthlyPrices: Record<string, number>) {
     name: area,
   })),
   description:
-    "Program Sewa PLTS Hybrid Off-Grid. Nikmati listrik tenaga surya tanpa investasi awal. Mulai Rp 700.000/bulan, sudah termasuk instalasi, baterai, dan maintenance.",
+    "Program Sewa PLTS Hybrid Off-Grid. Nikmati listrik tenaga surya tanpa investasi awal. Mulai Rp 850.000/bulan, sudah termasuk instalasi, baterai, dan maintenance.",
   offers: applyRentalPriceOverrides(
     getActiveRentalPackages(),
     monthlyPrices

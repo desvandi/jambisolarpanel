@@ -15,7 +15,7 @@ export const article: Article = {
   // 2026-12-10: pendalaman — H2 baru (contoh perhitungan satu blok kebun,
   // kesalahan umum migrasi genset→surya); tabel audit beban; FAQ 6 Q&A;
   // tautan baru cara-menentukan-kapasitas-plts & net-metering-pln.
-  updated: "2026-12-10",
+  updated: "2026-12-17",
   readingMinutes: 10,
   keyTakeaways: [
     "Blok kebun jauh dari jaringan PLN umumnya bergantung genset BBM — studi kasus terdokumentasi: kebun sawit di Riau membayar Rp 12 juta/bulan sebelum beralih ke PLTS.",
@@ -58,7 +58,7 @@ export const article: Article = {
     },
     {
       type: "p",
-      text: "Sebagai simulasi kasar skala investasinya: biaya genset Rp 12 juta per bulan berarti ± Rp 144 juta per tahun — dana keluar terus tanpa menyisakan aset. Pembanding: paket 10,4 kWp (16 panel) di katalog kami Rp 135,9 juta termasuk PPN dan instalasi, dengan unit baterai LiFePO4 4,8 kWh Rp 18,7 juta per unit bila cadangan malam perlu ditambah — sekali investasi versus biaya berjalan tanpa akhir (simulasi dari angka studi kasus terdokumentasi, bukan janji penghematan pasti).",
+      text: "Sebagai simulasi kasar skala investasinya: biaya genset Rp 12 juta per bulan berarti ± Rp 144 juta per tahun — dana keluar terus tanpa menyisakan aset. Pembanding: paket 11,84 kWp (16 panel) di katalog kami Rp 139,5 juta termasuk PPN dan instalasi, dengan unit baterai LiFePO4 4,8 kWh Rp 15,1 juta per unit bila cadangan malam perlu ditambah — sekali investasi versus biaya berjalan tanpa akhir (simulasi dari angka studi kasus terdokumentasi, bukan janji penghematan pasti).",
     },
     { type: "h2", text: "Genset vs PLTS Off-Grid: Perbandingan Langsung" },
     {
@@ -97,7 +97,7 @@ export const article: Article = {
     },
     {
       type: "p",
-      text: "Langkah kedua — konversi ke kapasitas panel: dengan parameter desain internal (PSH Jambi 3,75 × efisiensi 80% ≈ 3 kWh/hari per kWp), 5,7 ÷ 3 ≈ 1,9 kWp. Karena itu batas minimum, pilih paket satu tingkat di atasnya: 2,6 kWp (4 panel 650 Wp) Rp 43,9 juta termasuk PPN dan instalasi — produksi simulasi ± 7,8 kWh/hari, menutup 5,7 kWh plus margin mendung. Blok dengan TPH dan gudang naik ke 5,2 kWp (Rp 76,6 juta), 7,15 kWp (Rp 101,4 juta), 10,4 kWp (Rp 135,9 juta), hingga 20,8 kWp (Rp 287,6 juta) untuk ± 62 kWh/hari (simulasi).",
+      text: "Langkah kedua — konversi ke kapasitas panel: dengan parameter desain internal (PSH Jambi 3,75 × efisiensi 80% ≈ 3 kWh/hari per kWp), 5,7 ÷ 3 ≈ 1,9 kWp. Karena itu batas minimum, pilih paket satu tingkat di atasnya: 2,96 kWp (4 panel 740 Wp) Rp 43,6 juta termasuk PPN dan instalasi — produksi simulasi ± 8,9 kWh/hari, menutup 5,7 kWh plus margin mendung. Blok dengan TPH dan gudang naik ke 5,92 kWp (Rp 77,6 juta), 8,14 kWp (Rp 103,4 juta), 11,84 kWp (Rp 139,5 juta), hingga 23,68 kWp (Rp 296,5 juta) untuk ± 71 kWh/hari (simulasi).",
     },
     {
       type: "p",
@@ -116,7 +116,7 @@ export const article: Article = {
     {
       type: "ul",
       items: [
-        "Panel surya monokristalin 650 Wp dalam string; 10,4 kWp setara 16 panel.",
+        "Panel surya monokristalin 740 Wp dalam string; 11,84 kWp setara 16 panel.",
         "Inverter hybrid — mengubah DC menjadi AC sekaligus mengatur alur daya panel, baterai, dan beban.",
         "Baterai LiFePO4 48V 100Ah — modular 4,8 kWh per unit sesuai kebutuhan malam.",
         "Proteksi lengkap: MCB DC, SPD penahan surja, dan grounding — krusial untuk area terbuka kebun.",
@@ -200,7 +200,7 @@ export const article: Article = {
         },
         {
           q: "Bagaimana dengan biaya baterai — apakah harus besar sejak awal?",
-          a: "Tidak. Baterai dihitung dari beban malam saja; beban siang seperti pompa dijalankan saat terik tanpa menyentuh baterai. Tiap unit tambahan kapasitasnya 4,8 kWh (Rp 18,7 juta per unit di katalog) — menekan beban malam otomatis menekan anggaran baterai.",
+          a: "Tidak. Baterai dihitung dari beban malam saja; beban siang seperti pompa dijalankan saat terik tanpa menyentuh baterai. Tiap unit tambahan kapasitasnya 4,8 kWh (Rp 15,1 juta per unit di katalog) — menekan beban malam otomatis menekan anggaran baterai.",
         },
       ],
     },

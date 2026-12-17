@@ -4,11 +4,19 @@ import { ServicePageLayout } from "@/components/landing/ServicePageLayout";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { buildMetadata, serviceJsonLd, breadcrumbJsonLd } from "@/lib/seo";
 
+/**
+ * ISR 60 detik — konsisten dengan /harga-panel-surya-jambi & /sewa-plts.
+ * Tanpa ini halaman statis permanen: perubahan jumlah panel/kapasitas di
+ * Spreadsheet (tab BOM/Packages) tidak pernah muncul tanpa redeploy —
+ * itulah akar masalah "jumlah panel tidak sama dengan Spreadsheet".
+ */
+export const revalidate = 60;
+
 export const metadata: Metadata = buildMetadata({
   path: "/solar-pump",
   title: "Solar Pump Jambi | Pompa Air Tenaga Surya",
   description:
-    "Pompa air tenaga surya (solar pump) untuk irigasi kebun sawit, pertanian, dan peternakan di Jambi. Tanpa listrik PLN, mulai Rp 18.000.000. Submersible pump tahan lama.",
+    "Pompa air tenaga surya (solar pump) untuk irigasi kebun sawit, pertanian, dan peternakan di Jambi. Tanpa listrik PLN, mulai Rp 19.200.000. Submersible pump tahan lama.",
   ogImageAlt: "Solar pump — pompa air tenaga surya untuk kebun dan pertanian di Jambi",
 });
 
@@ -19,7 +27,7 @@ export default function Page() {
         data={serviceJsonLd({
           name: "Solar Pump — Pompa Air Tenaga Surya",
           description:
-            "Instalasi pompa air tenaga surya untuk irigasi kebun sawit, pertanian, dan peternakan di Jambi. Tanpa listrik PLN, mulai Rp 18.000.000.",
+            "Instalasi pompa air tenaga surya untuk irigasi kebun sawit, pertanian, dan peternakan di Jambi. Tanpa listrik PLN, mulai Rp 19.200.000.",
           path: "/solar-pump",
           serviceType: "Solar Water Pump",
         })}

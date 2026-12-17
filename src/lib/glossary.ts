@@ -8,7 +8,7 @@
  * paket rumah 1,3–5,2 kWp; bisnis 7,15–10,4 kWp; industri 11,7–20,8 kWp;
  * ROI rumah 9–11 thn, bisnis 8–9 thn; garansi panel 25 thn performa,
  * inverter 5–10 thn, baterai 5–10 thn, instalasi 2 thn; PPN 11%;
- * sewa PLTS mulai Rp700rb/bln; PJUTS 30–150 W; solar pump 1–3 HP;
+ * sewa PLTS mulai Rp850rb/bln; PJUTS 30–150 W; solar pump 1–3 HP;
  * EV charger AC 7,2 kW; tarif PLN acuan Rp1.352–1.444,70/kWh.
  *
  * JANGAN menambahkan angka/klaim di luar daftar di atas.
@@ -295,7 +295,7 @@ export const glossaryTerms: GlossaryTerm[] = [
     term: "Sewa PLTS",
     category: "Biaya & Investasi",
     definition:
-      "Skema pakai sistem PLTS tanpa investasi awal — cukup bayar bulanan mulai Rp700rb/bulan, peralatan tetap milik penyedia dan dirawat oleh penyedia selama masa sewa. Cocok untuk rumah dan bisnis yang ingin langsung menikmati penghematan tagihan tanpa mengeluarkan modal di depan.",
+      "Skema pakai sistem PLTS tanpa investasi awal — cukup bayar bulanan mulai Rp850rb/bulan, peralatan tetap milik penyedia dan dirawat oleh penyedia selama masa sewa. Cocok untuk rumah dan bisnis yang ingin langsung menikmati penghematan tagihan tanpa mengeluarkan modal di depan.",
     related: [
       { label: "Halaman Sewa PLTS", href: "/sewa-plts" },
       { label: "FAQ: sewa PLTS", href: "/faq" },

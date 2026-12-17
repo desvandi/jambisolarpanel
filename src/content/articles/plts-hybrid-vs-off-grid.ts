@@ -13,12 +13,12 @@ export const article: Article = {
   // 2026-12-10: pendalaman konten — tambah bagian regulasi Permen ESDM 2/2024,
   // tabel studi mini kasus (villa vs kebun sawit), harga unit baterai Rp 18,7
   // juta, blok FAQ, dan tautan baru (net metering, sewa PLTS).
-  updated: "2026-12-10",
+  updated: "2026-12-17",
   readingMinutes: 9,
   keyTakeaways: [
     "PLTS hybrid tetap terhubung ke PLN sebagai jaring pengaman; baterainya opsional dan sistem tetap menyala ketika listrik PLN padam — asalkan baterai terpasang.",
     "PLTS off-grid berdiri sendiri tanpa jaringan PLN; baterai wajib dan kapasitasnya harus menutup kebutuhan malam serta hari mendung berturut-turut.",
-    "Baterai LiFePO4 4,8 kWh per unit (Rp 18,7 juta) adalah komponen yang paling membedakan biaya kedua sistem.",
+    "Baterai LiFePO4 4,8 kWh per unit (Rp 15,1 juta) adalah komponen yang paling membedakan biaya kedua sistem.",
     "Permen ESDM No. 2/2024 (berlaku 31 Januari 2024) menghapus kredit ekspor ke jaringan untuk pelanggan PLTS atap baru — desain hybrid kini berorientasi self-consumption dan baterai makin penting.",
     "Rumah di area dengan PLN stabil umumnya lebih ekonomis memakai hybrid; lokasi tanpa akses listrik — kebun, pompa, pos jaga — lebih cocok off-grid.",
   ],
@@ -81,7 +81,7 @@ export const article: Article = {
     {
       type: "ul",
       items: [
-        "Biaya awal fleksibel: baterai bisa ditunda atau ditambah bertahap per unit 4,8 kWh (Rp 18,7 juta per unit).",
+        "Biaya awal fleksibel: baterai bisa ditunda atau ditambah bertahap per unit 4,8 kWh (Rp 15,1 juta per unit).",
         "Tidak pernah kehabisan listrik — PLN menjadi jaring pengaman saat produksi surya rendah.",
         "Efektif menekan tagihan karena beban siang hari disuplai langsung oleh surya.",
         "Keterbatasannya: membutuhkan akses jaringan PLN di lokasi, sehingga tidak berlaku untuk area terpencil.",
@@ -116,7 +116,7 @@ export const article: Article = {
       caption: "Studi mini kasus — dua konfigurasi, dua konteks (angka produksi: estimasi desain, simulasi)",
       headers: ["Aspek", "Villa di Jambi (Hybrid)", "Kebun Sawit di Riau (Off-Grid)"],
       rows: [
-        ["Kapasitas", "5,2 kWp (8 panel 650 Wp)", "10,4 kWp (16 panel 650 Wp)"],
+        ["Kapasitas", "5,92 kWp (8 panel 740 Wp)", "11,84 kWp (16 panel 740 Wp)"],
         ["Akses jaringan PLN", "Tersambung", "Tidak terjangkau jaringan"],
         ["Estimasi produksi", "± 15,6 kWh/hari", "± 31,2 kWh/hari"],
         ["Baterai", "Terpasang — listrik malam dan backup padam", "Wajib — satu-satunya sumber di malam hari"],
@@ -154,7 +154,7 @@ export const article: Article = {
     },
     {
       type: "p",
-      text: "Harganya menjelaskan mengapa baterai menjadi faktor pembeda biaya terbesar: Rp 18,7 juta per unit 4,8 kWh. Sistem hybrid menahan fleksibilitas karena unit baterai bisa ditambah kapan pun; sistem off-grid harus membelinya sekaligus sejak awal — beserta panel lebih banyak untuk terus mengisi baterai di hari mendung.",
+      text: "Harganya menjelaskan mengapa baterai menjadi faktor pembeda biaya terbesar: Rp 15,1 juta per unit 4,8 kWh. Sistem hybrid menahan fleksibilitas karena unit baterai bisa ditambah kapan pun; sistem off-grid harus membelinya sekaligus sejak awal — beserta panel lebih banyak untuk terus mengisi baterai di hari mendung.",
     },
     { type: "h2", text: "Kesimpulan" },
     {
@@ -177,7 +177,7 @@ export const article: Article = {
         },
         {
           q: "Apakah off-grid selalu lebih mahal dibanding hybrid?",
-          a: "Untuk kebutuhan yang sama, umumnya ya — baterai wajib dan kapasitasnya besar (Rp 18,7 juta per unit 4,8 kWh), plus panel lebih banyak. Namun di lokasi tanpa jaringan PLN, pembanding yang adil bukan hybrid melainkan biaya penyambungan listrik baru atau biaya genset tahunan — dan di situ off-grid sering kali justru pilihan termasuk masuk akal.",
+          a: "Untuk kebutuhan yang sama, umumnya ya — baterai wajib dan kapasitasnya besar (Rp 15,1 juta per unit 4,8 kWh), plus panel lebih banyak. Namun di lokasi tanpa jaringan PLN, pembanding yang adil bukan hybrid melainkan biaya penyambungan listrik baru atau biaya genset tahunan — dan di situ off-grid sering kali justru pilihan termasuk masuk akal.",
         },
         {
           q: "Apakah aturan net metering memengaruhi pilihan konfigurasi?",

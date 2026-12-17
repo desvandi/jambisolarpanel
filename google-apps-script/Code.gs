@@ -1,6 +1,6 @@
 /**
  * ================================================================
- *   JMSE PRICING API v2.3.0 — Google Apps Script Backend
+ *   JMSE PRICING API v2.3.1 — Google Apps Script Backend
  *   PT. Jaya Mandiri Smart Energy — jambisolarpanel.vercel.app
  *
  *   APA BARU DI v2.3 (aturan harga sewa + sinkron BOM pompa):
@@ -866,20 +866,30 @@ function setupPackages() {
 // ==================== MIGRASI ATURAN HARGA SEWA v2.3 ====================
 
 /**
- * UPGRADE HARGA SEWA v2.3 — ATURAN RESMI BARU (17 Des 2026):
- *   sewa bulanan = HPP beli tunai (rentBuyHpp*) ÷ 36,
- *   dibulatkan KE ATAS ke kelipatan Rp 50.000.
+ * UPGRADE HARGA SEWA v2.3.1 — ATURAN RESMI (17 Des 2026, revisi owner):
+ *   HPP beli tunai paket sewa (rentBuyHpp*) = HARGA FINAL PAKET CASH
+ *   setara kapasitas di tab Packages (key plts-*), via rumus — BUKAN angka
+ *   statis lama (25jt/45jt/... yang sudah tidak relevan setelah BOM 740 Wp).
+ *   sewa bulanan (rentHppMonthly*) = rentBuyHpp ÷ 36,
+ *   dibulatkan KE ATAS ke kelipatan Rp 50.000:
+ *     =CEILING($B{buyRow}/36, 50000)
  *   sewa tahunan otomatis = bulanan final × 12 × (1 - diskon tahunan).
  *
- * Fungsi ini MENYETEL sel "Biaya bulanan paket sewa {Tier}" (key
- * rentHppMonthly*) di tab Pricing menjadi RUMUS, bukan angka statis:
- *   =CEILING($B{baris rentBuyHpp{Tier}} / 36, 50000)
- * sehingga setiap kali harga beli tunai diubah, seluruh harga bulanan
- * ikut otomatis: Pricing -> BOM -> Packages (harga final) -> situs.
+ * Pemetaan tier sewa -> paket cash (terkecil dengan kapasitas >= tier):
+ *   Starter(1)   -> plts-1.3   | Premium(4)  -> plts-5.2
+ *   Home(2)      -> plts-2.6   | Business(5) -> plts-5.2
+ *   Family(3)    -> plts-3.25  | Estate(6), Villa(7) -> plts-7.15
+ *   Commercial(8), Industrial(9), Enterprise(10) -> plts-10.4
+ *
+ * Setelah dijalankan, alur harga sewa admin sepenuhnya otomatis:
+ *   harga paket cash (BOM komponen / Harga Manual plts-*) ->
+ *   rentBuyHpp* (rumus) -> rentHppMonthly* (rumus /36) ->
+ *   Packages (harga final) -> situs.
+ * Mengubah harga paket cash OTOMATIS mengubah seluruh harga sewa.
  *
  * Fungsi ini juga MEMBERSIHKAN "Harga Manual" (kolom K) pada baris
- * rental-*-monthly & rental-*-annual di tab Packages bila terisi,
- * agar harga final mengikuti aturan baru (bukan nilai manual lama).
+ * rental-*-buy, rental-*-monthly & rental-*-annual di tab Packages bila
+ * terisi, agar harga final mengikuti aturan baru (bukan nilai manual lama).
  *
  * Cara pakai: buka Extensions -> Apps Script -> pilih fungsi
  * "applyRentalMonthlyRule36" -> Run -> authorize. Lalu:
@@ -887,10 +897,23 @@ function setupPackages() {
  * (URL TETAP — jangan buat deployment baru). Situs memperbarui harga
  * ± 1 menit setelah deploy (cache ISR 60 detik).
  *
- * CATATAN: halaman /kalibrasi-harga yang menulis key rentHppMonthly*
- * via POST akan mengubah rumus ini menjadi angka statis — jalankan
- * ulang fungsi ini bila Anda ingin rumus otomatis dipasang kembali.
+ * CATATAN: halaman /kalibrasi-harga yang menulis key rentBuyHpp* /
+ * rentHppMonthly* via POST akan mengubah rumus ini menjadi angka statis —
+ * jalankan ulang fungsi ini bila Anda ingin rumus otomatis dipasang kembali.
  */
+var RENTAL_CASH_MAP = {
+  'Starter':    'plts-1.3',
+  'Home':       'plts-2.6',
+  'Family':     'plts-3.25',
+  'Premium':    'plts-5.2',
+  'Business':   'plts-5.2',
+  'Estate':     'plts-7.15',
+  'Villa':      'plts-7.15',
+  'Commercial': 'plts-10.4',
+  'Industrial': 'plts-10.4',
+  'Enterprise': 'plts-10.4'
+};
+
 function applyRentalMonthlyRule36() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var sheet = getSheet('Pricing');
@@ -900,6 +923,24 @@ function applyRentalMonthlyRule36() {
     var k = String(values[i][0]).trim();
     if (k) rowOf[k] = i + 1;
   }
+
+  // Baris paket cash (kolom L = harga final) di tab Packages.
+  var pkgs = ss.getSheetByName('Packages');
+  var cashRowOf = {};
+  if (pkgs) {
+    var pv = pkgs.getDataRange().getValues();
+    var headerRow = -1;
+    for (var h = 0; h < Math.min(pv.length, 10); h++) {
+      if (String(pv[h][0]).trim().toLowerCase() === 'key') { headerRow = h; break; }
+    }
+    if (headerRow >= 0) {
+      for (var r = headerRow + 1; r < pv.length; r++) {
+        var rk = String(pv[r][0]).trim();
+        if (rk.indexOf('plts-') === 0) cashRowOf[rk] = r + 1;
+      }
+    }
+  }
+
   var tiers = ['Starter', 'Home', 'Family', 'Premium', 'Business',
                'Estate', 'Villa', 'Commercial', 'Industrial', 'Enterprise'];
   var notes = [];
@@ -907,37 +948,47 @@ function applyRentalMonthlyRule36() {
     var tier = tiers[t];
     var buyRow = rowOf['rentBuyHpp' + tier];
     var monthlyRow = rowOf['rentHppMonthly' + tier];
+    var cashKey = RENTAL_CASH_MAP[tier];
+    var cashRow = cashRowOf[cashKey];
     if (!buyRow || !monthlyRow) {
       notes.push('LEWATI ' + tier + ' (key ' + (!buyRow ? 'rentBuyHpp' : 'rentHppMonthly') + tier + ' tidak ditemukan).');
       continue;
     }
+    // 1) rentBuyHpp{Tier} = harga final paket cash setara (rumus, bukan statis).
+    if (pkgs && cashRow) {
+      sheet.getRange(buyRow, 2).setFormula('=Packages!$L$' + cashRow);
+      sheet.getRange(buyRow, 3).setValue(
+        'HPP paket sewa ' + tier + ' (mengikuti harga final paket cash ' + cashKey + ' — aturan owner 2026-12-17)');
+      notes.push(tier + ': rentBuyHpp = Packages!L' + cashRow + ' (' + cashKey + ').');
+    } else {
+      notes.push(tier + ': baris paket cash ' + cashKey + ' tidak ditemukan — rentBuyHpp dibiarkan.');
+    }
+    // 2) rentHppMonthly{Tier} = rentBuyHpp ÷ 36, bulat ke atas Rp50rb.
     sheet.getRange(monthlyRow, 2).setFormula('=CEILING($B' + buyRow + '/36,50000)');
     sheet.getRange(monthlyRow, 3).setValue(
-      'Biaya bulanan paket sewa ' + tier + ' (= HPP beli tunai ÷ 36, dibulatkan ke atas ke Rp50.000)');
-    notes.push(tier + ': rumus =CEILING($B' + buyRow + '/36,50000) dipasang.');
+      'Biaya bulanan paket sewa ' + tier + ' (= harga paket cash ÷ 36, dibulatkan ke atas ke Rp50.000)');
   }
 
-  // Bersihkan Harga Manual (kolom K) baris sewa bulanan/tahunan di tab Packages.
-  var pkgs = ss.getSheetByName('Packages');
+  // Bersihkan Harga Manual (kolom K) baris sewa di tab Packages.
   if (pkgs) {
-    var pv = pkgs.getDataRange().getValues();
-    var headerRow = -1;
-    for (var h = 0; h < Math.min(pv.length, 10); h++) {
-      if (String(pv[h][0]).trim().toLowerCase() === 'key') { headerRow = h; break; }
+    var pv2 = pkgs.getDataRange().getValues();
+    var headerRow2 = -1;
+    for (var h2 = 0; h2 < Math.min(pv2.length, 10); h2++) {
+      if (String(pv2[h2][0]).trim().toLowerCase() === 'key') { headerRow2 = h2; break; }
     }
     var cleared = 0;
-    if (headerRow >= 0) {
-      for (var r = headerRow + 1; r < pv.length; r++) {
-        var key = String(pv[r][0]).trim();
-        if (key.indexOf('rental-') === 0 &&
-            (key.indexOf('-monthly') > 0 || key.indexOf('-annual') > 0) &&
-            pv[r][10] !== '' && pv[r][10] !== null) {
-          pkgs.getRange(r + 1, 11).clearContent();
+    if (headerRow2 >= 0) {
+      for (var r2 = headerRow2 + 1; r2 < pv2.length; r2++) {
+        var key2 = String(pv2[r2][0]).trim();
+        if (key2.indexOf('rental-') === 0 &&
+            (key2.indexOf('-buy') > 0 || key2.indexOf('-monthly') > 0 || key2.indexOf('-annual') > 0) &&
+            pv2[r2][10] !== '' && pv2[r2][10] !== null) {
+          pkgs.getRange(r2 + 1, 11).clearContent();
           cleared++;
         }
       }
     }
-    notes.push('Tab Packages: ' + cleared + ' Harga Manual (kolom K) baris sewa bulanan/tahunan dibersihkan.');
+    notes.push('Tab Packages: ' + cleared + ' Harga Manual (kolom K) baris sewa dibersihkan.');
   } else {
     notes.push('Tab Packages tidak ditemukan — hanya tab Pricing yang diperbarui.');
   }

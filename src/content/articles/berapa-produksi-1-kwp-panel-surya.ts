@@ -8,7 +8,7 @@ export const article: Article = {
   category: "Panduan Teknis",
   date: "2026-09-23",
   // 2026-09-24: label asumsi skenario tarif + pemanfaatan energi (audit Round 8).
-  updated: "2026-09-24",
+  updated: "2026-12-17",
   readingMinutes: 7,
   keyTakeaways: [
     "Di Jambi, 1 kWp panel surya menghasilkan rata-rata ±3 kWh per hari: 3,75 Peak Sun Hours × efisiensi sistem 80%.",
@@ -61,7 +61,7 @@ export const article: Article = {
     { type: "h3", text: "Degradasi panel seiring usia" },
     {
       type: "p",
-      text: "Semua panel surya mengalami degradasi output dari tahun ke tahun, tetapi pada panel monokristalin berkualitas lajuannya sangat kecil — umumnya di bawah 1% per tahun. Panel kelas atas 650 Wp yang kami gunakan dilindungi garansi performa 25 tahun yang menjamin degradasi output tetap minimal hingga akhir periode. Dalam perencanaan kapasitas, degradasi tahun-tahun awal ini sudah tercakup oleh margin keamanan paket.",
+      text: "Semua panel surya mengalami degradasi output dari tahun ke tahun, tetapi pada panel monokristalin berkualitas lajuannya sangat kecil — umumnya di bawah 1% per tahun. Panel kelas atas 740 Wp yang kami gunakan dilindungi garansi performa 25 tahun yang menjamin degradasi output tetap minimal hingga akhir periode. Dalam perencanaan kapasitas, degradasi tahun-tahun awal ini sudah tercakup oleh margin keamanan paket.",
     },
     { type: "h2", text: "Estimasi Produksi 1 kWp per Musim di Jambi" },
     {

@@ -16,7 +16,7 @@
    dan komponen client (via use-live-package-prices.ts).
    ============================================================ */
 
-import { formatRp, formatRpShort, type CalculatedPackage } from "./pricing";
+import { formatRp, formatRpShort, packageSpecs, type CalculatedPackage } from "./pricing";
 import { getEVRoiData, type EVPackage } from "./pricing-ev";
 import {
   getInstallationFee,
@@ -116,18 +116,21 @@ export const rentalFieldKeys = (id: string) => ({
 });
 
 /**
- * ATURAN HARGA SEWA RESMI (keputusan owner, 2026-12-17):
- *   sewa bulanan = harga beli tunai (cash) ÷ 36,
+ * ATURAN HARGA SEWA RESMI (keputusan owner, 2026-12-17, dikoreksi 2026-12-17):
+ *   sewa bulanan = HARGA PAKET CASH setara kapasitas ÷ 36,
  *   dibulatkan KE ATAS ke kelipatan Rp 50.000.
- *   sewa tahunan  = bulanan × 12 × (1 − diskon tahunan 5%) = bulanan × 11,4
- *   (identik dengan rumus tab "Packages" Spreadsheet:
- *    kolom auto rental-annual = bulanan final × 12 × (1 − rentalAnnualDiscountPct)).
+ *   sewa tahunan  = bulanan × 12 × (1 − diskon tahunan 5%) = bulanan × 11,4.
  *
- * Konsekuensi: nilai `rental-{id}-monthly` / `-annual` di Spreadsheet dipakai
- * untuk KONSISTENSI ADMIN saja — situs SELALU menurunkan bulanan & tahunan dari
- * harga BELI (override `rental-{id}-buy` bila ada, kalau tidak harga statis
- * kode). Mengubah harga cash di Spreadsheet otomatis mengubah seluruh harga
- * sewa di situs; perbandingan Beli vs Sewa tidak akan pernah "tidak sinkron".
+ * "Harga paket cash" = harga final paket beli langsung (key `plts-*`) di tab
+ * "Packages" Spreadsheet — paket inilah yang owner perbarui (BOM 740 Wp),
+ * BUKAN key `rental-{id}-buy`/`rentBuyHpp*` yang masih nilai lama
+ * (Starter 25jt ≠ Paket 1.3 kWp cash 30,3jt). Tiap tier sewa dipetakan ke
+ * paket cash TERKECIL yang kapasitas nominalnya ≥ kWp tier (lihat
+ * rentalCashPackageKey) — kelas 1/2/3 kWp masing-masing ke Paket 1.3/2.6/
+ * 3.25 kWp, dst. Key `rental-{id}-monthly`/`-annual`/`-buy` di Spreadsheet
+ * hanya untuk konsistensi admin (situs tidak memakainya sebagai sumber).
+ * Mengubah harga paket cash di Spreadsheet otomatis mengubah seluruh harga
+ * sewa di situs — perbandingan Beli vs Sewa selalu sinkron.
  */
 export const RENTAL_MONTHS_EQUIVALENCE = 36;
 export const RENTAL_ROUNDING_STEP = 50_000;
@@ -147,11 +150,36 @@ export function rentalAnnualFromMonthly(monthly: number): number {
   return Math.round(monthly * 12 * (1 - RENTAL_ANNUAL_DISCOUNT));
 }
 
+/** Kapasitas nominal kelas paket dari pkgKey ("plts-1.3" → 1.3 kWp). */
+function nominalKwpFromKey(pkgKey: string): number {
+  const m = pkgKey.match(/^plts-([\d.]+)$/);
+  return m ? Number(m[1]) : 0;
+}
+
 /**
- * Terapkan harga paket sewa. Harga BELI menang dari Sheets
- * (rental-{id}-buy); bulanan & tahunan SELALU diturunkan dari aturan resmi
- * (lihat rentalMonthlyFromBuyPrice) sehingga perbandingan sewa vs beli
- * konsisten apa pun kondisi Spreadsheet.
+ * Paket cash (plts-*) setara untuk tier sewa: paket TERKECIL dengan kapasitas
+ * nominal ≥ kWp tier (Tier 1 kWp → Paket 1.3 kWp, 2 → 2.6, 3 → 3.25,
+ * 4 & 5 → 5.2, 6 & 7 → 7.15, 8–10 → 10.4). Bila tidak ada yang lebih besar,
+ * paket terbesar yang dipakai. Daftar paket mengikuti packageSpecs (tunggal,
+ * tidak diduplikasi) — bila owner menambah/mengubah paket cash, pemetaan ikut.
+ */
+export function rentalCashPackageKey(tierKwp: number): string {
+  const candidates = packageSpecs
+    .map((p) => ({ key: p.pkgKey, kwp: nominalKwpFromKey(p.pkgKey) }))
+    .filter((c) => c.kwp > 0)
+    .sort((a, b) => a.kwp - b.kwp);
+  if (candidates.length === 0) return "";
+  const fit = candidates.find((c) => c.kwp >= tierKwp);
+  return (fit ?? candidates[candidates.length - 1]).key;
+}
+
+/**
+ * Terapkan harga paket sewa. Harga BELI diambil dari harga final paket cash
+ * setara (key plts-* di tab "Packages" — sumber yang owner perbarui);
+ * bulanan & tahunan SELALU diturunkan via aturan resmi (cash ÷ 36, bulat
+ * ke atas Rp50rb) sehingga perbandingan sewa vs beli konsisten apa pun
+ * kondisi Spreadsheet. Bila Sheets tidak terjangkau, dipakai snapshot statis
+ * di rentalPackages.ts (sudah dihitung dengan aturan yang sama).
  */
 export function applyRentalPriceOverrides(
   pkgs: RentalPackage[],
@@ -159,8 +187,8 @@ export function applyRentalPriceOverrides(
 ): RentalPackage[] {
   if (!pkgs) return pkgs;
   return pkgs.map((p) => {
-    const k = rentalFieldKeys(p.id);
-    const buy = pick(overrides, k.buy) ?? p.buyPrice;
+    const cashKey = rentalCashPackageKey(p.kWp);
+    const buy = pick(overrides, cashKey) ?? p.buyPrice;
     const monthly = rentalMonthlyFromBuyPrice(buy);
     const annual = rentalAnnualFromMonthly(monthly);
     return {

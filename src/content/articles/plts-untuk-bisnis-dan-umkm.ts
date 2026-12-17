@@ -10,7 +10,7 @@ export const article: Article = {
   readingMinutes: 9,
   keyTakeaways: [
     "Bisnis yang beroperasi di jam siang — toko, warung, bengkel, kantor — adalah pengguna PLTS paling ideal: produksi surya langsung dipakai beban, pemanfaatan energi bisa 70-90%.",
-    "Paket khusus bisnis & UMKM tersedia di kapasitas 7,15 kWp (Rp 101,4 juta) dan 10,4 kWp (Rp 135,9 juta); kelas industri tiga fase dari 11,7 hingga 20,8 kWp.",
+    "Paket khusus bisnis & UMKM tersedia di kapasitas 8,14 kWp (Rp 103,4 juta) dan 11,84 kWp (Rp 139,5 juta); kelas industri tiga fase dari 13,32 hingga 23,68 kWp.",
     "Simulasi internal kami menempatkan balik modal paket bisnis sekitar 8-9 tahun pada profil dominan siang — lebih cepat daripada rumah tangga karena pemanfaatan energinya lebih tinggi.",
     "Biaya per kWp makin turun di kapasitas besar, sehingga menambah kapasitas saat ekspansi lebih ekonomis daripada memasang dua sistem kecil terpisah.",
     "Bila arus kas terbatas, skema Sewa PLTS menyediakan sistem dengan baterai dan maintenance mulai Rp 3,25 juta per bulan untuk kelas 5 kWp.",
@@ -32,17 +32,17 @@ export const article: Article = {
     { type: "h2", text: "Pilihan Paket untuk Bisnis & UMKM" },
     {
       type: "p",
-      text: "Katalog kami memisahkan paket bisnis (satu fase) dari kelas industri (tiga fase) karena bebannya berbeda karakter — mulai dari beban komersial ringan hingga motor produksi. Semua harga berikut sudah termasuk PPN 11%, panel 650 Wp, inverter hybrid, mounting, proteksi, instalasi, dan survei:",
+      text: "Katalog kami memisahkan paket bisnis (satu fase) dari kelas industri (tiga fase) karena bebannya berbeda karakter — mulai dari beban komersial ringan hingga motor produksi. Semua harga berikut sudah termasuk PPN 11%, panel 740 Wp, inverter hybrid, mounting, proteksi, instalasi, dan survei:",
     },
     {
       type: "table",
       caption: "Paket PLTS kelas bisnis & industri — estimasi produksi memakai parameter desain 1 kWp ± 3 kWh/hari",
-      headers: ["Paket", "Kapasitas", "Panel 650 Wp", "Inverter", "Harga", "Estimasi Produksi/Hari"],
+      headers: ["Paket", "Kapasitas", "Panel 740 Wp", "Inverter", "Harga", "Estimasi Produksi/Hari"],
       rows: [
-        ["Bisnis 1-fase", "7,15 kWp", "11 panel", "Hybrid 8 kW", "Rp 101,4 juta", "± 21,5 kWh"],
-        ["Bisnis 1-fase", "10,4 kWp", "16 panel", "Hybrid 10 kW", "Rp 135,9 juta", "± 31,2 kWh"],
-        ["Industri 3-fase", "11,7 kWp", "18 panel", "Hybrid 10 kW 3-fase", "Rp 160,5 juta", "± 35,1 kWh"],
-        ["Industri 3-fase", "20,8 kWp", "32 panel", "Hybrid 20 kW 3-fase", "Rp 287,6 juta", "± 62,4 kWh"],
+        ["Bisnis 1-fase", "8,14 kWp", "11 panel", "Hybrid 8 kW", "Rp 103,4 juta", "± 24,4 kWh"],
+        ["Bisnis 1-fase", "11,84 kWp", "16 panel", "Hybrid 10 kW", "Rp 139,5 juta", "± 35,5 kWh"],
+        ["Industri 3-fase", "13,32 kWp", "18 panel", "Hybrid 10 kW 3-fase", "Rp 164,8 juta", "± 40,0 kWh"],
+        ["Industri 3-fase", "23,68 kWp", "32 panel", "Hybrid 20 kW 3-fase", "Rp 296,5 juta", "± 71,0 kWh"],
       ],
     },
     {
@@ -52,7 +52,7 @@ export const article: Article = {
     { type: "h2", text: "Simulasi: Warung Kopi dengan Tagihan Listrik Rp 1,2 Juta" },
     {
       type: "p",
-      text: "Ambil contoh kedai kopi buka jam 8 pagi sampai 10 malam di Jambi dengan tagihan PLN sekitar Rp 1,2 juta per bulan (± 800 kWh). Paket 7,15 kWp memproduksi ± 21,5 kWh per hari atau ± 645 kWh per bulan. Dengan profil siang penuh (espresso machine, grinder, kulkas, AC, lampu menyala saat matahari bekerja) dan pemanfaatan 90%, energi surya yang benar-benar menggantikan pembelian PLN sekitar 580 kWh per bulan — penghematan ± Rp 840 ribu per bulan di tarif acuan Rp 1.444,7/kWh. Dalam 10 tahun operasional dengan asumsi skenario kenaikan tarif, akumulasinya menutup harga paket Rp 101,4 juta, dan sisa 15 tahun masa garansi performa panel menjadi margin murni. Ini simulasi dengan parameter desain internal — kedai dengan mesin yang hanya hidup di malam hari tentu berbeda hasilnya, dan itulah gunanya survei beban sebelum menentukan paket.",
+      text: "Ambil contoh kedai kopi buka jam 8 pagi sampai 10 malam di Jambi dengan tagihan PLN sekitar Rp 1,2 juta per bulan (± 800 kWh). Paket 8,14 kWp memproduksi ± 24,4 kWh per hari atau ± 732 kWh per bulan. Dengan profil siang penuh (espresso machine, grinder, kulkas, AC, lampu menyala saat matahari bekerja) dan pemanfaatan 90%, energi surya yang benar-benar menggantikan pembelian PLN sekitar 660 kWh per bulan — penghematan ± Rp 950 ribu per bulan di tarif acuan Rp 1.444,7/kWh. Dalam 10 tahun operasional dengan asumsi skenario kenaikan tarif, akumulasinya menutup harga paket Rp 103,4 juta, dan sisa 15 tahun masa garansi performa panel menjadi margin murni. Ini simulasi dengan parameter desain internal — kedai dengan mesin yang hanya hidup di malam hari tentu berbeda hasilnya, dan itulah gunanya survei beban sebelum menentukan paket.",
     },
     {
       type: "note",
@@ -66,7 +66,7 @@ export const article: Article = {
         "Kanopi carport: parkir pelanggan berubah jadi lahan panel — sekaligus kenyamanan parkir bernaung.",
         "Smart monitoring: produksi real-time dilihat dari HP — penting bila pemilik tidak selalu di lokasi atau punya cabang lebih dari satu.",
         "Solar CCTV: kamera keamanan dipasok PLTS terpisah sehingga tetap merekam saat listrik utama padam.",
-        "Baterai tambahan: unit LiFePO4 4,8 kWh (Rp 18,7 juta/unit) bila ada beban malam signifikan atau risiko pemadaman berkepanjangan.",
+        "Baterai tambahan: unit LiFePO4 4,8 kWh (Rp 15,1 juta/unit) bila ada beban malam signifikan atau risiko pemadaman berkepanjangan.",
       ],
     },
     { type: "h2", text: "Bila Modal Terbatas: Sewa atau Bertahap" },

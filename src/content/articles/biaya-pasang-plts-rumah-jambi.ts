@@ -14,16 +14,16 @@ export const article: Article = {
   updated: "2026-12-17",
   readingMinutes: 10,
   keyTakeaways: [
-    "Biaya pasang PLTS mencakup panel, inverter, baterai (opsional), mounting, kabel, proteksi, serta jasa survei dan instalasi — paket rumah 1,3–5,2 kWp berharga Rp 31,3–76,6 juta, sudah termasuk PPN 11%.",
+    "Biaya pasang PLTS mencakup panel, inverter, baterai (opsional), mounting, kabel, proteksi, serta jasa survei dan instalasi — paket rumah 1,48–5,92 kWp berharga Rp 30,3–77,6 juta, sudah termasuk PPN 11%.",
     "Mulai dari audit beban: kalikan daya tiap perangkat dengan jam pemakaian untuk mendapat kebutuhan kWh per hari, lalu bagi 3 untuk mendapat kWp.",
     "Rumah dengan daya 900 VA umumnya cukup paket 1,3–3,25 kWp; daya 1300–2200 VA cocok dengan 3,25–5,2 kWp.",
-    "Baterai LiFePO4 4,8 kWh dihargai Rp 18,7 juta per unit — bisa ditunda dan ditambah bertahap pada sistem hybrid, atau diganti skema sewa bila anggaran terbatas.",
+    "Baterai LiFePO4 4,8 kWh dihargai Rp 15,1 juta per unit — bisa ditunda dan ditambah bertahap pada sistem hybrid, atau diganti skema sewa bila anggaran terbatas.",
     "Simulasi balik modal PLTS rumah tangga 2,6–5,2 kWp ± 9–11 tahun (profil campuran + baterai), sementara panel bergaransi performa 25 tahun.",
   ],
   blocks: [
     {
       type: "p",
-      text: "Berapa biaya pasang PLTS untuk rumah di Jambi? Ini pertanyaan pertama yang muncul di hampir setiap diskusi dengan pemilik rumah — dan jawaban yang jujur selalu bergantung pada dua hal: berapa besar listrik yang Anda pakai, dan konfigurasi sistem seperti apa yang Anda pilih. Sebagai gambaran, paket rumah tangga di katalog kami bergerak dari Rp 31,3 juta (1,3 kWp) hingga Rp 76,6 juta (5,2 kWp) — sudah termasuk PPN dan instalasi. Yang bisa dijelaskan dengan pasti adalah struktur biayanya: komponen apa saja yang Anda bayar, cara menghitung kebutuhan, dan kapan kira-kira investasi kembali modal — dibahas di artikel ini langkah demi langkah, lengkap simulasi tiga profil rumah.",
+      text: "Berapa biaya pasang PLTS untuk rumah di Jambi? Ini pertanyaan pertama yang muncul di hampir setiap diskusi dengan pemilik rumah — dan jawaban yang jujur selalu bergantung pada dua hal: berapa besar listrik yang Anda pakai, dan konfigurasi sistem seperti apa yang Anda pilih. Sebagai gambaran, paket rumah tangga di katalog kami bergerak dari Rp 30,3 juta (1,48 kWp) hingga Rp 77,6 juta (5,92 kWp) — sudah termasuk PPN dan instalasi. Yang bisa dijelaskan dengan pasti adalah struktur biayanya: komponen apa saja yang Anda bayar, cara menghitung kebutuhan, dan kapan kira-kira investasi kembali modal — dibahas di artikel ini langkah demi langkah, lengkap simulasi tiga profil rumah.",
     },
     { type: "h2", text: "Yang Anda Bayar: Rincian Komponen Biaya" },
     {
@@ -47,7 +47,7 @@ export const article: Article = {
         ],
         [
           "Baterai LiFePO4 48V 100Ah",
-          "4,8 kWh per unit (Rp 18,7 juta); untuk kebutuhan malam hari dan backup saat listrik padam",
+          "4,8 kWh per unit (Rp 15,1 juta); untuk kebutuhan malam hari dan backup saat listrik padam",
           "Opsional pada sistem hybrid — bisa ditambah belakangan",
         ],
         [
@@ -99,12 +99,12 @@ export const article: Article = {
     { type: "h2", text: "Langkah 3: Putuskan Kebutuhan Baterai" },
     {
       type: "p",
-      text: "Baterai adalah komponen dengan pengaruh biaya terbesar setelah panel — Rp 18,7 juta per unit 4,8 kWh. Pada sistem hybrid, Anda bebas memilih: tanpa baterai (surya memasok siang hari, PLN mengambil alih malam hari), atau dengan baterai untuk menikmati listrik surya di malam hari sekaligus backup saat PLN padam. Kapasitas dihitung per unit 4,8 kWh (LiFePO4 48V 100Ah); sebagai acuan, kebutuhan baterai pada sistem hybrid umumnya sekitar kWp × 3,75 jam, dibulatkan ke kelipatan 4,8 kWh. Karena baterai LiFePO4 aman digunakan hingga kedalaman pelepasan (DoD) 80–90%, kapasitas terpakai per unit sekitar 3,8–4,3 kWh.",
+      text: "Baterai adalah komponen dengan pengaruh biaya terbesar setelah panel — Rp 15,1 juta per unit 4,8 kWh. Pada sistem hybrid, Anda bebas memilih: tanpa baterai (surya memasok siang hari, PLN mengambil alih malam hari), atau dengan baterai untuk menikmati listrik surya di malam hari sekaligus backup saat PLN padam. Kapasitas dihitung per unit 4,8 kWh (LiFePO4 48V 100Ah); sebagai acuan, kebutuhan baterai pada sistem hybrid umumnya sekitar kWp × 3,75 jam, dibulatkan ke kelipatan 4,8 kWh. Karena baterai LiFePO4 aman digunakan hingga kedalaman pelepasan (DoD) 80–90%, kapasitas terpakai per unit sekitar 3,8–4,3 kWh.",
     },
     {
       type: "note",
       title: "Bisa mulai tanpa baterai?",
-      text: "Bisa. Sistem hybrid dirancang moduler — pasang panel dan inverter lebih dulu, lalu tambahkan unit baterai 4,8 kWh (Rp 18,7 juta per unit) kapan pun anggaran tersedia tanpa membongkar instalasi utama.",
+      text: "Bisa. Sistem hybrid dirancang moduler — pasang panel dan inverter lebih dulu, lalu tambahkan unit baterai 4,8 kWh (Rp 15,1 juta per unit) kapan pun anggaran tersedia tanpa membongkar instalasi utama.",
     },
     { type: "h2", text: "Simulasi Biaya untuk Tiga Profil Rumah" },
     {
@@ -116,9 +116,9 @@ export const article: Article = {
       caption: "Simulasi biaya pasang PLTS untuk tiga profil rumah (harga sudah termasuk PPN dan instalasi)",
       headers: ["Profil Rumah", "Konsumsi Listrik", "Paket Terdekat", "Harga Terpasang", "Estimasi Produksi/Hari"],
       rows: [
-        ["Rumah 900 VA — satu AC (contoh audit di atas)", "± 5,5 kWh/hari", "2,6 kWp (4 panel)", "Rp 43,9 juta", "± 7,8 kWh"],
+        ["Rumah 900 VA — satu AC (contoh audit di atas)", "± 5,5 kWh/hari", "2,96 kWp (4 panel)", "Rp 43,6 juta", "± 8,9 kWh"],
         ["Rumah 1300 VA — dua AC", "± 9 kWh/hari", "3,25 kWp (5 panel)", "Rp 50,2 juta", "± 9,8 kWh"],
-        ["Rumah 2200 VA — keluarga besar, pompa air", "± 14 kWh/hari", "5,2 kWp (8 panel)", "Rp 76,6 juta", "± 15,6 kWh"],
+        ["Rumah 2200 VA — keluarga besar, pompa air", "± 14 kWh/hari", "5,92 kWp (8 panel)", "Rp 77,6 juta", "± 17,8 kWh"],
       ],
     },
     {
@@ -143,7 +143,7 @@ export const article: Article = {
     { type: "h2", text: "Kalau Anggaran Belum Cukup: Mulai Tanpa Baterai atau Sewa" },
     {
       type: "p",
-      text: "Tidak semua pemilik rumah siap mengeluarkan Rp 43,9 juta sekaligus — dan itu tidak harus menjadi penghalang. Ada dua jalan yang tetap masuk akal. Pertama, mulai hybrid tanpa baterai: panel dan inverter dipasang lebih dulu, lalu unit baterai 4,8 kWh (Rp 18,7 juta) ditambahkan belakangan sesuai anggaran — tanpa membongkar instalasi utama. Kedua, sewa: tersedia mulai Rp 700 ribu per bulan untuk 1 kWp (harga beli tunai ÷ 36) dengan biaya instalasi awal Rp 2 juta (tier 1–3 kWp) yang bisa dicicil dua bulan, kontrak minimum 12 bulan, maintenance ditanggung penyedia, dan opsi dual-mode sewa-ke-beli — dibahas tuntas di artikel Sewa PLTS Jambi.",
+      text: "Tidak semua pemilik rumah siap mengeluarkan Rp 43,6 juta sekaligus — dan itu tidak harus menjadi penghalang. Ada dua jalan yang tetap masuk akal. Pertama, mulai hybrid tanpa baterai: panel dan inverter dipasang lebih dulu, lalu unit baterai 4,8 kWh (Rp 15,1 juta) ditambahkan belakangan sesuai anggaran — tanpa membongkar instalasi utama. Kedua, sewa: tersedia mulai Rp 850 ribu per bulan untuk 1 kWp (harga paket cash ÷ 36) dengan biaya instalasi awal Rp 2 juta (tier 1–3 kWp) yang bisa dicicil dua bulan, kontrak minimum 12 bulan, maintenance ditanggung penyedia, dan opsi dual-mode sewa-ke-beli — dibahas tuntas di artikel Sewa PLTS Jambi.",
     },
     { type: "h2", text: "Cara Mendapatkan Angka Akurat untuk Rumah Anda" },
     {
@@ -162,11 +162,11 @@ export const article: Article = {
       items: [
         {
           q: "Berapa total biaya pasang PLTS untuk rumah di Jambi?",
-          a: "Paket rumah tangga berkisar Rp 31,3 juta (1,3 kWp / 2 panel) hingga Rp 76,6 juta (5,2 kWp / 8 panel) — sudah termasuk PPN 11%, survei, instalasi, commissioning, dan garansi. Kapasitas yang tepat ditentukan konsumsi kWh harian rumah Anda, bukan daya langganan semata.",
+          a: "Paket rumah tangga berkisar Rp 30,3 juta (1,48 kWp / 2 panel) hingga Rp 77,6 juta (5,92 kWp / 8 panel) — sudah termasuk PPN 11%, survei, instalasi, commissioning, dan garansi. Kapasitas yang tepat ditentukan konsumsi kWh harian rumah Anda, bukan daya langganan semata.",
         },
         {
           q: "Apakah saya harus membeli baterai sejak awal?",
-          a: "Tidak, bila memilih sistem hybrid. Baterai bisa ditambah belakangan per unit 4,8 kWh (Rp 18,7 juta per unit, garansi 5–10 tahun) tanpa membongkar instalasi utama. Sebaliknya, pada sistem off-grid baterai wajib sejak awal karena tidak ada jaringan PLN sebagai cadangan.",
+          a: "Tidak, bila memilih sistem hybrid. Baterai bisa ditambah belakangan per unit 4,8 kWh (Rp 15,1 juta per unit, garansi 5–10 tahun) tanpa membongkar instalasi utama. Sebaliknya, pada sistem off-grid baterai wajib sejak awal karena tidak ada jaringan PLN sebagai cadangan.",
         },
         {
           q: "Berapa penghematan bulanan yang realistis?",

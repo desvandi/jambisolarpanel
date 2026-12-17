@@ -292,7 +292,8 @@ function simulatePackageSavings(kWp: number): string {
  * Daftar paket sewa PLTS (1 kWp – 10 kWp).
  *
  * ATURAN HARGA SEWA RESMI (keputusan owner, 2026-12-17):
- *   monthlyPrice = buyPrice ÷ 36, dibulatkan KE ATAS ke kelipatan Rp 50.000
+ *   monthlyPrice = harga paket CASH setara kapasitas (key plts-* di Sheets)
+ *                  ÷ 36, dibulatkan KE ATAS ke kelipatan Rp 50.000
  *   annualPrice  = monthlyPrice × 12 × 0,95 (diskon 5% bayar tahunan)
  * Nilai statis di bawah mengikuti aturan tersebut dan dipakai sebagai
  * fallback; saat runtime `applyRentalPriceOverrides` (package-prices.ts)
@@ -312,8 +313,10 @@ function simulatePackageSavings(kWp: number): string {
  *   - savingsRange: label simulasi otomatis dari `simulatePackageSavings`
  *
  * Cara mengubah harga:
- *   - Harga sewa: UBAH `buyPrice` — bulanan & tahunan ikut aturan resmi
- *     (jangan isi monthlyPrice manual; nilai di bawah = hasil aturan).
+ *   - Harga sewa: ubah harga paket CASH di Spreadsheet (key plts-*);
+ *     runtime menurunkan bulanan & tahunan dari situ (lihat
+ *     rentalCashPackageKey di package-prices.ts). Nilai statis di bawah
+ *     hanyalah snapshot fallback saat Sheets tidak terjangkau.
  *   - Biaya instalasi: ubah di `installationFeeTiers`
  *   Tidak perlu mengubah file lain.
  *
@@ -326,9 +329,9 @@ export const rentalPackages: RentalPackage[] = [
     name: "Starter",
     kWp: 1,
     storageKwh: 5.12,
-    monthlyPrice: 700_000, // = 25jt ÷ 36, bulat ke atas ke Rp50rb (aturan resmi)
-    annualPrice: 7_980_000,
-    buyPrice: 25_000_000,
+    monthlyPrice: 850_000, // = harga paket cash plts-1.3 (Rp 30,3jt) ÷ 36, bulat ke atas ke Rp50rb — snapshot Sheets 2026-12-17
+    annualPrice: 9_690_000,
+    buyPrice: 30_300_000,
     category: "rumah",
     targetUser: "Rumah kecil / studio 1-2 penghuni",
     canPower: [
@@ -358,9 +361,9 @@ export const rentalPackages: RentalPackage[] = [
     name: "Home",
     kWp: 2,
     storageKwh: 10.24,
-    monthlyPrice: 1_250_000, // = 45jt ÷ 36 (aturan resmi)
+    monthlyPrice: 1_250_000, // = harga paket cash plts-2.6 (Rp 43,6jt) ÷ 36, bulat ke atas ke Rp50rb — snapshot Sheets 2026-12-17
     annualPrice: 14_250_000,
-    buyPrice: 45_000_000,
+    buyPrice: 43_600_000,
     category: "rumah",
     targetUser: "Rumah keluarga 2-4 penghuni",
     canPower: [
@@ -393,9 +396,9 @@ export const rentalPackages: RentalPackage[] = [
     name: "Family",
     kWp: 3,
     storageKwh: 15.36,
-    monthlyPrice: 1_750_000, // = 63jt ÷ 36 (aturan resmi)
-    annualPrice: 19_950_000,
-    buyPrice: 63_000_000,
+    monthlyPrice: 1_400_000, // = harga paket cash plts-3.25 (Rp 50,2jt) ÷ 36, bulat ke atas ke Rp50rb — snapshot Sheets 2026-12-17
+    annualPrice: 15_960_000,
+    buyPrice: 50_200_000,
     category: "rumah",
     targetUser: "Rumah keluarga besar 4-6 penghuni",
     canPower: [
@@ -429,9 +432,9 @@ export const rentalPackages: RentalPackage[] = [
     name: "Premium",
     kWp: 4,
     storageKwh: 20.48,
-    monthlyPrice: 2_250_000, // = 81jt ÷ 36 (aturan resmi)
-    annualPrice: 25_650_000,
-    buyPrice: 81_000_000,
+    monthlyPrice: 2_200_000, // = harga paket cash plts-5.2 (Rp 77,6jt) ÷ 36, bulat ke atas ke Rp50rb — snapshot Sheets 2026-12-17
+    annualPrice: 25_080_000,
+    buyPrice: 77_600_000,
     category: "rumah",
     targetUser: "Rumah besar 5-8 penghuni / smart home",
     canPower: [
@@ -466,9 +469,9 @@ export const rentalPackages: RentalPackage[] = [
     name: "Business",
     kWp: 5,
     storageKwh: 25.6,
-    monthlyPrice: 2_750_000, // = 98jt ÷ 36, bulat ke atas ke Rp50rb (aturan resmi)
-    annualPrice: 31_350_000,
-    buyPrice: 98_000_000,
+    monthlyPrice: 2_200_000, // = harga paket cash plts-5.2 (Rp 77,6jt) ÷ 36, bulat ke atas ke Rp50rb — snapshot Sheets 2026-12-17
+    annualPrice: 25_080_000,
+    buyPrice: 77_600_000,
     category: "bisnis",
     targetUser: "Kos-kosan / rumah besar / bisnis kecil",
     canPower: [
@@ -503,9 +506,9 @@ export const rentalPackages: RentalPackage[] = [
     name: "Estate",
     kWp: 6,
     storageKwh: 30.72,
-    monthlyPrice: 3_200_000, // = 114jt ÷ 36, bulat ke atas ke Rp50rb (aturan resmi)
-    annualPrice: 36_480_000,
-    buyPrice: 114_000_000,
+    monthlyPrice: 2_900_000, // = harga paket cash plts-7.15 (Rp 103,4jt) ÷ 36, bulat ke atas ke Rp50rb — snapshot Sheets 2026-12-17
+    annualPrice: 33_060_000,
+    buyPrice: 103_400_000,
     category: "bisnis",
     targetUser: "Rumah mewah / villa / guest house",
     canPower: [
@@ -541,9 +544,9 @@ export const rentalPackages: RentalPackage[] = [
     name: "Villa",
     kWp: 7,
     storageKwh: 35.84,
-    monthlyPrice: 3_600_000, // = 129jt ÷ 36, bulat ke atas ke Rp50rb (aturan resmi)
-    annualPrice: 41_040_000,
-    buyPrice: 129_000_000,
+    monthlyPrice: 2_900_000, // = harga paket cash plts-7.15 (Rp 103,4jt) ÷ 36, bulat ke atas ke Rp50rb — snapshot Sheets 2026-12-17
+    annualPrice: 33_060_000,
+    buyPrice: 103_400_000,
     category: "bisnis",
     targetUser: "Villa / homestay / properti komersial menengah",
     canPower: [
@@ -580,9 +583,9 @@ export const rentalPackages: RentalPackage[] = [
     name: "Commercial",
     kWp: 8,
     storageKwh: 40.96,
-    monthlyPrice: 4_000_000, // = 143jt ÷ 36, bulat ke atas ke Rp50rb (aturan resmi)
-    annualPrice: 45_600_000,
-    buyPrice: 143_000_000,
+    monthlyPrice: 3_900_000, // = harga paket cash plts-10.4 (Rp 139,5jt) ÷ 36, bulat ke atas ke Rp50rb — snapshot Sheets 2026-12-17
+    annualPrice: 44_460_000,
+    buyPrice: 139_500_000,
     category: "industri",
     targetUser: "Ruko / restoran / kantor kecil",
     canPower: [
@@ -619,9 +622,9 @@ export const rentalPackages: RentalPackage[] = [
     name: "Industrial",
     kWp: 9,
     storageKwh: 46.08,
-    monthlyPrice: 4_350_000, // = 156jt ÷ 36, bulat ke atas ke Rp50rb (aturan resmi)
-    annualPrice: 49_590_000,
-    buyPrice: 156_000_000,
+    monthlyPrice: 3_900_000, // = harga paket cash plts-10.4 (Rp 139,5jt) ÷ 36, bulat ke atas ke Rp50rb — snapshot Sheets 2026-12-17
+    annualPrice: 44_460_000,
+    buyPrice: 139_500_000,
     category: "industri",
     targetUser: "Bengkel / workshop / pabrik kecil",
     canPower: [
@@ -659,9 +662,9 @@ export const rentalPackages: RentalPackage[] = [
     name: "Enterprise",
     kWp: 10,
     storageKwh: 51.2,
-    monthlyPrice: 5_000_000, // = 180jt ÷ 36 (aturan resmi)
-    annualPrice: 57_000_000,
-    buyPrice: 180_000_000,
+    monthlyPrice: 3_900_000, // = harga paket cash plts-10.4 (Rp 139,5jt) ÷ 36, bulat ke atas ke Rp50rb — snapshot Sheets 2026-12-17
+    annualPrice: 44_460_000,
+    buyPrice: 139_500_000,
     category: "industri",
     targetUser: "Pabrik menengah / hotel / fasilitas besar 24/7",
     canPower: [
@@ -757,14 +760,14 @@ export interface ComparisonRow {
 export const rentalComparison: ComparisonRow[] = [
   {
     aspect: "Investasi Awal",
-    buy: "Rp 25 – 180 juta (sesuai kapasitas, bayar penuh)",
+    buy: "Rp 30,3 – 139,5 juta (harga paket katalog, bayar penuh)",
     rent: "Rp 2 – 8 juta (tier 1-3 / 4-7 / 8-10 kWp, bisa cicil 2 bulan)",
     winner: "rent",
   },
   {
     aspect: "Biaya Bulanan",
     buy: "Hanya tagihan PLN sisa (kecil)",
-    rent: "Tagihan PLN sisa + sewa (Rp 700rb – Rp 5jt/bulan)",
+    rent: "Tagihan PLN sisa + sewa (Rp 850rb – Rp 3,9jt/bulan)",
     winner: "buy",
   },
   {
@@ -874,12 +877,12 @@ export const rentalFaqs: RentalFaqItem[] = [
   {
     question: "Kenapa ada biaya instalasi padahal saya menyewa?",
     answer:
-      "Pertanyaan yang bagus. Biaya Survey & Instalasi Awal BUKAN biaya kepemilikan — ini adalah biaya operasional untuk memastikan sistem terpasang dengan kualitas terbaik di rumah Anda. Bayangkan seperti memasang internet fiber: Anda menyewa layanan bulanan, tapi ada biaya pemasangan kabel & ONT sekali di awal. Demikian juga PLTS sewa: ada biaya pemasangan panel, inverter, dan baterai di atap Anda. Selisihnya: dengan sewa, Anda HEMAT puluhan juta rupiah karena tidak perlu membeli equipment (paket 2 kWp beli = Rp 45jt, sewa = Rp 1,25jt/bulan). Dan saat kontrak selesai, biaya bongkar SUDAH TERMASUK — tanpa biaya tambahan.",
+      "Pertanyaan yang bagus. Biaya Survey & Instalasi Awal BUKAN biaya kepemilikan — ini adalah biaya operasional untuk memastikan sistem terpasang dengan kualitas terbaik di rumah Anda. Bayangkan seperti memasang internet fiber: Anda menyewa layanan bulanan, tapi ada biaya pemasangan kabel & ONT sekali di awal. Demikian juga PLTS sewa: ada biaya pemasangan panel, inverter, dan baterai di atap Anda. Selisihnya: dengan sewa, Anda HEMAT puluhan juta rupiah karena tidak perlu membeli equipment (paket 2 kWp beli = Rp 43,6jt, sewa = Rp 1,25jt/bulan). Dan saat kontrak selesai, biaya bongkar SUDAH TERMASUK — tanpa biaya tambahan.",
   },
   {
     question: "Apakah biaya survey & instalasi bisa dicicil?",
     answer:
-      "Ya, biaya Survey & Instalasi Awal dapat dicicil maksimal 2 bulan. Selama 2 bulan pertama kontrak, Anda membayar: harga sewa bulanan + (biaya instalasi ÷ 2). Contoh untuk paket Home 2 kWp (tier 1-3 kWp, biaya Rp 2.000.000): bulan 1 & 2 = Rp 1.250.000 (sewa) + Rp 1.000.000 (cicilan) = Rp 2.250.000/bulan. Mulai bulan ke-3, Anda hanya membayar Rp 1.250.000/bulan. Contoh lain untuk paket Business 5 kWp (tier 4-7 kWp, biaya Rp 5.000.000): bulan 1 & 2 = Rp 2.750.000 (sewa) + Rp 2.500.000 (cicilan) = Rp 5.250.000/bulan, lalu bulan 3+ = Rp 2.750.000/bulan. Skema ini membantu menjaga cashflow Anda di awal kontrak.",
+      "Ya, biaya Survey & Instalasi Awal dapat dicicil maksimal 2 bulan. Selama 2 bulan pertama kontrak, Anda membayar: harga sewa bulanan + (biaya instalasi ÷ 2). Contoh untuk paket Home 2 kWp (tier 1-3 kWp, biaya Rp 2.000.000): bulan 1 & 2 = Rp 1.250.000 (sewa) + Rp 1.000.000 (cicilan) = Rp 2.250.000/bulan. Mulai bulan ke-3, Anda hanya membayar Rp 1.250.000/bulan. Contoh lain untuk paket Business 5 kWp (tier 4-7 kWp, biaya Rp 5.000.000): bulan 1 & 2 = Rp 2.200.000 (sewa) + Rp 2.500.000 (cicilan) = Rp 4.700.000/bulan, lalu bulan 3+ = Rp 2.200.000/bulan. Skema ini membantu menjaga cashflow Anda di awal kontrak.",
   },
   {
     question: "Apakah ada opsi bayar tahunan?",
@@ -908,12 +911,12 @@ export const rentalHero = {
   badge: "Solar as a Service — Bayar Bulanan",
   title: "Gunakan PLTS Sekarang. Bayarnya Bulanan.",
   subtitle:
-    "Satu sistem, dua manfaat: tagihan listrik turun setiap bulan, dan rumah tetap menyala saat PLN padam. Cukup bayar biaya instalasi sekali di awal (mulai Rp 2jt — bisa dicicil 2 bulan, termasuk bongkar saat kontrak selesai), lalu bayar sewa bulanan mulai Rp 700 ribu.",
+    "Satu sistem, dua manfaat: tagihan listrik turun setiap bulan, dan rumah tetap menyala saat PLN padam. Cukup bayar biaya instalasi sekali di awal (mulai Rp 2jt — bisa dicicil 2 bulan, termasuk bongkar saat kontrak selesai), lalu bayar sewa bulanan mulai Rp 850 ribu (harga paket cash ÷ 36).",
   primaryCta: "Hitung Penghematan Saya",
   secondaryCta: "Konsultasi Gratis Sekarang",
   stats: [
-    { label: "Sewa mulai dari", value: "Rp 700rb", suffix: "/bulan" },
-    { label: "Tanpa investasi", value: "Rp 25jt+", suffix: "" },
+    { label: "Sewa mulai dari", value: "Rp 850rb", suffix: "/bulan" },
+    { label: "Tanpa investasi", value: "Rp 30jt+", suffix: "" },
     { label: "Backup PLN padam", value: "Otomatis", suffix: "" },
     { label: "Potensi hemat tagihan*", value: "50–90%", suffix: "" },
   ],
@@ -943,16 +946,12 @@ export const rentalCalculatorConfig = {
   ],
   /** Preset budget bulanan (Rupiah) — mengikuti harga sewa resmi (cash ÷ 36). */
   budgetPresets: [
-    { label: "Rp 700rb", value: 700000 },
+    { label: "Rp 850rb", value: 850000 },
     { label: "Rp 1.25jt", value: 1250000 },
-    { label: "Rp 1.75jt", value: 1750000 },
-    { label: "Rp 2.25jt", value: 2250000 },
-    { label: "Rp 2.75jt", value: 2750000 },
-    { label: "Rp 3.2jt", value: 3200000 },
-    { label: "Rp 3.6jt", value: 3600000 },
-    { label: "Rp 4jt", value: 4000000 },
-    { label: "Rp 4.35jt", value: 4350000 },
-    { label: "Rp 5jt", value: 5000000 },
+    { label: "Rp 1.4jt", value: 1400000 },
+    { label: "Rp 2.2jt", value: 2200000 },
+    { label: "Rp 2.9jt", value: 2900000 },
+    { label: "Rp 3.9jt", value: 3900000 },
   ],
   /**
    * Tarif PLN default (Rupiah/kWh) — R-1 1300VA+ non-subsidi.

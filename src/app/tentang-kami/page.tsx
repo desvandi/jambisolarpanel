@@ -157,57 +157,67 @@ const legalDocuments = [
   {
     doc: "Nomor Induk Berusaha (NIB)",
     number: "2606250003405",
-    note: "Perizinan Berusaha Berbasis Risiko (OSS RBA) — terbit 26 Juni 2025, tingkat risiko rendah. Berlaku sebagai identitas tunggal badan usaha seluruh Indonesia.",
+    note: "Perizinan Berusaha Berbasis Risiko (OSS RBA) — terbit 26 Juni 2025 di Jakarta. Status Penanaman Modal: PMDN; Skala Usaha: Usaha Mikro. Berlaku di seluruh wilayah Republik Indonesia selama menjalankan kegiatan usaha, sebagai identitas tunggal badan usaha, hak akses kepabeanan, serta bukti WLKP.",
   },
   {
     doc: "NPWP Badan",
     number: "1000 0000 0332 9114",
-    note: "KPP Pratama Jambi Telanaipura — terdaftar 25 Juni 2025. Surat Keterangan Terdaftar: S-24558/SKT-WP-CT/KPP.2701/2025.",
+    note: "Kartu NPWP & Surat Keterangan Terdaftar S-24558/SKT-WP-CT/KPP.2701/2025 — KPP Pratama Jambi Telanaipura, terdaftar 25 Juni 2025. Jenis Wajib Pajak: Badan.",
   },
   {
-    doc: "SK Kemenkumham",
+    doc: "SK Kemenkumham (Pendirian)",
     number: "AHU-031895.AH.01.30.Tahun 2025",
-    note: "Sertifikat Pendaftaran Pendirian badan hukum PT. Jaya Mandiri Smart Energy, berkedudukan di Muaro Jambi — terdaftar 25 Juni 2025.",
+    note: "Sertifikat Pendaftaran Pendirian badan hukum PT. Jaya Mandiri Smart Energy, berkedudukan di Muaro Jambi — Jakarta, 25 Juni 2025. Tercatat dalam pangkalan data Ditjen Administrasi Hukum Umum.",
   },
   {
     doc: "Sertifikat Standar KBLI 41011",
     number: "26062500034050003",
-    note: "Konstruksi Gedung Hunian — terbit 26 Juni 2025.",
+    note: "Konstruksi Gedung Hunian — terbit 26 Juni 2025 (risiko menengah).",
   },
   {
     doc: "Sertifikat Standar KBLI 43213",
     number: "26062500034050004",
-    note: "Instalasi Elektronika — terbit 26 Juni 2025.",
+    note: "Instalasi Elektronika — terbit 26 Juni 2025 (risiko menengah).",
+  },
+  {
+    doc: "Surat Penerbitan Akun Wajib Pajak",
+    number: "S-18353/TPA-CT/KPP.2701/2025",
+    note: "DJP KPP Pratama Jambi Telanaipura — penerbitan akun DJP perusahaan, 25 Juni 2025.",
   },
   {
     doc: "SPPL",
     number: "Surat Pernyataan Kesanggupan",
-    note: "Kesanggupan Pengelolaan & Pemantauan Lingkungan Hidup (SPPL) — komitmen pengelolaan lingkungan per kegiatan usaha.",
+    note: "Kesanggupan Pengelolaan & Pemantauan Lingkungan Hidup (SPPL) atas 10 bidang usaha/KBLI — Muaro Jambi, 26 Juni 2025. Penanggung jawab: Direktur.",
   },
   {
     doc: "Pernyataan K3L",
     number: "Pernyataan Mandiri",
-    note: "Komitmen Keselamatan, Keamanan, Kesehatan Kerja dan pelestarian fungsi Lingkungan (K3L) dalam seluruh kegiatan usaha.",
+    note: "Komitmen Keselamatan, Keamanan, Kesehatan Kerja dan pelestarian fungsi Lingkungan (K3L) dalam seluruh kegiatan usaha — Muaro Jambi, 26 Juni 2025.",
   },
   {
     doc: "Pernyataan Tata Ruang",
     number: "Surat Pernyataan",
-    note: "Kesesuaian pemanfaatan ruang untuk Usaha Mikro/Kecil sesuai PP No. 7 Tahun 2021 — Muaro Jambi, 26 Juni 2025.",
+    note: "Kesesuaian pemanfaatan ruang untuk Usaha Mikro/Kecil (modal usaha ≤ Rp5 Miliar, PP No. 7 Tahun 2021) — Muaro Jambi, 26 Juni 2025.",
+  },
+  {
+    doc: "Pernyataan Mandiri Izin (OSS)",
+    number: "Pernyataan Persyaratan & Kewajiban",
+    note: "Kesediaan memenuhi persyaratan/kewajiban Perizinan Berusaha KBLI 61200 (Telekomunikasi Tanpa Kabel) sesuai UU No. 6/2023 (Cipta Kerja).",
   },
 ];
 
 /** KBLI terdaftar pada NIB (lampiran OSS) — pendukung E-E-A-T kelengkapan izin. */
 const legalKbliCodes = [
-  "43211 — Instalasi Listrik",
-  "43213 — Instalasi Elektronika",
-  "41011 — Konstruksi Gedung Hunian",
-  "62024 — Konsultasi & Perancangan IoT",
-  "61200 — Telekomunikasi Tanpa Kabel",
-  "47528 — Perdagangan Eceran Material Bangunan",
-  "95110 — Reparasi Komputer & Peralatan",
-  "74149 — Desain Konten Kreatif",
-  "26399 — Industri Peralatan Komunikasi",
-  "01191 — Pertanian Tanaman Pakan Ternak",
+  "43211 — Instalasi Listrik (risiko tinggi)",
+  "43213 — Instalasi Elektronika (risiko menengah)",
+  "41011 — Konstruksi Gedung Hunian (risiko menengah)",
+  "62024 — Konsultasi & Perancangan IoT (risiko menengah)",
+  "61200 — Telekomunikasi Tanpa Kabel (risiko tinggi)",
+  "47528 — Perdagangan Eceran Material Bangunan (risiko rendah)",
+  "95110 — Reparasi Komputer & Peralatan (risiko rendah)",
+  "74149 — Desain Konten Kreatif (risiko rendah)",
+  "26399 — Industri Peralatan Komunikasi (risiko rendah)",
+  "01191 — Pertanian Tanaman Pakan Ternak (risiko rendah)",
 ];
 
 const ownerSupervisedPoints = [

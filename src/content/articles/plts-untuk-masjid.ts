@@ -11,7 +11,7 @@ export const article: Article = {
   keyTakeaways: [
     "Beban listrik masjid bergelombang: puncak siang saat Jumat dan kajian, puncak malam saat teras dan taman menyala — pola ini pas dengan PLTS hybrid plus baterai.",
     "Masjid kecil (± 5-8 kWh/hari) cukup dengan paket 1,3-2,6 kWp; masjid sedang (± 10-15 kWh/hari) dengan 3,25 kWp; masjid besar ber-AC (± 20-30 kWh/hari) dengan 5,2 kWp atau lebih.",
-    "Strategi yang paling ramah kas: pasang panel dulu untuk beban siang (hemat ± Rp 380 ribu/bulan simulasi), lalu tambah unit baterai Rp 18,7 juta per unit dari infaq bertahap untuk beban malam.",
+    "Strategi yang paling ramah kas: pasang panel dulu untuk beban siang (hemat ± Rp 380 ribu/bulan simulasi), lalu tambah unit baterai Rp 15,1 juta per unit dari infaq bertahap untuk beban malam.",
     "Atap masjid umumnya luas dan minim bayangan — aset struktural ideal untuk panel; kanopi carport jamaah juga bisa jadi titik pemasangan.",
     "Tagihan listrik yang tertekan artinya kas masjid bebas dialihkan ke program sosial, honor imam, dan perawatan gedung.",
   ],
@@ -53,13 +53,13 @@ export const article: Article = {
     { type: "h2", text: "Paket yang Sesuai dan Harganya" },
     {
       type: "table",
-      caption: "Padanan paket untuk masjid — harga termasuk PPN 11%, panel 650 Wp, inverter hybrid, instalasi",
+      caption: "Padanan paket untuk masjid — harga termasuk PPN 11%, panel 740 Wp, inverter hybrid, instalasi",
       headers: ["Ukuran Masjid", "Pemakaian kWh/Hari", "Paket", "Harga", "Estimasi Produksi/Hari"],
       rows: [
-        ["Kecil (mushala/langgar)", "5-8 kWh", "1,3-2,6 kWp", "Rp 31,3-43,9 juta", "± 3,9-7,8 kWh"],
+        ["Kecil (mushala/langgar)", "5-8 kWh", "1,48-2,96 kWp", "Rp 30,3-43,6 juta", "± 4,4-8,9 kWh"],
         ["Sedang", "10-15 kWh", "3,25 kWp", "Rp 50,2 juta", "± 9,75 kWh"],
-        ["Besar ber-AC", "20-30 kWh", "5,2 kWp", "Rp 76,6 juta", "± 15,6 kWh"],
-        ["Masjid jami besar/raya", "30 kWh+", "7,15 kWp+", "Rp 101,4 juta+", "± 21,5 kWh+"],
+        ["Besar ber-AC", "20-30 kWh", "5,92 kWp", "Rp 77,6 juta", "± 17,8 kWh"],
+        ["Masjid jami besar/raya", "30 kWh+", "8,14 kWp+", "Rp 103,4 juta+", "± 24,4 kWh+"],
       ],
     },
     {
@@ -76,7 +76,7 @@ export const article: Article = {
       type: "ol",
       items: [
         "Fase 1 — panel untuk beban siang: pasang paket sesuai tabel di atas (tanpa baterai dulu). Produksi siang langsung menutup sound system, kipas, AC Jumatan, dan pompa wudu. Simulasi masjid sedang 3,25 kWp dengan profil siang 90%: ± Rp 380 ribu penghematan per bulan — balik modal simulasi sekitar 9-11 tahun, selanjutnya 14 tahun masa garansi performa panel menghasilkan listrik untuk kas masjid.",
-        "Fase 2 — baterai untuk beban malam: tambahkan baterai LiFePO4 4,8 kWh (Rp 18,7 juta per unit) dari infaq yang terkumpul, satu per satu. Tiap unit mengalihkan sebagian lampu malam dan adzan subuh dari PLN ke energi siang yang tersimpan.",
+        "Fase 2 — baterai untuk beban malam: tambahkan baterai LiFePO4 4,8 kWh (Rp 15,1 juta per unit) dari infaq yang terkumpul, satu per satu. Tiap unit mengalihkan sebagian lampu malam dan adzan subuh dari PLN ke energi siang yang tersimpan.",
         "Fase 3 — tambah panel bila beban bertumbuh: unit panel ditambah saat masjid memasang AC baru, memperluas taman, atau membuka kelas mengaji yang menambah pemakaian siang.",
       ],
     },
@@ -87,7 +87,7 @@ export const article: Article = {
     { type: "h2", text: "Simulasi Kas: Masjid Sedang dengan Tagihan Rp 500 Ribu" },
     {
       type: "p",
-      text: "Ambil masjid sedang dengan pemakaian ± 10,5 kWh per hari (tagihan PLN sekitar Rp 455-500 ribu per bulan di tarif non-subsidi). Fase 1: paket 3,25 kWp Rp 50,2 juta menutup seluruh beban siang (kajian, Jumatan, pompa) — simulasi penghematan ± Rp 380 ribu per bulan berarti hampir seluruh tagihan rutin terpangkas. Fase 2: satu unit baterai Rp 18,7 juta menampung produksi sisa untuk lampu teras dan adzan subuh — menambah penghematan malam hari secara bertahap. Total investasi dua fase Rp 68,9 juta; bagi kas masjid yang biasa mengeluarkan Rp 500 ribu tiap bulan untuk listrik, aliran dana yang bebas itu bisa dialihkan ke honor guru mengaji, santunan dhuafa, dan perawatan gedung — nilai yang jauh lebih terasa jamaah.",
+      text: "Ambil masjid sedang dengan pemakaian ± 10,5 kWh per hari (tagihan PLN sekitar Rp 455-500 ribu per bulan di tarif non-subsidi). Fase 1: paket 3,7 kWp Rp 50,2 juta menutup seluruh beban siang (kajian, Jumatan, pompa) — simulasi penghematan ± Rp 430 ribu per bulan berarti hampir seluruh tagihan rutin terpangkas. Fase 2: satu unit baterai Rp 15,1 juta menampung produksi sisa untuk lampu teras dan adzan subuh — menambah penghematan malam hari secara bertahap. Total investasi dua fase Rp 65,3 juta; bagi kas masjid yang biasa mengeluarkan Rp 500 ribu tiap bulan untuk listrik, aliran dana yang bebas itu bisa dialihkan ke honor guru mengaji, santunan dhuafa, dan perawatan gedung — nilai yang jauh lebih terasa jamaah.",
     },
     { type: "h2", text: "Hal yang Perlu Disepakati Takmir Sebelum Memasang" },
     {

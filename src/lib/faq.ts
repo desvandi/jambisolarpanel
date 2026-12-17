@@ -107,7 +107,7 @@ const FAQ_SURVEI: FaqItem = {
 
 const FAQ_SEWA_APA: FaqItem = {
   q: "Apa itu Sewa PLTS dan bagaimana cara kerjanya?",
-  a: "Sewa PLTS memungkinkan Anda menggunakan sistem panel surya dengan pembayaran bulanan, tanpa investasi awal besar seperti pembelian. Sistem dipasang di lokasi Anda, dan Anda cukup membayar biaya sewa bulanan selama masa kontrak. Cocok untuk usaha yang ingin menekan biaya operasional segera, mencoba PLTS sebelum membeli, atau menghindari pengeluaran modal di awal. Daftar paket sewa dan skema pembayarannya dapat dilihat di halaman Sewa PLTS kami.",
+  a: "Sewa PLTS memungkinkan Anda menggunakan sistem panel surya dengan pembayaran bulanan, tanpa investasi awal besar seperti pembelian. Sistem dipasang di lokasi Anda, dan Anda cukup membayar biaya sewa bulanan selama masa kontrak. Cocok untuk usaha yang ingin menekan biaya operasional segera, mencoba PLTS sebelum membeli, atau menghindari pengeluaran modal di awal. Harga sewa bulanan mengikuti aturan resmi kami: harga paket beli langsung (cash) yang setara kapasitas dibagi 36, dibulatkan ke atas ke kelipatan Rp 50 ribu. Daftar paket sewa dan skema pembayarannya dapat dilihat di halaman Sewa PLTS kami.",
 };
 
 const FAQ_SEWA_TERMASUK: FaqItem = {

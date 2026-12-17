@@ -70,7 +70,7 @@ export const article: Article = {
       type: "ul",
       items: [
         "Mitos: 'Jambi sering hujan, PLTS tidak akan menghasilkan.' — Faktanya: produksi memang turun saat mendung, tetapi parameter desain konservatif (PSH 3,75 jam) justru sudah memperhitungkan cuaca Jambi sejak awal perencanaan, sehingga estimasi harian tetap aman dipakai untuk desain.",
-        "Mitos: 'Panel surya hanya untuk orang yang mampu.' — Faktanya: skema sewa PLTS tersedia mulai Rp 700 ribu per bulan untuk 1 kWp dengan kontrak minimum 12 bulan — tanpa membeli sistem secara tunai.",
+        "Mitos: 'Panel surya hanya untuk orang yang mampu.' — Faktanya: skema sewa PLTS tersedia mulai Rp 850 ribu per bulan untuk 1 kWp dengan kontrak minimum 12 bulan — tanpa membeli sistem secara tunai.",
         "Mitos: 'Butuh atap yang sangat luas.' — Faktanya: 2 panel (1,3 kWp) sudah menghasilkan ± 3,9 kWh per hari untuk beban ringan; 8 panel (5,2 kWp) umumnya masih muat di atap rumah menengah.",
         "Mitos: 'Panel cepat rusak di iklim tropis.' — Faktanya: panel berkualitas digaransi performa 25 tahun; yang dibutuhkan hanyalah perawatan rutin seperti pembersihan panel agar produksi tetap optimal.",
       ],
@@ -180,7 +180,7 @@ export const article: Article = {
         },
         {
           q: "Bagaimana cara mulai memanfaatkan potensi ini tanpa modal besar?",
-          a: "Mulai dari audit beban sederhana untuk mengetahui kebutuhan kWh harian Anda. Bila membeli sistem belum memungkinkan, skema sewa PLTS tersedia mulai Rp 700 ribu per bulan untuk 1 kWp — dengan biaya instalasi awal yang bisa dicicil dan maintenance yang ditanggung penyedia.",
+          a: "Mulai dari audit beban sederhana untuk mengetahui kebutuhan kWh harian Anda. Bila membeli sistem belum memungkinkan, skema sewa PLTS tersedia mulai Rp 850 ribu per bulan untuk 1 kWp — dengan biaya instalasi awal yang bisa dicicil dan maintenance yang ditanggung penyedia.",
         },
       ],
     },

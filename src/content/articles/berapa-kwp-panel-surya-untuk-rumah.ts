@@ -11,7 +11,7 @@ export const article: Article = {
   // 2026-12-10: pendalaman konten — tambah tabel contoh hitungan tiga profil
   // rumah, bagian kesalahan umum menentukan kapasitas, blok FAQ, tautan baru
   // (kalkulator PLTS, panduan pemula).
-  updated: "2026-12-10",
+  updated: "2026-12-17",
   readingMinutes: 9,
   keyTakeaways: [
     "Kapasitas PLTS rumah ditentukan oleh konsumsi listrik harian (kWh), bukan oleh luas atap atau daya langganan semata.",
@@ -28,7 +28,7 @@ export const article: Article = {
     { type: "h2", text: "Beda kWp dan kWh: Pahami Dulu Ini" },
     {
       type: "p",
-      text: "kWp (kilowatt-peak) adalah kapasitas puncak pembangkit — jumlah panel yang Anda pasang. kWh (kilowatt-hour) adalah energi yang benar-benar dihasilkan atau terpakai. Acuan desain kami untuk Jambi memakai Peak Sun Hours 3,75 jam per hari dan efisiensi sistem sekitar 80%, sehingga tiap 1 kWp panel menghasilkan kira-kira 3 kWh per hari (3,75 × 0,8 ≈ 3). Dengan panel 650 Wp per unit: 2 panel = 1,3 kWp ≈ 3,9 kWh/hari, sedangkan 8 panel = 5,2 kWp ≈ 15,6 kWh/hari.",
+      text: "kWp (kilowatt-peak) adalah kapasitas puncak pembangkit — jumlah panel yang Anda pasang. kWh (kilowatt-hour) adalah energi yang benar-benar dihasilkan atau terpakai. Acuan desain kami untuk Jambi memakai Peak Sun Hours 3,75 jam per hari dan efisiensi sistem sekitar 80%, sehingga tiap 1 kWp panel menghasilkan kira-kira 3 kWh per hari (3,75 × 0,8 ≈ 3). Dengan panel 740 Wp per unit: 2 panel = 1,48 kWp ≈ 4,4 kWh/hari, sedangkan 8 panel = 5,92 kWp ≈ 17,8 kWh/hari.",
     },
     { type: "h2", text: "Langkah 1: Audit Beban — Daftar Semua Perangkat" },
     {
@@ -63,7 +63,7 @@ export const article: Article = {
     { type: "h2", text: "Langkah 3: Bagi dengan Produksi per kWp" },
     {
       type: "p",
-      text: "Kebutuhan kWp = kWh harian ÷ 3 (produksi per kWp di Jambi). Dari contoh di atas: 5,5 ÷ 3 ≈ 1,83 kWp — bulatkan ke atas ke paket terdekat, yaitu 2,6 kWp atau 4 panel 650 Wp. Sebelum memutuskan, pertimbangkan juga beberapa hal berikut:",
+      text: "Kebutuhan kWp = kWh harian ÷ 3 (produksi per kWp di Jambi). Dari contoh di atas: 5,5 ÷ 3 ≈ 1,83 kWp — bulatkan ke atas ke paket terdekat, yaitu 2,96 kWp atau 4 panel 740 Wp. Sebelum memutuskan, pertimbangkan juga beberapa hal berikut:",
     },
     {
       type: "ul",
@@ -90,7 +90,7 @@ export const article: Article = {
     },
     {
       type: "p",
-      text: "Harga paketnya berturut-turut Rp 43,9 juta, Rp 50,2 juta, dan Rp 76,6 juta — sudah termasuk PPN 11% dan instalasi. Perhatikan polanya: pada ketiga profil, estimasi produksi paket selalu berada sedikit di atas konsumsi harian, karena pembulatan ke atas memang disengaja — lebih aman sedikit berlebih daripada terus kekurangan. Untuk mempercepat hitungan seperti di atas tanpa kertas-kertas, Anda juga bisa memakai kalkulator PLTS kami.",
+      text: "Harga paketnya berturut-turut Rp 43,6 juta, Rp 50,2 juta, dan Rp 77,6 juta — sudah termasuk PPN 11% dan instalasi. Perhatikan polanya: pada ketiga profil, estimasi produksi paket selalu berada sedikit di atas konsumsi harian, karena pembulatan ke atas memang disengaja — lebih aman sedikit berlebih daripada terus kekurangan. Untuk mempercepat hitungan seperti di atas tanpa kertas-kertas, Anda juga bisa memakai kalkulator PLTS kami.",
     },
     { type: "h2", text: "Padanan Daya PLN dengan Kapasitas PLTS" },
     {
@@ -100,7 +100,7 @@ export const article: Article = {
     {
       type: "table",
       caption: "Patokan kapasitas PLTS berdasarkan daya langganan PLN",
-      headers: ["Daya PLN", "Konsumsi Tipikal", "Rekomendasi Kapasitas", "Jumlah Panel 650 Wp", "Estimasi Produksi/Hari"],
+      headers: ["Daya PLN", "Konsumsi Tipikal", "Rekomendasi Kapasitas", "Jumlah Panel 740 Wp", "Estimasi Produksi/Hari"],
       rows: [
         ["900 VA", "3–8 kWh", "1,3–3,25 kWp", "2–5 panel", "±3,9–9,8 kWh"],
         ["1300–2200 VA", "6–14 kWh", "3,25–5,2 kWp", "5–8 panel", "±9,8–15,6 kWh"],
@@ -114,7 +114,7 @@ export const article: Article = {
     { type: "h2", text: "Jangan Terlewat: Kapasitas Inverter dan Baterai" },
     {
       type: "p",
-      text: "Kapasitas inverter harus mampu memikul beban puncak yang menyala bersamaan, bukan sekadar mengikuti kWp panel. Untuk rumah satu fase tersedia inverter hybrid kelas 3,6/6/8/10 kW; beban besar atau instalasi tiga fase memakai kelas 10/15/20 kW. Sementara itu baterai — jika Anda menginginkan backup malam hari — dihitung dari kebutuhan malam dibagi kedalaman pelepasan (DoD) baterai LiFePO4 80–90%, dalam satuan unit 4,8 kWh (Rp 18,7 juta per unit). Perhitungan lengkapnya kami bahas di artikel Cara Menghitung Kebutuhan Baterai.",
+      text: "Kapasitas inverter harus mampu memikul beban puncak yang menyala bersamaan, bukan sekadar mengikuti kWp panel. Untuk rumah satu fase tersedia inverter hybrid kelas 3,6/6/8/10 kW; beban besar atau instalasi tiga fase memakai kelas 10/15/20 kW. Sementara itu baterai — jika Anda menginginkan backup malam hari — dihitung dari kebutuhan malam dibagi kedalaman pelepasan (DoD) baterai LiFePO4 80–90%, dalam satuan unit 4,8 kWh (Rp 15,1 juta per unit). Perhitungan lengkapnya kami bahas di artikel Cara Menghitung Kebutuhan Baterai.",
     },
     { type: "h2", text: "Kesalahan Umum dalam Menentukan Kapasitas PLTS" },
     {
@@ -164,7 +164,7 @@ export const article: Article = {
         },
         {
           q: "Bagaimana kalau atap saya tidak cukup luas?",
-          a: "Paket kecil seperti 1,3 kWp hanya membutuhkan 2 panel 650 Wp yang muat di sebagian atap rumah. Bila kebutuhan lebih besar dari luas atap, tersedia opsi kanopi carport sebagai titik pemasangan alternatif — survei lokasi akan menilai kelayakan dan tata letak terbaiknya.",
+          a: "Paket kecil seperti 1,48 kWp hanya membutuhkan 2 panel 740 Wp yang muat di sebagian atap rumah. Bila kebutuhan lebih besar dari luas atap, tersedia opsi kanopi carport sebagai titik pemasangan alternatif — survei lokasi akan menilai kelayakan dan tata letak terbaiknya.",
         },
       ],
     },

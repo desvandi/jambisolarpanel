@@ -10,13 +10,13 @@ export const article: Article = {
   // 2026-12-10: pendalaman konten — tambah tabel daftar harga paket terpasang,
   // bagian kesalahan umum membandingkan harga, blok FAQ, tautan baru
   // (sewa PLTS, panduan pemula), pembaruan acuan tarif Rp 1.444,7/kWh.
-  updated: "2026-12-10",
+  updated: "2026-12-17",
   readingMinutes: 10,
   keyTakeaways: [
     "Harga PLTS ditentukan oleh kapasitas (kWp), konfigurasi hybrid atau off-grid, kualitas komponen dan garansi, kondisi atap, serta PPN 11% — bukan sekadar merek panel.",
-    "Paket terpasang di Jambi berkisar Rp 31,3 juta (1,3 kWp, 2 panel) hingga Rp 287,6 juta (20,8 kWp, 32 panel) — sudah termasuk PPN, survei, instalasi, dan commissioning.",
+    "Paket terpasang di Jambi berkisar Rp 30,3 juta (1,48 kWp, 2 panel) hingga Rp 296,5 juta (23,68 kWp, 32 panel) — sudah termasuk PPN, survei, instalasi, dan commissioning.",
     "Harga per kWp turun seiring kapasitas — dari sekitar Rp 24 juta/kWp pada paket 1,3 kWp menjadi Rp 13–15 juta/kWp pada paket besar.",
-    "Baterai LiFePO4 4,8 kWh per unit (Rp 18,7 juta) adalah penentu biaya terbesar kedua setelah panel; pada sistem hybrid sifatnya opsional dan bisa ditambah belakangan.",
+    "Baterai LiFePO4 4,8 kWh per unit (Rp 15,1 juta) adalah penentu biaya terbesar kedua setelah panel; pada sistem hybrid sifatnya opsional dan bisa ditambah belakangan.",
     "Simulasi internal: balik modal rumah 2,6–5,2 kWp ± 9–11 tahun (profil campuran + baterai); bisnis 7,15–20,8 kWp ± 8–9 tahun (profil siang) — panel bergaransi performa 25 tahun.",
   ],
   blocks: [
@@ -125,16 +125,16 @@ export const article: Article = {
     {
       type: "table",
       caption: "Harga paket PLTS terpasang di Jambi — sudah termasuk PPN 11% dan instalasi (estimasi produksi: parameter desain 1 kWp ± 3 kWh/hari, angka simulasi)",
-      headers: ["Kapasitas", "Panel 650 Wp", "Harga Terpasang", "Estimasi Produksi/Hari"],
+      headers: ["Kapasitas", "Panel 740 Wp", "Harga Terpasang", "Estimasi Produksi/Hari"],
       rows: [
-        ["1,3 kWp", "2 panel", "Rp 31,3 juta", "± 3,9 kWh"],
-        ["2,6 kWp", "4 panel", "Rp 43,9 juta", "± 7,8 kWh"],
-        ["3,25 kWp", "5 panel", "Rp 50,2 juta", "± 9,8 kWh"],
-        ["5,2 kWp", "8 panel", "Rp 76,6 juta", "± 15,6 kWh"],
-        ["7,15 kWp", "11 panel", "Rp 101,4 juta", "± 21,5 kWh"],
-        ["10,4 kWp", "16 panel", "Rp 135,9 juta", "± 31,2 kWh"],
-        ["11,7 kWp", "18 panel", "Rp 160,5 juta", "± 35,1 kWh"],
-        ["20,8 kWp", "32 panel", "Rp 287,6 juta", "± 62,4 kWh"],
+        ["1,48 kWp", "2 panel", "Rp 30,3 juta", "± 4,4 kWh"],
+        ["2,96 kWp", "4 panel", "Rp 43,6 juta", "± 8,9 kWh"],
+        ["3,7 kWp", "5 panel", "Rp 50,2 juta", "± 11,1 kWh"],
+        ["5,92 kWp", "8 panel", "Rp 77,6 juta", "± 17,8 kWh"],
+        ["8,14 kWp", "11 panel", "Rp 103,4 juta", "± 24,4 kWh"],
+        ["11,84 kWp", "16 panel", "Rp 139,5 juta", "± 35,5 kWh"],
+        ["13,32 kWp", "18 panel", "Rp 164,8 juta", "± 40,0 kWh"],
+        ["23,68 kWp", "32 panel", "Rp 296,5 juta", "± 71,0 kWh"],
       ],
     },
     {

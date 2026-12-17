@@ -54,25 +54,29 @@ Tanggal: 2026-12-17. Permintaan owner: (1) jumlah panel /solar-pump tidak sama d
 4. Artikel & copy lama disingkirkan: `sewa-plts-jambi.ts` (tabel 10 paket + narasi + contoh 1,25jt), `biaya-pasang-plts-rumah-jambi.ts`, `potensi-energi-surya-jambi.ts`, `glossary.ts` (sewa-plts), `sewa-plts/page.tsx` metadata ×2, `harga-panel-surya-jambi/page.tsx`, `SewaPltsPackages` catatan pembulatan, `PANDUAN-SEO-OWNER.md`.
 5. `solar-pump-untuk-perkebunan.ts` — tabel kapasitas 2/3/4/6 × 740 Wp; tabel simulasi & contoh soal dihitung ulang (3 HP: 4,44 kWp → ±13,3 kWh/hari → ±6 jam → ±37–61 m³/hari); key takeaway 1 HP sebanding.
 6. **Legalitas** (`tentang-kami/page.tsx`, `seo.ts`, `Footer.tsx`) — section baru `#legalitas`: tabel 8 dokumen resmi (NIB 2606250003405, NPWP 1000 0000 0332 9114 + SKT S-24558/SKT-WP-CT/KPP.2701/2025, AHU-031895.AH.01.30.Tahun 2025, Sertifikat Standar KBLI 41011/43213, SPPL, K3L, Tata Ruang) + status PMDN/Usaha Mikro/risiko rendah + 10 KBLI; LocalBusiness JSON-LD kini bawa `email`, `taxID`, `foundingDate` (2025-06-25), `identifier` NIB; footer bawah baris NIB · NPWP. **Data kredensial & data pribadi pemilik (password DJP, file "AKUN AKSES", NIK, NPWP pribadi) TIDAK dipublikasikan** — sesuai instruksi owner.
-7. `google-apps-script/Code.gs` v2.3.0 — `BOM_DATA` pompa disinkronkan (2/3/4/6) agar setupPackages ulang tidak me-revert setting owner; `NEW_PRICING_KEYS`/`LABELS` rentHppMonthly* = aturan baru; baris PACKAGES sewa (bulanan/tahunan) & pompa (harga final live) diperbarui; baris PACKAGES mendukung elemen ke-8 = Harga Manual; fungsi baru **`applyRentalMonthlyRule36()`** — pasang rumus `=CEILING(rentBuyHpp/36,50000)` di sel rentHppMonthly* + bersihkan Harga Manual baris sewa bulanan/tahunan (owner jalankan SEKALI di editor Apps Script, lalu deploy New version — URL tetap).
+7b. `/solar-pump` kini `export const revalidate = 60` (ISR) — sebelumnya statis permanen sehingga perubahan BOM Spreadsheet tidak pernah muncul tanpa redeploy (akar masalah ketiga 'jumlah panel tidak sinkron'). Metadata 'mulai Rp 18jt' -> Rp 19.200.000 (harga live).
+7. `google-apps-script/Code.gs` v2.3.1 — `BOM_DATA` pompa disinkronkan (2/3/4/6) agar setupPackages ulang tidak me-revert setting owner; `NEW_PRICING_KEYS`/`LABELS` rentHppMonthly* = aturan baru; baris PACKAGES sewa (bulanan/tahunan) & pompa (harga final live) diperbarui; baris PACKAGES mendukung elemen ke-8 = Harga Manual; fungsi baru **`applyRentalMonthlyRule36()`** — pasang rumus `=CEILING(rentBuyHpp/36,50000)` di sel rentHppMonthly* + bersihkan Harga Manual baris sewa bulanan/tahunan (owner jalankan SEKALI di editor Apps Script, lalu deploy New version — URL tetap).
 
-### Angka kunci (diverifikasi Python)
-| Paket | Cash | ÷36 | Bulatan 50rb ↑ | Tahunan ×11,4 |
-|---|---|---|---|---|
-| Starter | 25.000.000 | 694.444 | **700.000** | 7.980.000 |
-| Home | 45.000.000 | 1.250.000 | **1.250.000** | 14.250.000 |
-| Family | 63.000.000 | 1.750.000 | **1.750.000** | 19.950.000 |
-| Premium | 81.000.000 | 2.250.000 | **2.250.000** | 25.650.000 |
-| Business | 98.000.000 | 2.722.222 | **2.750.000** | 31.350.000 |
-| Estate | 114.000.000 | 3.166.667 | **3.200.000** | 36.480.000 |
-| Villa | 129.000.000 | 3.583.333 | **3.600.000** | 41.040.000 |
-| Commercial | 143.000.000 | 3.972.222 | **4.000.000** | 45.600.000 |
-| Industrial | 156.000.000 | 4.333.333 | **4.350.000** | 49.590.000 |
-| Enterprise | 180.000.000 | 5.000.000 | **5.000.000** | 57.000.000 |
+### Angka kunci (REVISI OWNER 17 Des 2026: Paket Starter ≠ Rp 25jt — sumber harga cash = PAKET KATALOG plts-*, bukan rentBuyHpp* lama)
+Pemetaan tier sewa -> paket cash terkecil dengan kapasitas >= tier (rentalCashPackageKey, package-prices.ts):
+| Paket sewa | Paket cash | Cash (live) | ÷36 | Bulatan 50rb ↑ | Tahunan ×11,4 |
+|---|---|---|---|---|---|
+| Starter (1 kWp) | plts-1.3 (1,48 kWp) | 30.300.000 | 841.667 | **850.000** | 9.690.000 |
+| Home (2) | plts-2.6 (2,96) | 43.600.000 | 1.211.111 | **1.250.000** | 14.250.000 |
+| Family (3) | plts-3.25 (3,7) | 50.200.000 | 1.394.444 | **1.400.000** | 15.960.000 |
+| Premium (4) | plts-5.2 (5,92) | 77.600.000 | 2.155.556 | **2.200.000** | 25.080.000 |
+| Business (5) | plts-5.2 | 77.600.000 | 2.155.556 | **2.200.000** | 25.080.000 |
+| Estate (6) | plts-7.15 (8,14) | 103.400.000 | 2.872.222 | **2.900.000** | 33.060.000 |
+| Villa (7) | plts-7.15 | 103.400.000 | 2.872.222 | **2.900.000** | 33.060.000 |
+| Commercial (8) | plts-10.4 (11,84) | 139.500.000 | 3.875.000 | **3.900.000** | 44.460.000 |
+| Industrial (9) | plts-10.4 | 139.500.000 | 3.875.000 | **3.900.000** | 44.460.000 |
+| Enterprise (10) | plts-10.4 | 139.500.000 | 3.875.000 | **3.900.000** | 44.460.000 |
+
+Catatan revisi: nilai rentBuyHpp* (25jt/45jt/.../180jt) di tab Pricing adalah snapshot lama pra-BOM-740Wp dan TIDAK dipakai lagi sebagai sumber harga sewa. Situs kini menurunkan harga sewa dari harga final paket cash (key plts-*) — paket yang memang owner perbarui. Code.gs v2.3.1 `applyRentalMonthlyRule36()` juga memasang rumus `rentBuyHpp{Tier} = Packages!L{plts-*}` sehingga alur harga admin ikut otomatis. Karena itu rentang harga beli di copy lama ("Rp 25-180 juta") diganti "Rp 30,3-139,5 juta" (rentang harga paket cash aktual).
 
 ### Verifikasi Round 9
 - `node --check` Code.gs: PASS. `npm run lint` + `tsc --noEmit`: PASS (0 error). Build produksi lokal: PASS.
-- Live spot-check pasca-deploy: /solar-pump menampilkan "2×/3×/4×/6× Panel Surya 740Wp" + 1480/2220/2960/4440 Wp; /sewa-plts bulanan 700rb–5jt (rule-derived); /tentang-kami #legalitas render tabel NIB/NPWP/AHU.
+- Live spot-check pasca-deploy: /solar-pump menampilkan "2×/3×/4×/6× Panel Surya 740Wp" + 1480/2220/2960/4440 Wp; /sewa-plts bulanan 850rb–3,9jt (turunan harga paket cash plts-* live); /tentang-kami #legalitas render tabel 10 dokumen.
 
 ### Tindakan owner yang tersisa (di luar kode)
 1. Jalankan `applyRentalMonthlyRule36()` di Apps Script (± 1 menit) + Deploy New version — URL tetap. Tanpa ini situs tetap benar (rule dihitung di sisi website), tapi tab Pricing/Packages admin masih menampilkan nilai lama.
