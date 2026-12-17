@@ -129,7 +129,7 @@ export function SocialProofSection() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <div className="text-center max-w-3xl mx-auto mb-16">
-          <span className="inline-flex items-center gap-2 px-4 py-1.5 mb-4 text-sm font-semibold text-solar bg-solar/10 rounded-full">
+          <span className="inline-flex items-center gap-2 px-4 py-1.5 mb-4 text-sm font-semibold text-solar-text bg-solar/10 rounded-full">
             <Star className="w-4 h-4 fill-current" />
             Testimoni &amp; Portofolio
           </span>
@@ -167,7 +167,7 @@ export function SocialProofSection() {
                 <TrendingDown className="w-5 h-5 text-solar flex-shrink-0" />
                 <div className="min-w-0">
                   <p className="text-xs text-muted-foreground font-medium">Biaya Sebelum</p>
-                  <p className="text-sm font-bold text-solar">
+                  <p className="text-sm font-bold text-solar-text">
                     {t.beforeBill} <span className="text-muted-foreground">→</span> {t.afterBill}
                   </p>
                 </div>
@@ -180,7 +180,7 @@ export function SocialProofSection() {
 
               {/* Author */}
               <div className="flex items-center gap-3 pt-4 border-t border-border">
-                <div className="w-10 h-10 rounded-full bg-solar/10 flex items-center justify-center text-solar font-bold text-sm">
+                <div className="w-10 h-10 rounded-full bg-solar/10 flex items-center justify-center text-solar-text font-bold text-sm">
                   {t.name.split(" ").map((w) => w[0]).join("").slice(0, 2)}
                 </div>
                 <div className="flex-1 min-w-0">
@@ -199,11 +199,11 @@ export function SocialProofSection() {
 
               {/* Tags */}
               <div className="flex flex-wrap gap-2 mt-3">
-                <span className="inline-flex items-center gap-1 px-2 py-1 bg-solar/5 rounded-md text-xs font-medium text-solar">
+                <span className="inline-flex items-center gap-1 px-2 py-1 bg-solar/5 rounded-md text-xs font-medium text-solar-text">
                   <Zap className="w-3 h-3" />
                   {t.system}
                 </span>
-                <span className="inline-flex items-center gap-1 px-2 py-1 bg-gold/5 rounded-md text-xs font-medium text-gold">
+                <span className="inline-flex items-center gap-1 px-2 py-1 bg-gold/5 rounded-md text-xs font-medium text-gold-text">
                   <CheckCircle className="w-3 h-3" />
                   {t.savings}
                 </span>
@@ -233,7 +233,7 @@ export function SocialProofSection() {
                     sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-navy/80 via-transparent to-transparent" />
-                  <span className="absolute top-3 left-3 px-3 py-1 bg-solar text-white text-xs font-semibold rounded-full">
+                  <span className="absolute top-3 left-3 px-3 py-1 bg-solar-dark text-white text-xs font-semibold rounded-full">
                     {item.tag}
                   </span>
                   {/* Result badge */}
@@ -256,7 +256,7 @@ export function SocialProofSection() {
           <div className="text-center mt-8">
             <Link
               href="/proyek"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-full border border-solar/30 text-solar font-semibold text-sm hover:bg-solar hover:text-white transition-colors"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-full border border-solar/30 text-solar-text font-semibold text-sm hover:bg-solar-dark hover:text-white transition-colors"
             >
               Lihat Semua Proyek &amp; Studi Kasus
               <ArrowRight className="w-4 h-4" />
