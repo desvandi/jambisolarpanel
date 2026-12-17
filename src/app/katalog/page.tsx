@@ -11,7 +11,21 @@ import { KatalogDownloadButton } from "@/components/catalog/KatalogDownloadButto
 import { KatalogRetryButton } from "@/components/catalog/KatalogRetryButton";
 import { fetchFreshPricing, PricingSourceError } from "@/lib/server/pricing-source";
 import { buildCatalogData } from "@/lib/server/catalog-data";
-import { catalogCss } from "@/components/catalog/catalog-styles";
+import { catalogCss, catalogFontCss } from "@/components/catalog/catalog-styles";
+import { catalogFontDataSources } from "@/components/catalog/catalog-fonts";
+import type { CatalogImages } from "@/components/catalog/catalog-assets";
+
+/** Sumber gambar preview — URL public/ (PDF memakai data-URI base64). */
+const previewImages: CatalogImages = {
+  hero: "/hero-solar.jpg",
+  logo: "/logo-jmse.png",
+  owner: "/team-owner.jpg",
+  villa: "/studi-kasus-villa.jpg",
+  sawit: "/studi-kasus-sawit.jpg",
+  gudang: "/studi-kasus-gudang.jpg",
+  residential: "/portfolio-residential.jpg",
+  product: "/product-system.jpg",
+};
 
 /**
  * /katalog — katalog digital dinamis (brief: Dynamic Catalogue &
@@ -120,8 +134,12 @@ export default async function KatalogPage() {
         {data ? (
           <section className="py-8 md:py-12">
             <div className="max-w-[210mm] mx-auto px-2 sm:px-4">
-              <style dangerouslySetInnerHTML={{ __html: catalogCss }} />
-              <CatalogDocument data={data} />
+              <style
+                dangerouslySetInnerHTML={{
+                  __html: catalogFontCss(catalogFontDataSources) + catalogCss,
+                }}
+              />
+              <CatalogDocument data={data} images={previewImages} />
             </div>
           </section>
         ) : (
