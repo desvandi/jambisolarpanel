@@ -2,6 +2,19 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   output: "standalone",
+  /* Sertakan binary @sparticuz/chromium (chromium.br, al2023.tar.br,
+     fonts.tar.br, swiftshader.tar.br) ke dalam trace lambda route PDF.
+     Tanpa ini webpack hanya me-trace file .js paket — binary tidak ikut
+     ter-package ke fungsi serverless Vercel -> /api/catalog/pdf 500
+     render_failed (binary tidak ditemukan di dalam lambda). */
+  outputFileTracingIncludes: {
+    "/api/catalog/pdf": [
+      "./node_modules/@sparticuz/chromium/bin/chromium.br",
+      "./node_modules/@sparticuz/chromium/bin/al2023.tar.br",
+      "./node_modules/@sparticuz/chromium/bin/fonts.tar.br",
+      "./node_modules/@sparticuz/chromium/bin/swiftshader.tar.br",
+    ],
+  },
   /* Image optimization — kualitas yang digunakan komponen Image */
   images: {
     qualities: [75, 85],
