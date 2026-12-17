@@ -7,7 +7,7 @@ import type { GlossaryCategory, GlossaryTerm } from "@/lib/glossary";
 import { groupByFirstLetter } from "@/lib/glossary";
 
 const CATEGORY_STYLES: Record<GlossaryCategory, string> = {
-  "Konsep Dasar": "bg-solar/10 text-solar border border-solar/20",
+  "Konsep Dasar": "bg-solar/10 text-solar-text border border-solar/20",
   "Komponen PLTS":
     "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20",
   "Biaya & Investasi": "bg-gold/10 text-gold-light dark:text-gold border border-gold/20",
@@ -97,7 +97,7 @@ export function GlossaryExplorer({ terms }: { terms: GlossaryTerm[] }) {
               key={cat}
               onClick={() => setCategory(cat)}
               data-selected={category === cat}
-              className="wizard-option px-4 py-1.5 rounded-full border border-border bg-background text-xs font-semibold text-muted-foreground data-[selected=true]:border-solar data-[selected=true]:text-solar"
+              className="wizard-option px-4 py-1.5 rounded-full border border-border bg-background text-xs font-semibold text-muted-foreground data-[selected=true]:border-solar data-[selected=true]:text-solar-text"
             >
               {cat}
               {cat === "Semua" ? (
@@ -194,7 +194,7 @@ export function GlossaryExplorer({ terms }: { terms: GlossaryTerm[] }) {
                         <span
                           className={`px-2 py-0.5 rounded-full text-[10px] font-semibold whitespace-nowrap ${
                             CATEGORY_STYLES[t.category] ??
-                            "bg-solar/10 text-solar border border-solar/20"
+                            "bg-solar/10 text-solar-text border border-solar/20"
                           }`}
                         >
                           {t.category}
@@ -240,7 +240,7 @@ export function GlossaryExplorer({ terms }: { terms: GlossaryTerm[] }) {
               setQuery("");
               setCategory("Semua");
             }}
-            className="inline-flex items-center gap-2 px-6 py-2.5 bg-solar/10 hover:bg-solar/20 text-solar font-semibold text-sm rounded-full transition-colors"
+            className="inline-flex items-center gap-2 px-6 py-2.5 bg-solar/10 hover:bg-solar/20 text-solar-text font-semibold text-sm rounded-full transition-colors"
           >
             <X className="w-4 h-4" />
             Reset pencarian

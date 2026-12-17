@@ -130,12 +130,12 @@ export function Footer() {
         <div className="py-6 border-t border-white/10 mb-6">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
             <div>
-              <p className="text-xs text-white/30 uppercase tracking-wider font-semibold mb-3">Area Layanan</p>
+              <p className="text-xs text-white/50 uppercase tracking-wider font-semibold mb-3">Area Layanan</p>
               <p className="text-sm text-white/60 leading-relaxed">Sumatera &amp; Jawa Bagian Barat</p>
-              <p className="text-xs text-white/40 mt-1">Jambi, Riau, Palembang, Padang, Lampung, Bangka</p>
+              <p className="text-xs text-white/60 mt-1">Jambi, Riau, Palembang, Padang, Lampung, Bangka</p>
             </div>
             <div>
-              <p className="text-xs text-white/30 uppercase tracking-wider font-semibold mb-3">Kepercayaan Anda</p>
+              <p className="text-xs text-white/50 uppercase tracking-wider font-semibold mb-3">Kepercayaan Anda</p>
               <ul className="space-y-1.5">
                 <li className="text-xs text-white/60 flex items-center gap-2">
                   <span className="w-1.5 h-1.5 rounded-full bg-solar flex-shrink-0" />
@@ -152,7 +152,7 @@ export function Footer() {
               </ul>
             </div>
             <div>
-              <p className="text-xs text-white/30 uppercase tracking-wider font-semibold mb-3">Kontak</p>
+              <p className="text-xs text-white/50 uppercase tracking-wider font-semibold mb-3">Kontak</p>
               <a
                 href={wa("Halo PT. Jaya Mandiri Smart Energy, saya ingin konsultasi solusi energi surya")}
                 target="_blank"
@@ -161,7 +161,7 @@ export function Footer() {
               >
                 +62 813-2819-0707
               </a>
-              <p className="text-xs text-white/40 mt-2 leading-relaxed">
+              <p className="text-xs text-white/60 mt-2 leading-relaxed">
                 Tangkit Baru Residence Blok D15, Jl. H. Saing, RT.001/RW.001,
                 Desa Tangkit Baru, Kec. Sungai Gelam, Kabupaten Muaro Jambi, Jambi 36373
               </p>
@@ -171,7 +171,7 @@ export function Footer() {
 
         {/* Sub-brands */}
         <div className="py-6 border-t border-white/10 mb-6">
-          <p className="text-xs text-white/30 uppercase tracking-wider font-semibold mb-3">Sub-Brands</p>
+          <p className="text-xs text-white/50 uppercase tracking-wider font-semibold mb-3">Sub-Brands</p>
           <div className="flex flex-wrap gap-3">
             {["Jambi Solar Home", "Jambi Solar Commercial", "Jambi Solar Agro", "Jambi Solar EV", "Jambi Solar IoT", "Jambi Solar Infrastructure"].map(brand => (
               <span key={brand} className="px-3 py-1 text-xs text-white/50 bg-white/5 rounded-full border border-white/10 hover:text-solar-light hover:border-solar/30 transition-colors">
@@ -184,12 +184,12 @@ export function Footer() {
         {/* Bottom Bar */}
         <div className="pt-8 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="text-center sm:text-left">
-            <p className="text-xs text-white/40">
+            <p className="text-xs text-white/60">
               &copy; {new Date().getFullYear()} PT. Jaya Mandiri Smart Energy. All
               rights reserved.
             </p>
             {/* Legalitas resmi — NIB OSS-RBA & NPWP badan (mendukung kepercayaan & tender) */}
-            <p className="text-[11px] text-white/30 mt-1">
+            <p className="text-[11px] text-white/50 mt-1">
               NIB 2606250003405 · NPWP 1000 0000 0332 9114
             </p>
           </div>
@@ -198,7 +198,7 @@ export function Footer() {
               href={wa("Halo PT. Jaya Mandiri Smart Energy, saya ingin mengetahui kebijakan privasi perusahaan anda")}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-xs text-white/40 hover:text-white/60 transition-colors"
+              className="text-xs text-white/60 hover:text-white/80 transition-colors"
             >
               Privacy Policy
             </a>
@@ -206,7 +206,7 @@ export function Footer() {
               href={wa("Halo PT. Jaya Mandiri Smart Energy, saya ingin mengetahui syarat dan ketentuan layanan anda")}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-xs text-white/40 hover:text-white/60 transition-colors"
+              className="text-xs text-white/60 hover:text-white/80 transition-colors"
             >
               Terms of Service
             </a>

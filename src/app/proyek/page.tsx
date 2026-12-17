@@ -165,42 +165,42 @@ export default function ProyekPage() {
               kebutuhan beban Anda — untuk rumah,{" "}
               <Link
                 href="/solar-commercial"
-                className="text-solar font-semibold hover:underline underline-offset-2"
+                className="text-solar-text font-semibold hover:underline underline-offset-2"
               >
                 bisnis &amp; industri
               </Link>
               ,{" "}
               <Link
                 href="/solar-pump"
-                className="text-solar font-semibold hover:underline underline-offset-2"
+                className="text-solar-text font-semibold hover:underline underline-offset-2"
               >
                 kebun &amp; perkebunan
               </Link>
               , hingga{" "}
               <Link
                 href="/tender-procurement"
-                className="text-solar font-semibold hover:underline underline-offset-2"
+                className="text-solar-text font-semibold hover:underline underline-offset-2"
               >
                 proyek pengadaan
               </Link>
               . Hitung estimasi Anda dengan{" "}
               <Link
                 href="/kalkulator-plts"
-                className="text-solar font-semibold hover:underline underline-offset-2"
+                className="text-solar-text font-semibold hover:underline underline-offset-2"
               >
                 kalkulator PLTS
               </Link>{" "}
               kami, lihat{" "}
               <Link
                 href="/harga-panel-surya-jambi"
-                className="text-solar font-semibold hover:underline underline-offset-2"
+                className="text-solar-text font-semibold hover:underline underline-offset-2"
               >
                 harga paket PLTS
               </Link>{" "}
               atau{" "}
               <Link
                 href="/sewa-plts"
-                className="text-solar font-semibold hover:underline underline-offset-2"
+                className="text-solar-text font-semibold hover:underline underline-offset-2"
               >
                 program sewa PLTS
               </Link>
@@ -210,7 +210,7 @@ export default function ProyekPage() {
               href="https://wa.me/6281328190707?text=Halo%20PT.%20Jaya%20Mandiri%20Smart%20Energy%2C%20saya%20ingin%20konsultasi%20proyek%20PLTS%20setelah%20melihat%20halaman%20proyek%20anda"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-8 py-4 bg-solar hover:bg-solar-dark text-white font-bold rounded-full transition-all duration-300 btn-shine"
+              className="inline-flex items-center gap-2 px-8 py-4 bg-solar-dark hover:bg-[#146532] text-white font-bold rounded-full transition-all duration-300 btn-shine"
             >
               Konsultasi Gratis via WhatsApp
               <ArrowRight className="w-4 h-4" />

@@ -86,7 +86,7 @@ export default async function CaseStudyPage({ params }: Props) {
               sizes="(max-width: 1024px) 100vw, 896px"
               priority
             />
-            <span className="absolute top-4 left-4 px-3 py-1 bg-solar text-white text-xs font-semibold rounded-full">
+            <span className="absolute top-4 left-4 px-3 py-1 bg-solar-dark text-white text-xs font-semibold rounded-full">
               {cs.segment}
             </span>
             <figcaption className="absolute bottom-0 left-0 right-0 px-4 py-2 bg-gradient-to-t from-black/70 to-transparent text-[11px] text-white/85">
@@ -232,7 +232,7 @@ export default async function CaseStudyPage({ params }: Props) {
                     <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
                       {h.label}
                     </p>
-                    <p className="text-lg font-extrabold text-solar mt-1.5 leading-snug">
+                    <p className="text-lg font-extrabold text-solar-text mt-1.5 leading-snug">
                       {h.value}
                     </p>
                   </div>
@@ -285,7 +285,7 @@ export default async function CaseStudyPage({ params }: Props) {
                 Lihat layanan{" "}
                 <Link
                   href={cs.relatedService.href}
-                  className="text-solar font-semibold hover:underline underline-offset-2"
+                  className="text-solar-text font-semibold hover:underline underline-offset-2"
                 >
                   {cs.relatedService.label}
                 </Link>{" "}
@@ -295,7 +295,7 @@ export default async function CaseStudyPage({ params }: Props) {
                 href="https://wa.me/6281328190707?text=Halo%20PT.%20Jaya%20Mandiri%20Smart%20Energy%2C%20saya%20tertarik%20solusi%20PLTS%20seperti%20studi%20kasus%20di%20website%20anda"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-6 py-3 bg-solar hover:bg-solar-dark text-white font-semibold text-sm rounded-full transition-colors"
+                className="inline-flex items-center gap-2 px-6 py-3 bg-solar-dark hover:bg-[#146532] text-white font-semibold text-sm rounded-full transition-colors"
               >
                 Konsultasi Gratis via WhatsApp
                 <ArrowRight className="w-4 h-4" />
@@ -320,7 +320,7 @@ export default async function CaseStudyPage({ params }: Props) {
                   href={`/studi-kasus/${o.slug}`}
                   className="group p-6 rounded-2xl bg-card border border-border hover:border-solar/30 hover:shadow-lg transition-all duration-300"
                 >
-                  <span className="px-2.5 py-0.5 rounded-full bg-solar/10 text-solar text-xs font-semibold mb-3 inline-block">
+                  <span className="px-2.5 py-0.5 rounded-full bg-solar/10 text-solar-text text-xs font-semibold mb-3 inline-block">
                     {o.segment} — {formatKwp(o.kapasitasKwp)} {o.jenisSistem}
                   </span>
                   <h3 className="font-bold text-navy dark:text-white leading-snug mb-2 group-hover:text-solar transition-colors">

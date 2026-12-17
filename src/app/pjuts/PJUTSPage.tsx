@@ -91,7 +91,7 @@ export default async function PJUTSPage() {
                 <div className="flex items-start gap-3 mb-2">
                   <span className="text-xl flex-shrink-0">{item.icon}</span>
                   <div>
-                    <p className="font-bold text-red-600 dark:text-red-400 mb-1">{item.problem}</p>
+                    <p className="font-bold text-red-700 dark:text-red-400 mb-1">{item.problem}</p>
                     <p className="text-sm text-muted-foreground leading-relaxed">{item.solution}</p>
                   </div>
                 </div>

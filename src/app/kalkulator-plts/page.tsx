@@ -159,7 +159,7 @@ export default function KalkulatorPltsPage() {
               berdasarkan audit beban dan kondisi atap saat{" "}
               <Link
                 href="/faq#proses-layanan"
-                className="text-solar font-semibold hover:underline underline-offset-2"
+                className="text-solar-text font-semibold hover:underline underline-offset-2"
               >
                 survei gratis
               </Link>
@@ -208,7 +208,7 @@ export default function KalkulatorPltsPage() {
           <div className="text-center">
             <Link
               href="/faq"
-              className="inline-flex items-center gap-2 text-sm font-semibold text-solar hover:gap-3 transition-all"
+              className="inline-flex items-center gap-2 text-sm font-semibold text-solar-text hover:gap-3 transition-all"
             >
               Lihat semua pertanyaan di halaman FAQ
               <ArrowRight className="w-4 h-4" />

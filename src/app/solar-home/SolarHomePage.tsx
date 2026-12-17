@@ -110,7 +110,7 @@ export default async function SolarHomePage() {
                 <div className="flex items-start gap-3 mb-2">
                   <span className="text-xl flex-shrink-0">{item.icon}</span>
                   <div>
-                    <p className="font-bold text-red-600 dark:text-red-400 mb-1">{item.problem}</p>
+                    <p className="font-bold text-red-700 dark:text-red-400 mb-1">{item.problem}</p>
                     <p className="text-sm text-muted-foreground leading-relaxed">{item.solution}</p>
                   </div>
                 </div>
@@ -128,7 +128,7 @@ export default async function SolarHomePage() {
               href="https://wa.me/6281328190707?text=Halo%20PT.%20Jaya%20Mandiri%20Smart%20Energy,%20saya%20ingin%20konsultasi%20PLTS%20untuk%20rumah%20tangga"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-6 py-3 bg-solar hover:bg-solar-dark text-white font-bold rounded-full transition-all duration-300"
+              className="inline-flex items-center gap-2 px-6 py-3 bg-solar-dark hover:bg-[#146532] text-white font-bold rounded-full transition-all duration-300"
             >
               <MessageCircle className="w-4 h-4" />
               Konsultasi Gratis Sekarang
@@ -144,7 +144,7 @@ export default async function SolarHomePage() {
             className="stagger-item text-center mb-12"
             style={{ animationDelay: "0s" }}
           >
-            <span className="inline-block px-4 py-1.5 mb-4 text-sm font-semibold text-solar bg-solar/10 rounded-full">
+            <span className="inline-block px-4 py-1.5 mb-4 text-sm font-semibold text-solar-text bg-solar/10 rounded-full">
               Paket Silver — Rumah Tangga
             </span>
             <h2 className="text-2xl sm:text-3xl font-extrabold text-navy dark:text-white mb-4">
@@ -191,7 +191,7 @@ export default async function SolarHomePage() {
                   </p>
 
                   {pkg.batteryMaxKwh > 0 && (
-                    <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium mb-3 ml-2 ${pkg.popular ? "bg-white/10 text-gold-light" : "bg-gold/10 text-gold"}`}>
+                    <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium mb-3 ml-2 ${pkg.popular ? "bg-white/10 text-gold-light" : "bg-gold/10 text-gold-text"}`}>
                       <Battery className="w-3.5 h-3.5" />
                       LiFePO4 {pkg.batteryMaxKwh} kWh
                     </span>
@@ -199,7 +199,7 @@ export default async function SolarHomePage() {
 
                   <div className={`p-3 rounded-xl mb-4 ${pkg.popular ? "bg-white/10" : "bg-solar/5 border border-solar/10"}`}>
                     <p className={`text-xs ${pkg.popular ? "text-white/60" : "text-muted-foreground"}`}>Produksi harian</p>
-                    <p className={`text-lg font-bold ${pkg.popular ? "text-gold-light" : "text-solar"}`}>
+                    <p className={`text-lg font-bold ${pkg.popular ? "text-gold-light" : "text-solar-text"}`}>
                       {pkg.dailyProduction}
                     </p>
                     <p className={`text-xs mt-1 ${pkg.popular ? "text-white/50" : "text-muted-foreground"}`}>
@@ -209,7 +209,7 @@ export default async function SolarHomePage() {
                       <span className={`text-xs ${pkg.popular ? "text-white/60" : "text-muted-foreground"}`}>
                         ROI ~{roi.roiYearsWithIncrease} thn
                       </span>
-                      <span className={`text-xs font-semibold ${pkg.popular ? "text-gold-light" : "text-gold"}`}>
+                      <span className={`text-xs font-semibold ${pkg.popular ? "text-gold-light" : "text-gold-text"}`}>
                         Hemat 25thn {roi.returnMultiplier}x
                       </span>
                     </div>
@@ -228,8 +228,8 @@ export default async function SolarHomePage() {
                     rel="noopener noreferrer"
                     className={`flex items-center justify-center gap-2 w-full py-3 rounded-xl font-semibold text-sm transition-all duration-300 ${
                       pkg.popular
-                        ? "bg-white text-solar hover:bg-white/90"
-                        : "bg-solar text-white hover:bg-solar-dark"
+                        ? "bg-white text-solar-text hover:bg-white/90"
+                        : "bg-solar-dark text-white hover:bg-[#146532]"
                     }`}
                   >
                     <MessageCircle className="w-4 h-4" />
@@ -243,7 +243,7 @@ export default async function SolarHomePage() {
             ROI &amp; kelipatan hemat dihitung dengan asumsi pemanfaatan energi 80%
             (profil campuran + baterai) dan skenario kenaikan tarif 6%/tahun —
             asumsi simulasi, bukan prediksi. Hitung profil beban Anda di{" "}
-            <a href="/kalkulator-plts" className="text-solar font-semibold hover:underline underline-offset-2">kalkulator PLTS</a>.
+            <a href="/kalkulator-plts" className="text-solar-text font-semibold hover:underline underline-offset-2">kalkulator PLTS</a>.
           </p>
         </div>
       </section>

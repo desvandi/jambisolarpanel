@@ -125,7 +125,7 @@ export default async function MaintenancePage() {
                 <div className="flex items-start gap-3 mb-2">
                   <span className="text-xl flex-shrink-0">{item.icon}</span>
                   <div>
-                    <p className="font-bold text-red-600 dark:text-red-400 mb-1">{item.problem}</p>
+                    <p className="font-bold text-red-700 dark:text-red-400 mb-1">{item.problem}</p>
                     <p className="text-sm text-muted-foreground leading-relaxed">{item.solution}</p>
                   </div>
                 </div>
@@ -137,7 +137,7 @@ export default async function MaintenancePage() {
               href="https://wa.me/6281328190707?text=Halo%20PT.%20Jaya%20Mandiri%20Smart%20Energy,%20saya%20ingin%20konsultasi%20maintenance%20PLTS"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-6 py-3 bg-solar hover:bg-solar-dark text-white font-bold rounded-full transition-all duration-300"
+              className="inline-flex items-center gap-2 px-6 py-3 bg-solar-dark hover:bg-[#146532] text-white font-bold rounded-full transition-all duration-300"
             >
               <MessageCircle className="w-4 h-4" />
               Konsultasi Maintenance via WhatsApp
@@ -150,7 +150,7 @@ export default async function MaintenancePage() {
       <section className="py-16 md:py-20 bg-muted/30">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="stagger-item text-center mb-12" style={{ animationDelay: "0s" }}>
-            <span className="inline-block px-4 py-1.5 mb-4 text-sm font-semibold text-solar bg-solar/10 rounded-full">Layanan Maintenance</span>
+            <span className="inline-block px-4 py-1.5 mb-4 text-sm font-semibold text-solar-text bg-solar/10 rounded-full">Layanan Maintenance</span>
             <h2 className="text-2xl sm:text-3xl font-extrabold text-navy dark:text-white mb-4">
               Paket Layanan Kami
             </h2>
@@ -201,7 +201,7 @@ export default async function MaintenancePage() {
                     </p>
                   </div>
                 ) : (
-                  <p className={`text-sm font-bold mb-4 ${s.popular ? "text-gold-light" : "text-solar"}`}>
+                  <p className={`text-sm font-bold mb-4 ${s.popular ? "text-gold-light" : "text-solar-text"}`}>
                     Konsultasi via WhatsApp
                   </p>
                 )}
@@ -212,8 +212,8 @@ export default async function MaintenancePage() {
                   rel="noopener noreferrer"
                   className={`flex items-center justify-center gap-2 w-full py-3 rounded-xl font-semibold text-sm transition-all duration-300 ${
                     s.popular
-                      ? "bg-white text-solar hover:bg-white/90"
-                      : "bg-solar text-white hover:bg-solar-dark"
+                      ? "bg-white text-solar-text hover:bg-white/90"
+                      : "bg-solar-dark text-white hover:bg-[#146532]"
                   }`}
                 >
                   <MessageCircle className="w-4 h-4" />

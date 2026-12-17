@@ -109,7 +109,7 @@ export default async function ArticleDetailPage({ params }: Props) {
           <div className="max-w-3xl mx-auto xl:mx-0">
             {/* Meta */}
             <div className="flex flex-wrap items-center gap-3 mb-8 text-sm text-muted-foreground">
-              <span className="px-2.5 py-0.5 rounded-full bg-solar/10 text-solar text-xs font-semibold">
+              <span className="px-2.5 py-0.5 rounded-full bg-solar/10 text-solar-text text-xs font-semibold">
                 {article.category}
               </span>
               <span className="inline-flex items-center gap-1.5">
@@ -154,7 +154,7 @@ export default async function ArticleDetailPage({ params }: Props) {
                 <BookMarked className="w-4 h-4 text-solar flex-shrink-0" />
                 Ada istilah yang belum dikenal? Buka Kamus Istilah PLTS
               </span>
-              <span className="text-solar font-semibold text-sm group-hover:translate-x-1 transition-transform flex-shrink-0">
+              <span className="text-solar-text font-semibold text-sm group-hover:translate-x-1 transition-transform flex-shrink-0">
                 &rarr;
               </span>
             </Link>
@@ -240,7 +240,7 @@ export default async function ArticleDetailPage({ params }: Props) {
                   href={`/artikel/${rel.slug}`}
                   className="group p-6 rounded-2xl bg-card border border-border hover:border-solar/30 hover:shadow-lg hover:shadow-solar/5 hover-lift transition-all duration-300"
                 >
-                  <span className="px-2.5 py-0.5 rounded-full bg-solar/10 text-solar text-xs font-semibold mb-3 inline-block">
+                  <span className="px-2.5 py-0.5 rounded-full bg-solar/10 text-solar-text text-xs font-semibold mb-3 inline-block">
                     {rel.category}
                   </span>
                   <h3 className="font-bold text-navy dark:text-white leading-snug mb-2 group-hover:text-solar transition-colors">

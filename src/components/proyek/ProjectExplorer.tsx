@@ -81,7 +81,7 @@ export function ProjectExplorer({ projects }: { projects: ProjectCardData[] }) {
               onClick={() => setActive(opt.value)}
               className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-solar focus-visible:ring-offset-2 ${
                 isActive
-                  ? "bg-solar text-white shadow-lg shadow-solar/30"
+                  ? "bg-solar-dark text-white shadow-lg shadow-solar/30"
                   : "bg-card border border-border text-muted-foreground hover:border-solar/50 hover:text-foreground"
               }`}
             >
@@ -108,7 +108,7 @@ export function ProjectExplorer({ projects }: { projects: ProjectCardData[] }) {
           <>
             {" "}
             di segmen{" "}
-            <strong className="text-solar">
+            <strong className="text-solar-text">
               {SEGMENT_LABELS[active as ProjectSegment]}
             </strong>
           </>
@@ -144,7 +144,7 @@ export function ProjectExplorer({ projects }: { projects: ProjectCardData[] }) {
                       />
                     )}
                     <div className="absolute inset-0 bg-gradient-to-t from-navy/80 via-transparent to-transparent" />
-                    <span className="absolute top-3 left-3 px-3 py-1 bg-solar text-white text-xs font-semibold rounded-full">
+                    <span className="absolute top-3 left-3 px-3 py-1 bg-solar-dark text-white text-xs font-semibold rounded-full">
                       {SEGMENT_LABELS[p.segment]}
                     </span>
                     <div className="absolute bottom-3 left-3 right-3">
@@ -159,7 +159,7 @@ export function ProjectExplorer({ projects }: { projects: ProjectCardData[] }) {
                   </div>
                   <div className="p-6 flex flex-col flex-1">
                     <div className="flex flex-wrap gap-2 mb-4">
-                      <span className="inline-flex items-center gap-1 px-2 py-1 bg-solar/5 rounded-md text-xs font-medium text-solar">
+                      <span className="inline-flex items-center gap-1 px-2 py-1 bg-solar/5 rounded-md text-xs font-medium text-solar-text">
                         <Zap className="w-3 h-3" />
                         {p.kapasitasLabel}
                       </span>
@@ -167,11 +167,11 @@ export function ProjectExplorer({ projects }: { projects: ProjectCardData[] }) {
                     <p className="text-sm text-muted-foreground leading-relaxed flex-1">
                       {p.summary}
                     </p>
-                    <p className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-solar">
+                    <p className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-solar-text">
                       <TrendingDown className="w-4 h-4" />
                       {p.hasilLabel}
                     </p>
-                    <span className="inline-flex items-center gap-1.5 mt-3 text-sm font-semibold text-solar group-hover:gap-2.5 transition-all">
+                    <span className="inline-flex items-center gap-1.5 mt-3 text-sm font-semibold text-solar-text group-hover:gap-2.5 transition-all">
                       Baca studi kasus lengkap{" "}
                       <ArrowRight className="w-4 h-4" />
                     </span>
@@ -199,7 +199,7 @@ export function ProjectExplorer({ projects }: { projects: ProjectCardData[] }) {
                     </div>
                     <div className="flex items-center justify-between text-sm">
                       <span className="text-muted-foreground">Hasil</span>
-                      <span className="font-semibold text-solar flex items-center gap-1">
+                      <span className="font-semibold text-solar-text flex items-center gap-1">
                         <TrendingDown className="w-3.5 h-3.5" />
                         {p.hasilLabel}
                       </span>

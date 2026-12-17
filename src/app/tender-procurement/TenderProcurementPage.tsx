@@ -87,7 +87,7 @@ export default function TenderProcurementPage() {
                 <div className="flex items-start gap-3 mb-2">
                   <span className="text-xl flex-shrink-0">{item.icon}</span>
                   <div>
-                    <p className="font-bold text-red-600 dark:text-red-400 mb-1">{item.problem}</p>
+                    <p className="font-bold text-red-700 dark:text-red-400 mb-1">{item.problem}</p>
                     <p className="text-sm text-muted-foreground leading-relaxed">{item.solution}</p>
                   </div>
                 </div>
@@ -152,7 +152,7 @@ export default function TenderProcurementPage() {
                 className="stagger-item text-center p-4 rounded-xl border border-border bg-card"
                 style={{ animationDelay: `${i * 0.08}s` }}
               >
-                <div className="w-10 h-10 rounded-full bg-solar text-white flex items-center justify-center mx-auto mb-3 text-lg font-bold">
+                <div className="w-10 h-10 rounded-full bg-solar-dark text-white flex items-center justify-center mx-auto mb-3 text-lg font-bold">
                   {s.step}
                 </div>
                 <h3 className="font-bold text-navy dark:text-white text-sm mb-1">{s.title}</h3>
@@ -177,7 +177,7 @@ export default function TenderProcurementPage() {
               href="https://wa.me/6281328190707?text=Halo%20PT.%20Jaya%20Mandiri%20Smart%20Energy,%20saya%20ingin%20konsultasi%20mengenai%20pengadaan%20energi%20terbarukan%20untuk%20proyek%20kami.%20Mohon%20informasi%20lebih%20lanjut."
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-8 py-4 bg-solar hover:bg-solar-dark text-white font-bold rounded-full transition-all duration-300 hover:shadow-xl hover:shadow-solar/30 hover:scale-105"
+              className="inline-flex items-center gap-2 px-8 py-4 bg-solar-dark hover:bg-[#146532] text-white font-bold rounded-full transition-all duration-300 hover:shadow-xl hover:shadow-solar/30 hover:scale-105"
             >
               <MessageCircle className="w-5 h-5" />
               Konsultasi via WhatsApp
