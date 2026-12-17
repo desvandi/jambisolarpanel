@@ -190,7 +190,7 @@ export function ArticleBlocks({ blocks }: { blocks: ArticleBlock[] }) {
                 <p className="text-foreground/90 leading-relaxed mb-4">{block.text}</p>
                 <Link
                   href={block.href}
-                  className="inline-flex items-center gap-2 px-6 py-3 bg-solar hover:bg-solar-dark text-white font-semibold text-sm rounded-full transition-colors"
+                  className="inline-flex items-center gap-2 px-6 py-3 bg-solar-dark hover:bg-[#146532] text-white font-semibold text-sm rounded-full transition-colors"
                 >
                   {block.label}
                   <ArrowRight className="w-4 h-4" />
@@ -211,7 +211,7 @@ export function ArticleBlocks({ blocks }: { blocks: ArticleBlock[] }) {
                     >
                       <summary className="flex items-start justify-between gap-3 cursor-pointer list-none px-4 py-3.5 text-sm font-semibold text-navy dark:text-white [&::-webkit-details-marker]:hidden">
                         <span>{item.q}</span>
-                        <span className="mt-0.5 flex-shrink-0 text-solar transition-transform group-open:rotate-45 font-bold text-lg leading-none">
+                        <span className="mt-0.5 flex-shrink-0 text-solar-text transition-transform group-open:rotate-45 font-bold text-lg leading-none">
                           +
                         </span>
                       </summary>
@@ -236,7 +236,7 @@ export function ArticleBlocks({ blocks }: { blocks: ArticleBlock[] }) {
                       >
                         <ArrowRight className="w-3.5 h-3.5 text-solar flex-shrink-0 relative top-0.5 group-hover:translate-x-1 transition-transform" />
                         <span>
-                          <span className="font-semibold text-solar group-hover:underline underline-offset-2">
+                          <span className="font-semibold text-solar-text group-hover:underline underline-offset-2">
                             {item.label}
                           </span>
                           {item.desc ? (

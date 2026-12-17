@@ -70,7 +70,7 @@ export function SewaPltsComparisonTable() {
           className="stagger-item text-center mb-10 max-w-3xl mx-auto"
           style={{ animationDelay: "0s" }}
         >
-          <span className="inline-block px-4 py-1.5 mb-3 text-sm font-semibold text-solar bg-solar/10 rounded-full">
+          <span className="inline-block px-4 py-1.5 mb-3 text-sm font-semibold text-solar-text bg-solar/10 rounded-full">
             Ringkasan Semua Paket
           </span>
           <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-navy dark:text-white mb-3">
@@ -138,7 +138,7 @@ export function SewaPltsComparisonTable() {
                       <td className="p-3 sticky left-0 bg-inherit z-10">
                         <div className="flex items-center gap-2">
                           {pkg.popular && (
-                            <span className="text-[10px] font-bold text-gold">⭐</span>
+                            <span className="text-[10px] font-bold text-gold-text">⭐</span>
                           )}
                           <span className="font-bold text-navy dark:text-white">
                             {pkg.name}
@@ -148,7 +148,7 @@ export function SewaPltsComparisonTable() {
                           {pkg.estimatedMonthlyKwh} kWh/bln
                         </p>
                       </td>
-                      <td className="p-3 text-center font-semibold text-solar">
+                      <td className="p-3 text-center font-semibold text-solar-text">
                         {pkg.kWp}
                       </td>
                       <td className="p-3 text-center text-muted-foreground">
@@ -204,12 +204,12 @@ export function SewaPltsComparisonTable() {
                 <div className="flex items-center justify-between mb-2">
                   <div className="flex items-center gap-2">
                     {pkg.popular && (
-                      <span className="text-[10px] font-bold text-gold">⭐</span>
+                      <span className="text-[10px] font-bold text-gold-text">⭐</span>
                     )}
                     <span className="font-bold text-navy dark:text-white">
                       {pkg.name}
                     </span>
-                    <span className="text-xs text-solar font-semibold">
+                    <span className="text-xs text-solar-text font-semibold">
                       {pkg.kWp} kWp
                     </span>
                   </div>
@@ -236,13 +236,13 @@ export function SewaPltsComparisonTable() {
                   </div>
                   <div>
                     <p className="text-muted-foreground">Sewa/bulan</p>
-                    <p className="font-bold text-solar">
+                    <p className="font-bold text-solar-text">
                       {formatRentalRpShort(pkg.monthlyPrice)}
                     </p>
                   </div>
                   <div>
                     <p className="text-muted-foreground">Sewa/tahun</p>
-                    <p className="font-semibold text-gold">
+                    <p className="font-semibold text-gold-text">
                       {formatRentalRpShort(pkg.annualPrice)}
                     </p>
                   </div>
