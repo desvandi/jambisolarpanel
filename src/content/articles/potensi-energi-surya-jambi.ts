@@ -13,7 +13,7 @@ export const article: Article = {
   // dan tabel kapasitas di artikel ini).
   // 2026-12-10: pendalaman konten — tambah bagian mitos-fakta, tabel simulasi
   // nilai produksi per bulan, blok FAQ, dan tautan baru (panduan pemula, sewa).
-  updated: "2026-12-10",
+  updated: "2026-12-17",
   readingMinutes: 9,
   keyTakeaways: [
     "Jambi berada dekat garis khatulistiwa sehingga iradiasi mataharinya tinggi dan relatif stabil sepanjang tahun.",

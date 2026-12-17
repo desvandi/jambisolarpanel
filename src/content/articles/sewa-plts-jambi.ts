@@ -7,6 +7,9 @@ export const article: Article = {
     "Panduan sewa PLTS Jambi: cara kerja skema sewa, paket 1-10 kWp dan biaya bulanannya, perbandingan beli vs sewa, serta siapa yang cocok menyewa.",
   category: "Biaya & Harga",
   date: "2026-12-10",
+  // 2026-12-17: harga sewa seluruh paket mengikuti aturan resmi baru —
+  // bulanan = harga beli tunai ÷ 36 (bulat ke atas ke Rp50rb).
+  updated: "2026-12-17",
   readingMinutes: 9,
   keyTakeaways: [
     "Sewa PLTS memungkinkan Anda memakai panel surya dengan pembayaran bulanan mulai Rp 700 ribu (harga beli tunai dibagi 36) — tanpa mengeluarkan biaya pembelian sistem Rp 25-180 juta di depan.",

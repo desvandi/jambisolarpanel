@@ -25,7 +25,9 @@ const LAST_MODIFIED = {
   // 2026-09-24: copy TrustSection (klaim legalitas) — perubahan konten nyata.
   // 2026-09-25: sinkronisasi kapasitas portofolio SocialProofSection dengan
   // caseStudies.ts (villa 5,2 kWp, sawit 10,4 kWp) — audit ulang total.
-  home: "2026-09-25",
+  // 2026-12-17: JSON-LD LocalBusiness +email/taxID/foundingDate/identifier NIB
+  // + baris legalitas footer (structured data nyata).
+  home: "2026-12-17",
   // 2026-09-24: panel metodologi + penulisan ulang klaim penghematan/ROI.
   solarHome: "2026-09-24",
   solarCommercial: "2026-09-24",
@@ -35,7 +37,10 @@ const LAST_MODIFIED = {
   // "Rp 0 (gratis matahari)"/"air gratis 20+ tahun"/"100% tenaga surya"
   // ditulis ulang jadi akuntansi jujur (tanpa BBM & listrik, perawatan
   // tetap ada, garansi performa 25 thn) + footnote estimasi kasar.
-  solarPump: "2026-09-24",
+  // 2026-12-17: jumlah panel paket disinkronkan dengan tab BOM Spreadsheet
+  // (1 HP = 2, 1,5 HP = 3, 2 HP = 4, 3 HP = 6 panel × 740 Wp) — perubahan
+  // konten nyata, bukan refactor.
+  solarPump: "2026-12-17",
   // 2026-09-24 (audit R8 lanjutan): model simulasi khusus EV ditulis ulang —
   // klaim "100% energi surya"/"gratis"/"Rp 5-7 jt" dihapus, tarif disatukan
   // ke DESIGN_PARAMS, penghematan charging = min(produksi, kebutuhan) × 70% × tarif.
@@ -52,21 +57,28 @@ const LAST_MODIFIED = {
   // 2026-09-24: stat hero & klaim "hingga 90%" ditulis ulang + catatan kaki.
   // 2026-09-24 (audit R8 lanjutan): label paket "Hemat hingga Rp X" diganti
   // simulasi terhitung dari model pusat (simulatePackageSavings) + footnote.
-  sewaPlts: "2026-09-24",
+  // 2026-12-17: aturan harga sewa baru (cash ÷ 36, bulat ke atas Rp50rb)
+  // di-enforce runtime; seluruh harga, FAQ, & preset kalkulator berubah.
+  sewaPlts: "2026-12-17",
   // 2026-09-24: blok verifikasi legalitas ditambahkan.
-  tentangKami: "2026-09-24",
+  // 2026-12-17: section baru "Legalitas Perusahaan" (nomor NIB/NPWP/AHU/
+  // Sertifikat Standar KBLI/SPPL/K3L/Tata Ruang) — perubahan konten nyata.
+  tentangKami: "2026-12-17",
   // 2026-09-24: studi kasus diperdalam (spesifikasi, metode data, batasan).
   // 2026-09-25: koreksi kapasitas terpasang studi kasus (92bfded: villa 5,2
   // kWp, sawit 10,4 kWp — berlaku juga utk 3 URL /studi-kasus/* yang memakai
   // tanggal ini) + sinkronisasi meta description /proyek (sweep audit).
   proyek: "2026-09-25",
   // 2026-09-24 (R8): footnote estimasi hemat memakai model pemanfaatan energi.
-  hargaPanelSurya: "2026-09-24",
+  // 2026-12-17: angka sewa mulai (blok sewa PLTS) mengikuti aturan baru.
+  hargaPanelSurya: "2026-12-17",
   artikelIndex: "2026-09-23",
   // 2026-09-24: jawaban ROI & performa hujan ditulis ulang (metodologi).
   faq: "2026-09-24",
   kalkulatorPlts: "2026-09-24",
-  istilahPlts: "2026-09-24",
+  // 2026-12-17: definisi "sewa PLTS" — angka harga bulanan diperbarui
+  // mengikuti aturan baru (Rp700rb).
+  istilahPlts: "2026-12-17",
 } as const;
 
 export default function sitemap(): MetadataRoute.Sitemap {

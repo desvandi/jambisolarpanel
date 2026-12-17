@@ -12,7 +12,10 @@ export const article: Article = {
   // 2026-12-10: pendalaman — H2 baru (contoh perhitungan debit, kesalahan
   // umum); tabel simulasi kapasitas air harian; FAQ 6 Q&A; tautan baru
   // (net-metering-pln, cara-kerja-plts-panduan-pemula).
-  updated: "2026-12-10",
+  // 2026-12-17: sinkron jumlah panel dengan tab BOM Spreadsheet —
+  // 1 HP = 2 × 740 Wp, 1,5 HP = 3, 2 HP = 4, 3 HP = 6; simulasi debit
+  // dihitung ulang mengikuti kapasitas baru.
+  updated: "2026-12-17",
   readingMinutes: 9,
   keyTakeaways: [
     "Solar pump mengubah sinar matahari langsung menjadi daya pompa — tanpa BBM, tanpa tagihan, dan tanpa kabel PLN.",

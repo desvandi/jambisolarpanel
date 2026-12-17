@@ -11,7 +11,7 @@ export const article: Article = {
   // 2026-12-10: pendalaman konten — tambah tabel simulasi tiga profil rumah,
   // bagian alternatif anggaran (mulai tanpa baterai / sewa), blok FAQ, tautan
   // baru (sewa PLTS, panduan pemula), acuan tarif tunggal Rp 1.444,7/kWh.
-  updated: "2026-12-10",
+  updated: "2026-12-17",
   readingMinutes: 10,
   keyTakeaways: [
     "Biaya pasang PLTS mencakup panel, inverter, baterai (opsional), mounting, kabel, proteksi, serta jasa survei dan instalasi — paket rumah 1,3–5,2 kWp berharga Rp 31,3–76,6 juta, sudah termasuk PPN 11%.",
