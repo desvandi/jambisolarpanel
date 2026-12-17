@@ -24,7 +24,7 @@ export function PrintPricelistButton() {
     <button
       type="button"
       onClick={handlePrint}
-      className="no-print inline-flex items-center gap-2 px-4 py-2 rounded-full border border-solar/30 bg-card text-solar text-xs sm:text-sm font-semibold hover:bg-solar/10 hover:border-solar transition-all duration-200 hover:scale-105 flex-shrink-0"
+      className="no-print inline-flex items-center gap-2 px-4 py-2 rounded-full border border-solar/30 bg-card text-solar-text text-xs sm:text-sm font-semibold hover:bg-solar/10 hover:border-solar transition-all duration-200 hover:scale-105 flex-shrink-0"
       aria-label="Cetak / Simpan PDF daftar harga panel surya"
     >
       {clicked ? (

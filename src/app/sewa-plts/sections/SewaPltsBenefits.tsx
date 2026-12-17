@@ -37,7 +37,7 @@ export function SewaPltsBenefits() {
           className="stagger-item text-center mb-14 max-w-3xl mx-auto"
           style={{ animationDelay: "0s" }}
         >
-          <span className="inline-block px-4 py-1.5 mb-4 text-sm font-semibold text-solar bg-solar/10 rounded-full">
+          <span className="inline-block px-4 py-1.5 mb-4 text-sm font-semibold text-solar-text bg-solar/10 rounded-full">
             Mengapa Sewa PLTS?
           </span>
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-navy dark:text-white mb-5">
@@ -81,7 +81,7 @@ export function SewaPltsBenefits() {
           style={{ animationDelay: "0.3s" }}
         >
           <p className="text-center text-base sm:text-lg text-navy dark:text-white leading-relaxed">
-            <strong className="text-solar">Lebih Hemat. Lebih Mandiri. Lebih Ramah Lingkungan.</strong>
+            <strong className="text-solar-text">Lebih Hemat. Lebih Mandiri. Lebih Ramah Lingkungan.</strong>
             <br />
             <span className="text-muted-foreground">
               Bayar bulanan, nikmati listrik tenaga surya hari ini juga — tanpa

@@ -144,7 +144,7 @@ export function SewaPltsCalculator() {
                     onClick={() => setUsage(preset.value)}
                     className={`px-3 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all duration-200 ${
                       usage === preset.value
-                        ? "bg-solar text-white shadow-lg shadow-solar/30"
+                        ? "bg-solar-dark text-white shadow-lg shadow-solar/30"
                         : "bg-white dark:bg-navy text-navy dark:text-white border border-border hover:border-solar/50"
                     }`}
                   >
@@ -171,7 +171,7 @@ export function SewaPltsCalculator() {
                 />
                 <span className="text-xs text-muted-foreground">kWh</span>
               </div>
-              <div className="text-3xl sm:text-4xl font-extrabold text-solar">
+              <div className="text-3xl sm:text-4xl font-extrabold text-solar-text">
                 {usage.toLocaleString("id-ID")}
                 <span className="text-base font-medium text-muted-foreground ml-1">
                   kWh/bulan
@@ -195,7 +195,7 @@ export function SewaPltsCalculator() {
                     onClick={() => setBudget(preset.value)}
                     className={`px-3 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all duration-200 ${
                       budget === preset.value
-                        ? "bg-solar text-white shadow-lg shadow-solar/30"
+                        ? "bg-solar-dark text-white shadow-lg shadow-solar/30"
                         : "bg-white dark:bg-navy text-navy dark:text-white border border-border hover:border-solar/50"
                     }`}
                   >
@@ -223,7 +223,7 @@ export function SewaPltsCalculator() {
                 />
                 <span className="text-xs text-muted-foreground">Rp</span>
               </div>
-              <div className="text-3xl sm:text-4xl font-extrabold text-solar">
+              <div className="text-3xl sm:text-4xl font-extrabold text-solar-text">
                 {formatRentalRp(budget)}
                 <span className="text-base font-medium text-muted-foreground ml-1">
                   /bulan
@@ -273,7 +273,7 @@ export function SewaPltsCalculator() {
                         <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wide">
                           Paket Rekomendasi
                         </p>
-                        <p className="text-lg font-bold text-solar">{pkg.name}</p>
+                        <p className="text-lg font-bold text-solar-text">{pkg.name}</p>
                         <p className="text-[11px] text-muted-foreground">
                           {pkg.kWp} kWp + {pkg.storageKwh} kWh baterai
                         </p>
@@ -316,7 +316,7 @@ export function SewaPltsCalculator() {
                       <p className="text-[11px] text-muted-foreground leading-relaxed mt-0.5">
                         Bukan sekadar hemat tagihan — rumah Anda tetap menyala
                         otomatis saat PLN padam. Sistem ini juga{" "}
-                        <strong className="text-solar">mengurangi tagihan PLN hingga {recSavings.coveragePercent}%</strong>{" "}
+                        <strong className="text-solar-text">mengurangi tagihan PLN hingga {recSavings.coveragePercent}%</strong>{" "}
                         dengan kapasitas produksi {recSavings.monthlyProduction.toLocaleString("id-ID")} kWh/bulan.
                         Nilai backup ini tidak didapat dari PLN biasa.
                       </p>
@@ -339,7 +339,7 @@ export function SewaPltsCalculator() {
                     <div className="flex-1">
                       <p className="text-xs font-semibold text-navy dark:text-white">
                         Biaya instalasi:{" "}
-                        <span className="text-gold">{formatRentalRp(installationFee)}</span>
+                        <span className="text-gold-text">{formatRentalRp(installationFee)}</span>
                       </p>
                       <p className="text-[11px] text-muted-foreground mt-0.5 leading-relaxed">
                         Dibayar di awal kontrak, sudah termasuk bongkar saat kontrak selesai.
@@ -347,11 +347,11 @@ export function SewaPltsCalculator() {
                           <>
                             {" "}
                             Bisa dicicil{" "}
-                            <strong className="text-gold">
+                            <strong className="text-gold-text">
                               {installment.months} bulan
                             </strong>{" "}
                             @{" "}
-                            <strong className="text-gold">
+                            <strong className="text-gold-text">
                               {formatRentalRpShort(installment.installmentPerMonth)}/bulan
                             </strong>{" "}
                             (digabung dengan sewa bulanan di 2 bulan pertama).
@@ -370,13 +370,13 @@ export function SewaPltsCalculator() {
                       <div className="flex-1">
                         <p className="text-xs font-semibold text-navy dark:text-white">
                           Opsi bayar tahunan:{" "}
-                          <span className="text-emerald-600 dark:text-emerald-400">
+                          <span className="text-emerald-700 dark:text-emerald-400">
                             {formatRentalRp(pkg.annualPrice)}
                           </span>
                         </p>
                         <p className="text-[11px] text-muted-foreground mt-0.5 leading-relaxed">
                           Lebih hemat{" "}
-                          <strong className="text-emerald-600 dark:text-emerald-400">
+                          <strong className="text-emerald-700 dark:text-emerald-400">
                             {formatRentalRpShort(annualSavings)}/tahun
                           </strong>{" "}
                           dibanding bayar bulanan 12×.
@@ -400,7 +400,7 @@ export function SewaPltsCalculator() {
                 <p className="text-xs text-muted-foreground mb-4 leading-relaxed">
                   Bandingkan dampak setiap paket terhadap tagihan PLN Anda
                   ({formatRentalRp(plnCostBefore)}/bulan). Semua paket sudah
-                  termasuk <strong className="text-solar">backup otomatis saat PLN padam</strong> —
+                  termasuk <strong className="text-solar-text">backup otomatis saat PLN padam</strong> —
                   nilai yang tidak didapat dari PLN biasa.
                 </p>
 
@@ -433,7 +433,7 @@ export function SewaPltsCalculator() {
                         <div className="col-span-12 md:col-span-3">
                           <div className="flex items-center gap-1.5 flex-wrap">
                             {isRecommended && (
-                              <span className="text-[9px] font-bold text-white bg-solar px-1.5 py-0.5 rounded">
+                              <span className="text-[9px] font-bold text-white bg-solar-dark px-1.5 py-0.5 rounded">
                                 REKOMENDASI
                               </span>
                             )}
@@ -446,13 +446,13 @@ export function SewaPltsCalculator() {
                           </div>
                           <div className="flex items-center gap-1 mt-0.5">
                             {!isRecommended && s.affordable && (
-                              <span className="inline-flex items-center gap-0.5 text-[9px] text-emerald-600 dark:text-emerald-400">
+                              <span className="inline-flex items-center gap-0.5 text-[9px] text-emerald-700 dark:text-emerald-400">
                                 <Check className="w-2.5 h-2.5" />
                                 terjangkau
                               </span>
                             )}
                             {!s.affordable && (
-                              <span className="inline-flex items-center gap-0.5 text-[9px] text-amber-600 dark:text-amber-400">
+                              <span className="inline-flex items-center gap-0.5 text-[9px] text-amber-700 dark:text-amber-400">
                                 <AlertTriangle className="w-2.5 h-2.5" />
                                 di atas budget
                               </span>
@@ -474,7 +474,7 @@ export function SewaPltsCalculator() {
                         {/* PLN turun */}
                         <div className="col-span-3 md:col-span-2 text-right">
                           <p className="text-[10px] text-muted-foreground md:hidden">PLN turun</p>
-                          <p className="font-semibold text-solar">
+                          <p className="font-semibold text-solar-text">
                             −{formatRentalRpShort(s.plnSaving)}
                           </p>
                         </div>
@@ -490,7 +490,7 @@ export function SewaPltsCalculator() {
                         {/* Backup (durasi baterai saat PLN padam) */}
                         <div className="col-span-3 md:col-span-2 text-right">
                           <p className="text-[10px] text-muted-foreground md:hidden">Backup</p>
-                          <p className="font-semibold text-emerald-600 dark:text-emerald-400">
+                          <p className="font-semibold text-emerald-700 dark:text-emerald-400">
                             {s.pkg.storageKwh} kWh
                           </p>
                           <p className="text-[9px] text-muted-foreground">baterai LiFePO4</p>
@@ -501,9 +501,9 @@ export function SewaPltsCalculator() {
                           <p
                             className={`font-bold ${
                               s.coveragePercent >= 70
-                                ? "text-solar"
+                                ? "text-solar-text"
                                 : s.coveragePercent >= 40
-                                ? "text-amber-600 dark:text-amber-400"
+                                ? "text-amber-700 dark:text-amber-400"
                                 : "text-muted-foreground"
                             }`}
                           >
@@ -519,7 +519,7 @@ export function SewaPltsCalculator() {
                 {hiddenCount > 0 && (
                   <button
                     onClick={() => setShowAllPackages(!showAllPackages)}
-                    className="w-full mt-3 py-2 text-xs font-semibold text-solar hover:bg-solar/5 rounded-lg transition-colors flex items-center justify-center gap-1"
+                    className="w-full mt-3 py-2 text-xs font-semibold text-solar-text hover:bg-solar/5 rounded-lg transition-colors flex items-center justify-center gap-1"
                   >
                     {showAllPackages ? (
                       <>
@@ -624,7 +624,7 @@ export function SewaPltsCalculator() {
                 href={buildWhatsAppUrl(waMsg)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-8 py-4 bg-solar hover:bg-solar-dark text-white font-bold rounded-full transition-all duration-300 hover:shadow-xl hover:shadow-solar/30 hover:scale-105"
+                className="inline-flex items-center gap-2 px-8 py-4 bg-solar-dark hover:bg-[#146532] text-white font-bold rounded-full transition-all duration-300 hover:shadow-xl hover:shadow-solar/30 hover:scale-105"
               >
                 <MessageCircle className="w-5 h-5" />
                 Konsultasi Paket {pkg?.name ?? "Saya"}
