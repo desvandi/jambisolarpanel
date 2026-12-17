@@ -65,11 +65,40 @@ export class PricingSourceError extends Error {
 }
 
 function toNumber(v: unknown): number | undefined {
-  const n = typeof v === "string" ? Number(v) : (v as number);
-  return typeof n === "number" && isFinite(n) ? n : undefined;
+  // Eksplisit per brief Bagian B:
+  // - null/undefined, boolean, object/array, dan tipe lainnya -> ditolak.
+  // - String kosong / spasi saja -> ditolak (bukan dianggap "bernilai 0").
+  // - NaN dan (±)Infinity -> ditolak (wajib berhingga).
+  // - String numerik (mis. "0", "12.5") tetap diterima — Apps Script dapat
+  //   mengirim angka sebagai string.
+  if (v === null || v === undefined) return undefined;
+  if (typeof v === "number") return Number.isFinite(v) ? v : undefined;
+  if (typeof v === "string") {
+    const s = v.trim();
+    if (s === "") return undefined;
+    const n = Number(s);
+    return Number.isFinite(n) ? n : undefined;
+  }
+  return undefined;
 }
 
-/** Field harga komponen wajib (key → angka > 0 kecuali yang boleh 0). */
+/**
+ * Semantik minimum mengikuti metadata field (bukan hardcoded):
+ * - `min` eksplisit (mis. 0): nilai SAMA dengan min DITERIMA
+ *   (marginPct = 0 / ppnPct = 0 valid), di bawah min ditolak.
+ * - tanpa `min`: field wajib positif (> 0) — nilai 0 ditolak.
+ * Angka tidak berhingga selalu ditolak (toNumber sudah menyaring,
+ * pemeriksaan di sini menjaga eksplisit jika dipakai ulang).
+ */
+function isInvalidNumber(n: number | undefined, min: number | undefined): boolean {
+  if (n === undefined || !Number.isFinite(n)) return true;
+  return min === undefined ? n <= 0 : n < min;
+}
+
+/**
+ * Field harga komponen wajib.
+ * `min` opsional: tanpa `min` = wajib > 0; `min: 0` = nilai 0 sah.
+ */
 const COMPONENT_FIELDS: Array<{ key: keyof ComponentPrices; min?: number }> = [
   { key: "panelWattage" },
   { key: "panelPerUnit", min: 0 },
@@ -166,33 +195,31 @@ export async function fetchFreshPricing(): Promise<FreshPricingSnapshot> {
   const components = {} as ComponentPrices;
   for (const f of COMPONENT_FIELDS) {
     const n = toNumber(data[f.key]);
-    const min = f.min ?? 0;
-    if (n === undefined || n <= min) {
+    if (n !== undefined && !isInvalidNumber(n, f.min)) {
+      components[f.key] = n;
+    } else {
       missing.push(String(f.key));
-      continue;
     }
-    components[f.key] = n;
   }
 
   const inverters = {} as InverterPrices;
   for (const k of INVERTER_FIELDS) {
     const n = toNumber(data[k]);
-    if (n === undefined || n <= 0) {
+    if (n !== undefined && !isInvalidNumber(n, undefined)) {
+      inverters[k] = n;
+    } else {
       missing.push(k);
-      continue;
     }
-    inverters[k] = n;
   }
 
   const settings = {} as PricingSettings;
   for (const f of SETTING_FIELDS) {
     const n = toNumber(data[f.key]);
-    const min = f.min ?? 0;
-    if (n === undefined || n <= min) {
+    if (n !== undefined && !isInvalidNumber(n, f.min)) {
+      settings[f.key] = n;
+    } else {
       missing.push(String(f.key));
-      continue;
     }
-    settings[f.key] = n;
   }
 
   if (missing.length > 0) {
