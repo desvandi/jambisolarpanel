@@ -17,7 +17,7 @@ export interface ExplorerArticle {
 
 const CATEGORY_STYLES: Record<ArticleCategory, string> = {
   "Biaya & Harga": "bg-gold/10 text-gold-light dark:text-gold border border-gold/20",
-  "Panduan Teknis": "bg-solar/10 text-solar border border-solar/20",
+  "Panduan Teknis": "bg-solar/10 text-solar-text border border-solar/20",
   "Energi Surya Jambi": "bg-foreground/5 text-foreground/80 border border-foreground/10",
   "Kebun & Perkebunan": "bg-solar/10 text-solar-dark dark:text-solar-light border border-solar/20",
 };
@@ -80,7 +80,7 @@ export function ArticleExplorer({ articles }: { articles: ExplorerArticle[] }) {
           <button
             onClick={() => setCategory("Semua")}
             data-selected={category === "Semua"}
-            className="wizard-option px-4 py-1.5 rounded-full border border-border bg-background text-xs font-semibold text-muted-foreground data-[selected=true]:border-solar data-[selected=true]:text-solar"
+            className="wizard-option px-4 py-1.5 rounded-full border border-border bg-background text-xs font-semibold text-muted-foreground data-[selected=true]:border-solar data-[selected=true]:text-solar-text"
           >
             Semua ({articles.length})
           </button>
@@ -89,7 +89,7 @@ export function ArticleExplorer({ articles }: { articles: ExplorerArticle[] }) {
               key={cat}
               onClick={() => setCategory(cat)}
               data-selected={category === cat}
-              className="wizard-option px-4 py-1.5 rounded-full border border-border bg-background text-xs font-semibold text-muted-foreground data-[selected=true]:border-solar data-[selected=true]:text-solar"
+              className="wizard-option px-4 py-1.5 rounded-full border border-border bg-background text-xs font-semibold text-muted-foreground data-[selected=true]:border-solar data-[selected=true]:text-solar-text"
             >
               {cat} ({count})
             </button>
@@ -117,7 +117,7 @@ export function ArticleExplorer({ articles }: { articles: ExplorerArticle[] }) {
                 <span
                   className={`px-2.5 py-0.5 rounded-full text-xs font-semibold ${
                     CATEGORY_STYLES[article.category] ??
-                    "bg-solar/10 text-solar border border-solar/20"
+                    "bg-solar/10 text-solar-text border border-solar/20"
                   }`}
                 >
                   {article.category}
@@ -135,7 +135,7 @@ export function ArticleExplorer({ articles }: { articles: ExplorerArticle[] }) {
               </p>
               <div className="flex items-center justify-between text-xs text-muted-foreground">
                 <span>{article.dateLabel}</span>
-                <span className="inline-flex items-center gap-1 font-semibold text-solar group-hover:gap-2 transition-all">
+                <span className="inline-flex items-center gap-1 font-semibold text-solar-text group-hover:gap-2 transition-all">
                   Baca <ArrowRight className="w-3.5 h-3.5" />
                 </span>
               </div>
@@ -156,7 +156,7 @@ export function ArticleExplorer({ articles }: { articles: ExplorerArticle[] }) {
               setQuery("");
               setCategory("Semua");
             }}
-            className="inline-flex items-center gap-2 px-6 py-2.5 bg-solar/10 hover:bg-solar/20 text-solar font-semibold text-sm rounded-full transition-colors"
+            className="inline-flex items-center gap-2 px-6 py-2.5 bg-solar/10 hover:bg-solar/20 text-solar-text font-semibold text-sm rounded-full transition-colors"
           >
             <X className="w-4 h-4" />
             Reset pencarian

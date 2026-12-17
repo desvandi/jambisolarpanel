@@ -119,7 +119,7 @@ export function SolarPumpConfigurator({
           className="stagger-item text-center mb-10"
           style={{ animationDelay: "0s" }}
         >
-          <span className="inline-flex items-center gap-2 px-4 py-1.5 mb-4 text-sm font-semibold text-sky-600 bg-sky-600/10 rounded-full">
+          <span className="inline-flex items-center gap-2 px-4 py-1.5 mb-4 text-sm font-semibold text-sky-700 bg-sky-600/10 rounded-full">
             <Droplets className="w-4 h-4" />
             Pilih Solar Pump dalam 30 Detik
           </span>
@@ -138,7 +138,7 @@ export function SolarPumpConfigurator({
         >
           {/* Q0 — Mode operasi (Non-Hybrid / Hybrid) */}
           <fieldset>
-            <legend className="text-xs font-bold text-sky-600 uppercase tracking-wider mb-3">
+            <legend className="text-xs font-bold text-sky-700 uppercase tracking-wider mb-3">
               1 — Kapan pompa perlu beroperasi?
             </legend>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -176,7 +176,7 @@ export function SolarPumpConfigurator({
 
           {/* Q1 — Lahan */}
           <fieldset>
-            <legend className="text-xs font-bold text-sky-600 uppercase tracking-wider mb-3">
+            <legend className="text-xs font-bold text-sky-700 uppercase tracking-wider mb-3">
               2 — Untuk apa pompa akan dipakai?
             </legend>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -211,7 +211,7 @@ export function SolarPumpConfigurator({
 
           {/* Q2 — Kedalaman */}
           <fieldset>
-            <legend className="text-xs font-bold text-sky-600 uppercase tracking-wider mb-3">
+            <legend className="text-xs font-bold text-sky-700 uppercase tracking-wider mb-3">
               3 — Berapa kedalaman sumber air (sumur/bore)?
             </legend>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
@@ -245,14 +245,14 @@ export function SolarPumpConfigurator({
               className="fade-in-quick p-5 sm:p-6 rounded-2xl bg-gradient-to-br from-sky-500/10 via-sky-500/5 to-transparent border border-sky-500/25"
               aria-live="polite"
             >
-              <p className="text-xs font-bold text-sky-600 uppercase tracking-wider mb-2">
+              <p className="text-xs font-bold text-sky-700 uppercase tracking-wider mb-2">
                 Rekomendasi Awal Anda
               </p>
               <div className="flex flex-col sm:flex-row sm:items-center gap-4">
                 <div className="flex-1">
                   <p className="text-xl sm:text-2xl font-extrabold text-navy dark:text-white">
                     {recommended.name}
-                    <span className="ml-2 text-sm font-semibold text-sky-600">
+                    <span className="ml-2 text-sm font-semibold text-sky-700">
                       {formatRpShort(recommended.price)}
                     </span>
                   </p>
@@ -285,7 +285,7 @@ export function SolarPumpConfigurator({
               className="fade-in-quick p-5 sm:p-6 rounded-2xl bg-gradient-to-br from-amber-500/10 via-amber-500/5 to-transparent border border-amber-500/30"
               aria-live="polite"
             >
-              <p className="text-xs font-bold text-amber-600 uppercase tracking-wider mb-2">
+              <p className="text-xs font-bold text-amber-700 uppercase tracking-wider mb-2">
                 Perlu Hitungan Khusus
               </p>
               <p className="text-sm text-foreground/90 leading-relaxed">
@@ -320,7 +320,7 @@ export function SolarPumpConfigurator({
           style={{ animationDelay: "0.3s" }}
         >
           Ingin membandingkan semua spesifikasi?{" "}
-          <a href="#harga" className="inline-flex items-center gap-1 font-semibold text-sky-600 hover:underline underline-offset-2">
+          <a href="#harga" className="inline-flex items-center gap-1 font-semibold text-sky-700 hover:underline underline-offset-2">
             Lihat tabel 8 paket lengkap (Non-Hybrid &amp; Hybrid)
             <ArrowRight className="w-3.5 h-3.5" />
           </a>

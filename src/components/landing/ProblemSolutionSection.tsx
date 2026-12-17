@@ -68,7 +68,7 @@ export function ProblemSolutionSection() {
         <div
           className="text-center max-w-3xl mx-auto mb-16"
         >
-          <span className="inline-block px-4 py-1.5 mb-4 text-sm font-semibold text-red-600 bg-red-50 dark:bg-red-900/20 rounded-full">
+          <span className="inline-block px-4 py-1.5 mb-4 text-sm font-semibold text-red-700 bg-red-50 dark:bg-red-900/20 rounded-full">
             Masalah yang Kami Selesaikan
           </span>
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-navy dark:text-white mb-6">
@@ -123,7 +123,7 @@ export function ProblemSolutionSection() {
                       <CheckCircle className="w-6 h-6 text-solar" />
                     </div>
                     <div>
-                      <p className="text-sm font-semibold text-solar mb-1 uppercase tracking-wide">
+                      <p className="text-sm font-semibold text-solar-text mb-1 uppercase tracking-wide">
                         Solusi Kami
                       </p>
                       <p className="text-muted-foreground leading-relaxed mb-4">
@@ -134,7 +134,7 @@ export function ProblemSolutionSection() {
                         href={`https://wa.me/6281328190707?text=${encodeURIComponent(item.ctaWa)}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-2 px-5 py-2.5 bg-solar hover:bg-solar-dark text-white text-sm font-semibold rounded-full transition-all duration-200 hover:shadow-lg hover:shadow-solar/30 hover:scale-105"
+                        className="inline-flex items-center gap-2 px-5 py-2.5 bg-solar-dark hover:bg-[#146532] text-white text-sm font-semibold rounded-full transition-all duration-200 hover:shadow-lg hover:shadow-solar/30 hover:scale-105"
                       >
                         <MessageCircle className="w-4 h-4" />
                         {item.cta}

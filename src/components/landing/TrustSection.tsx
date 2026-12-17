@@ -39,7 +39,7 @@ const trustItems = [
         hingga korporasi. Lihat{" "}
         <Link
           href="/proyek"
-          className="text-solar font-semibold hover:underline underline-offset-2"
+          className="text-solar-text font-semibold hover:underline underline-offset-2"
         >
           halaman Proyek &amp; Studi Kasus
         </Link>
@@ -82,7 +82,7 @@ export function TrustSection() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <div className="text-center max-w-3xl mx-auto mb-16">
-          <span className="inline-block px-4 py-1.5 mb-4 text-sm font-semibold text-solar bg-solar/10 rounded-full">
+          <span className="inline-block px-4 py-1.5 mb-4 text-sm font-semibold text-solar-text bg-solar/10 rounded-full">
             Mengapa Memilih Kami?
           </span>
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-navy dark:text-white mb-6">

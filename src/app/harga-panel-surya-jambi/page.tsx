@@ -227,7 +227,7 @@ export default async function HargaPanelSuryaPage() {
                           <td className="px-4 py-4 text-foreground/90 whitespace-nowrap">
                             {p.dailyProduction}
                           </td>
-                          <td className="px-4 py-4 text-solar font-semibold whitespace-nowrap">
+                          <td className="px-4 py-4 text-solar-text font-semibold whitespace-nowrap">
                             {p.savingsRange}
                           </td>
                           <td className="px-4 py-4 text-right font-extrabold text-navy dark:text-white whitespace-nowrap">
@@ -249,13 +249,13 @@ export default async function HargaPanelSuryaPage() {
             baterai), dan rentang tarif listrik PLN Rp1.352–1.444,70/kWh
             (golongan R-1). Penghematan aktual = min(produksi surya, pemakaian
             Anda) × pemanfaatan × tarif. Gunakan{" "}
-            <Link href="/#kalkulator" className="text-solar font-semibold hover:underline underline-offset-2">
+            <Link href="/#kalkulator" className="text-solar-text font-semibold hover:underline underline-offset-2">
               kalkulator penghematan kami
             </Link>{" "}
             untuk simulasi detail, atau baca panduan{" "}
             <Link
               href="/artikel/berapa-produksi-1-kwp-panel-surya"
-              className="text-solar font-semibold hover:underline underline-offset-2"
+              className="text-solar-text font-semibold hover:underline underline-offset-2"
             >
               berapa produksi 1 kWp panel surya
             </Link>
@@ -297,14 +297,14 @@ export default async function HargaPanelSuryaPage() {
                       <Battery className="w-4 h-4 text-solar flex-shrink-0 mt-0.5" />
                       {item.label}
                     </p>
-                    <p className="text-solar font-semibold ml-6">{item.price}</p>
+                    <p className="text-solar-text font-semibold ml-6">{item.price}</p>
                     <p className="text-muted-foreground ml-6 mt-0.5">{item.note}</p>
                   </li>
                 ))}
               </ul>
               <p className="mt-5 text-sm text-muted-foreground">
                 Detail monitoring:{" "}
-                <Link href="/smart-iot" className="text-solar font-semibold hover:underline underline-offset-2">
+                <Link href="/smart-iot" className="text-solar-text font-semibold hover:underline underline-offset-2">
                   layanan Smart IoT &amp; Solar CCTV
                 </Link>
                 .
@@ -326,7 +326,7 @@ export default async function HargaPanelSuryaPage() {
                 memberikan penawaran final. Baca{" "}
                 <Link
                   href="/artikel/harga-panel-surya-jambi-faktor-biaya"
-                  className="text-solar font-semibold hover:underline underline-offset-2"
+                  className="text-solar-text font-semibold hover:underline underline-offset-2"
                 >
                   faktor-faktor yang mempengaruhi harga panel surya di Jambi
                 </Link>
@@ -340,12 +340,12 @@ export default async function HargaPanelSuryaPage() {
               </h3>
               <p className="text-sm text-muted-foreground leading-relaxed">
                 Tersedia program{" "}
-                <Link href="/sewa-plts" className="text-solar font-semibold hover:underline underline-offset-2">
+                <Link href="/sewa-plts" className="text-solar-text font-semibold hover:underline underline-offset-2">
                   Sewa PLTS bayar bulanan
                 </Link>{" "}
                 mulai Rp 850.000/bulan tanpa investasi awal — sudah termasuk
                 instalasi, baterai, dan maintenance. Untuk rumah, lihat{" "}
-                <Link href="/solar-home" className="text-solar font-semibold hover:underline underline-offset-2">
+                <Link href="/solar-home" className="text-solar-text font-semibold hover:underline underline-offset-2">
                   paket panel surya rumah
                 </Link>
                 .
@@ -367,14 +367,14 @@ export default async function HargaPanelSuryaPage() {
                 href="https://wa.me/6281328190707?text=Halo%20PT.%20Jaya%20Mandiri%20Smart%20Energy%2C%20saya%20ingin%20meminta%20penawaran%20harga%20paket%20PLTS%20untuk%20lokasi%20saya"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-solar hover:bg-solar-dark text-white font-bold rounded-full transition-colors"
+                className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-solar-dark hover:bg-[#146532] text-white font-bold rounded-full transition-colors"
               >
                 Minta Penawaran via WhatsApp
                 <ArrowRight className="w-4 h-4" />
               </a>
               <Link
                 href="/#kalkulator"
-                className="inline-flex items-center justify-center gap-2 px-8 py-4 border border-solar/40 text-solar font-bold rounded-full hover:bg-solar hover:text-white transition-colors"
+                className="inline-flex items-center justify-center gap-2 px-8 py-4 border border-solar/40 text-solar-text font-bold rounded-full hover:bg-solar-dark hover:text-white transition-colors"
               >
                 <Calculator className="w-4 h-4" />
                 Coba Kalkulator Hemat
