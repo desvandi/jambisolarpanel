@@ -484,7 +484,7 @@ export function ProductSection() {
                         }`}>
                           <button
                             onClick={() => setShowBatteryInfo(!showBatteryInfo)}
-                            className="w-full text-left flex items-center justify-between"
+                            className="w-full text-left flex items-center justify-between py-1.5"
                           >
                             <p className={`text-xs font-semibold flex items-center gap-1.5 ${
                               product.popular ? "text-white/70" : "text-muted-foreground"
