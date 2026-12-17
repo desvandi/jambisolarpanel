@@ -66,6 +66,14 @@ export const BUSINESS_NAP = {
     opens: "08:00",
     closes: "17:00",
   },
+  /** Email resmi perusahaan (NIB OSS-RBA). */
+  email: "jayamandirismartenergy@gmail.com",
+  /** Nomor Induk Berusaha — OSS RBA, terbit 26 Juni 2025. */
+  nib: "2606250003405",
+  /** NPWP badan — format kartu resmi DJP (spasi = tampilan resmi). */
+  npwp: "1000 0000 0332 9114",
+  /** Tanggal pendirian / pendaftaran badan hukum (SK Kemenkumham AHU-031895.AH.01.30.Tahun 2025). */
+  foundingDate: "2025-06-25",
   /**
    * sameAs sengaja dikosongkan (audit entity 2026-09-24):
    * URL facebook.com/share/... adalah link share, bukan profil bisnis,
@@ -173,6 +181,15 @@ export function localBusinessJsonLd() {
       "Jasa pasang panel surya & instalasi PLTS (pembangkit listrik tenaga surya) untuk rumah, bisnis, kebun, dan infrastruktur di Jambi, Sumatera, dan Jawa Bagian Barat. Layanan: PLTS off-grid & hybrid, PJUTS, solar pump, EV charging, smart monitoring, dan maintenance.",
     url: `${SITE_URL}/`,
     telephone: BUSINESS_NAP.telephone,
+    email: BUSINESS_NAP.email,
+    taxID: BUSINESS_NAP.npwp.replace(/\s/g, ""),
+    foundingDate: BUSINESS_NAP.foundingDate,
+    /** NIB — identitas badan usaha OSS (E-E-A-T legalitas). */
+    identifier: {
+      "@type": "PropertyValue",
+      name: "Nomor Induk Berusaha (NIB)",
+      value: BUSINESS_NAP.nib,
+    },
     priceRange: businessPriceRange(),
     image: `${SITE_URL}/hero-solar.jpg`,
     logo: `${SITE_URL}/logo-jmse.png`,

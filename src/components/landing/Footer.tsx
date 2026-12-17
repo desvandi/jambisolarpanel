@@ -183,10 +183,16 @@ export function Footer() {
 
         {/* Bottom Bar */}
         <div className="pt-8 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <p className="text-xs text-white/40">
-            &copy; {new Date().getFullYear()} PT. Jaya Mandiri Smart Energy. All
-            rights reserved.
-          </p>
+          <div className="text-center sm:text-left">
+            <p className="text-xs text-white/40">
+              &copy; {new Date().getFullYear()} PT. Jaya Mandiri Smart Energy. All
+              rights reserved.
+            </p>
+            {/* Legalitas resmi — NIB OSS-RBA & NPWP badan (mendukung kepercayaan & tender) */}
+            <p className="text-[11px] text-white/30 mt-1">
+              NIB 2606250003405 · NPWP 1000 0000 0332 9114
+            </p>
+          </div>
           <div className="flex items-center gap-4">
             <a
               href={wa("Halo PT. Jaya Mandiri Smart Energy, saya ingin mengetahui kebijakan privasi perusahaan anda")}

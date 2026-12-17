@@ -146,6 +146,70 @@ const teamCompetencies = [
   },
 ];
 
+/**
+ * LEGALITAS PERUSAHAAN — data dari dokumen resmi perusahaan
+ * (NIB OSS-RBA, NPWP DJP, SK Kemenkumham, Sertifikat Standar KBLI,
+ * SPPL, Pernyataan K3L, Pernyataan Tata Ruang; arsip owner 2026-12).
+ * Hanya data legalitas badan usaha yang ditampilkan di sini — data pribadi
+ * (NIK/NPWP pribadi pemilik) dan data kredensial tidak dipublikasikan.
+ */
+const legalDocuments = [
+  {
+    doc: "Nomor Induk Berusaha (NIB)",
+    number: "2606250003405",
+    note: "Perizinan Berusaha Berbasis Risiko (OSS RBA) — terbit 26 Juni 2025, tingkat risiko rendah. Berlaku sebagai identitas tunggal badan usaha seluruh Indonesia.",
+  },
+  {
+    doc: "NPWP Badan",
+    number: "1000 0000 0332 9114",
+    note: "KPP Pratama Jambi Telanaipura — terdaftar 25 Juni 2025. Surat Keterangan Terdaftar: S-24558/SKT-WP-CT/KPP.2701/2025.",
+  },
+  {
+    doc: "SK Kemenkumham",
+    number: "AHU-031895.AH.01.30.Tahun 2025",
+    note: "Sertifikat Pendaftaran Pendirian badan hukum PT. Jaya Mandiri Smart Energy, berkedudukan di Muaro Jambi — terdaftar 25 Juni 2025.",
+  },
+  {
+    doc: "Sertifikat Standar KBLI 41011",
+    number: "26062500034050003",
+    note: "Konstruksi Gedung Hunian — terbit 26 Juni 2025.",
+  },
+  {
+    doc: "Sertifikat Standar KBLI 43213",
+    number: "26062500034050004",
+    note: "Instalasi Elektronika — terbit 26 Juni 2025.",
+  },
+  {
+    doc: "SPPL",
+    number: "Surat Pernyataan Kesanggupan",
+    note: "Kesanggupan Pengelolaan & Pemantauan Lingkungan Hidup (SPPL) — komitmen pengelolaan lingkungan per kegiatan usaha.",
+  },
+  {
+    doc: "Pernyataan K3L",
+    number: "Pernyataan Mandiri",
+    note: "Komitmen Keselamatan, Keamanan, Kesehatan Kerja dan pelestarian fungsi Lingkungan (K3L) dalam seluruh kegiatan usaha.",
+  },
+  {
+    doc: "Pernyataan Tata Ruang",
+    number: "Surat Pernyataan",
+    note: "Kesesuaian pemanfaatan ruang untuk Usaha Mikro/Kecil sesuai PP No. 7 Tahun 2021 — Muaro Jambi, 26 Juni 2025.",
+  },
+];
+
+/** KBLI terdaftar pada NIB (lampiran OSS) — pendukung E-E-A-T kelengkapan izin. */
+const legalKbliCodes = [
+  "43211 — Instalasi Listrik",
+  "43213 — Instalasi Elektronika",
+  "41011 — Konstruksi Gedung Hunian",
+  "62024 — Konsultasi & Perancangan IoT",
+  "61200 — Telekomunikasi Tanpa Kabel",
+  "47528 — Perdagangan Eceran Material Bangunan",
+  "95110 — Reparasi Komputer & Peralatan",
+  "74149 — Desain Konten Kreatif",
+  "26399 — Industri Peralatan Komunikasi",
+  "01191 — Pertanian Tanaman Pakan Ternak",
+];
+
 const ownerSupervisedPoints = [
   {
     title: "Kendali Mutu Langsung",
@@ -295,7 +359,12 @@ export default function TentangKamiPage() {
                     <strong className="text-foreground/90">Verifikasi legalitas:</strong>{" "}
                     dokumen asli (NIB, SK Kemenkumham, dan izin usaha) dapat Anda periksa
                     langsung saat kunjungan ke kantor kami di Muaro Jambi atau diminta
-                    sebagai kelengkapan dokumen proses tender/pengadaan.
+                    sebagai kelengkapan dokumen proses tender/pengadaan — daftar lengkap
+                    nomor dokumen resmi kami ada di bagian{" "}
+                    <a href="#legalitas" className="text-solar font-semibold hover:underline underline-offset-2">
+                      Legalitas Perusahaan
+                    </a>{" "}
+                    di bawah.
                   </span>
                 </p>
                 <a
@@ -357,6 +426,89 @@ export default function TentangKamiPage() {
               lihat proyek yang telah dikerjakan
             </Link>
             .
+          </p>
+        </div>
+      </section>
+
+      {/* Legalitas Perusahaan — data resmi (E-E-A-T) */}
+      <section id="legalitas" className="py-14 md:py-20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-10">
+            <p className="section-badge">Legalitas Perusahaan</p>
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-navy dark:text-white mt-3">
+              Badan Usaha Resmi, Terdaftar &amp; Siap Tender
+            </h2>
+            <p className="text-muted-foreground max-w-3xl mx-auto mt-4 leading-relaxed">
+              PT. Jaya Mandiri Smart Energy terdaftar resmi di Indonesia —
+              NIB OSS, Direktorat Jenderal Pajak, dan Kementerian Hukum.
+              Nomor dokumen berikut dapat Anda gunakan untuk verifikasi
+              mandiri atau dilampirkan sebagai kelengkapan dokumen
+              tender/pengadaan.
+            </p>
+          </div>
+
+          <div className="overflow-x-auto rounded-2xl border border-border bg-card">
+            <table className="w-full text-sm table-hover-rows">
+              <thead>
+                <tr className="bg-navy text-white text-left">
+                  <th className="px-4 py-3 font-semibold">Dokumen / Izin</th>
+                  <th className="px-4 py-3 font-semibold whitespace-nowrap">Nomor</th>
+                  <th className="px-4 py-3 font-semibold">Keterangan</th>
+                </tr>
+              </thead>
+              <tbody>
+                {legalDocuments.map((d) => (
+                  <tr key={d.doc} className="border-t border-border odd:bg-muted/40">
+                    <td className="px-4 py-3 font-semibold text-navy dark:text-white">
+                      {d.doc}
+                    </td>
+                    <td className="px-4 py-3 font-mono text-solar whitespace-nowrap">
+                      {d.number}
+                    </td>
+                    <td className="px-4 py-3 text-muted-foreground">{d.note}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          {/* Status badan usaha + KBLI terdaftar */}
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-8">
+            <div className="p-6 rounded-2xl bg-card border border-border">
+              <BadgeCheck className="w-6 h-6 text-solar mb-3" />
+              <h3 className="font-bold text-navy dark:text-white mb-2">Status Badan Usaha</h3>
+              <p className="text-sm text-muted-foreground leading-relaxed">
+                Penanaman modal dalam negeri (PMDN) · skala{" "}
+                <strong className="text-foreground/90">Usaha Mikro</strong> ·
+                perizinan berusaha berbasis risiko tingkat{" "}
+                <strong className="text-foreground/90">rendah</strong>.
+                Penanggung jawab:{" "}
+                <strong className="text-foreground/90">Desvandi (Direktur)</strong>.
+              </p>
+            </div>
+            <div className="p-6 rounded-2xl bg-card border border-border lg:col-span-2">
+              <FileCheck className="w-6 h-6 text-solar mb-3" />
+              <h3 className="font-bold text-navy dark:text-white mb-2">Kegiatan Usaha (KBLI) Terdaftar</h3>
+              <div className="flex flex-wrap gap-2">
+                {legalKbliCodes.map((k) => (
+                  <span
+                    key={k}
+                    className="px-3 py-1 rounded-full bg-muted/60 border border-border text-xs font-medium text-foreground/80"
+                  >
+                    {k}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <p className="mt-6 text-center text-xs text-muted-foreground leading-relaxed max-w-3xl mx-auto flex items-start justify-center gap-1.5">
+            <Shield className="w-3.5 h-3.5 mt-0.5 flex-shrink-0 text-solar" />
+            <span>
+              Salinan dokumen asli tersedia di kantor kami dan dapat diverifikasi
+              saat kunjungan, atau diminta sebagai kelengkapan dokumen proses
+              tender/pengadaan pemerintah, BUMN, dan korporasi.
+            </span>
           </p>
         </div>
       </section>

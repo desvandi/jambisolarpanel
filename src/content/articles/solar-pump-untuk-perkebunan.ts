@@ -17,7 +17,7 @@ export const article: Article = {
   keyTakeaways: [
     "Solar pump mengubah sinar matahari langsung menjadi daya pompa — tanpa BBM, tanpa tagihan, dan tanpa kabel PLN.",
     "Pompa bekerja paling keras pada jam terik — tepat saat penguapan dan kebutuhan air kebun paling tinggi; tangki penampung menggantikan fungsi baterai.",
-    "Kapasitas dipilih dari dua angka: kebutuhan air harian (m³) dan total head (meter) — simulasi paket 3 HP menghasilkan ± 16-27 m³ air per hari.",
+    "Kapasitas dipilih dari dua angka: kebutuhan air harian (m³) dan total head (meter) — simulasi paket 3 HP menghasilkan ± 37-61 m³ air per hari.",
     "Paket 1-3 HP memakai pompa submersible bodi stainless steel dengan controller MPPT dan proteksi dry-run — garansi pompa 2 tahun.",
     "Perawatan sedikit tapi rutin: bersihkan panel, cek terminal dan proteksi, waspadai kanopi pohon yang membesar.",
   ],
@@ -83,10 +83,10 @@ export const article: Article = {
       caption: "Panduan kapasitas solar pump untuk perkebunan",
       headers: ["Kapasitas Pompa", "Panel Surya", "Debit Air", "Maks. Head", "Skala Pemakaian"],
       rows: [
-        ["1 HP", "1 × 650 Wp", "1–2 m³/jam", "30 meter", "Rumah kebun, taman, kolam, lahan di bawah 1 hektar"],
-        ["1,5 HP", "2 × 650 Wp", "2–4 m³/jam", "45 meter", "Irigasi kebun 1–2 hektar dan peternakan menengah"],
-        ["2 HP", "2 × 650 Wp", "4–6 m³/jam", "60 meter", "Kebun sawit dan karet 2–4 hektar"],
-        ["3 HP", "3 × 650 Wp", "6–10 m³/jam", "80 meter", "Perkebunan 5–10 hektar dan kebutuhan industrial ringan"],
+        ["1 HP", "2 × 740 Wp", "1–2 m³/jam", "30 meter", "Rumah kebun, taman, kolam, lahan di bawah 1 hektar"],
+        ["1,5 HP", "3 × 740 Wp", "2–4 m³/jam", "45 meter", "Irigasi kebun 1–2 hektar dan peternakan menengah"],
+        ["2 HP", "4 × 740 Wp", "4–6 m³/jam", "60 meter", "Kebun sawit dan karet 2–4 hektar"],
+        ["3 HP", "6 × 740 Wp", "6–10 m³/jam", "80 meter", "Perkebunan 5–10 hektar dan kebutuhan industrial ringan"],
       ],
     },
     {
@@ -100,17 +100,17 @@ export const article: Article = {
     },
     {
       type: "p",
-      text: "Contoh simulasi pembibitan 2 hektar yang butuh ± 20 m³ per hari: paket 3 HP membawa 3 × 650 Wp = 1,95 kWp → energi ± 5,85 kWh/hari. Pompa 3 HP menarik ± 2,2 kW, jadi jam operasi setara daya penuh ± 2,7 jam (5,85 ÷ 2,2); dengan debit 6-10 m³/jam hasilnya ± 16-27 m³ per hari — menutup kebutuhan 20 m³ dengan sisa. Di praktiknya MPPT menjalankan pompa lebih panjang di pagi dan sore, sehingga total air biasanya lebih tinggi dari hitungan konservatif ini.",
+      text: "Contoh simulasi pembibitan 2 hektar yang butuh ± 20 m³ per hari: paket 3 HP membawa 6 × 740 Wp = 4,44 kWp → energi ± 13,3 kWh/hari. Pompa 3 HP menarik ± 2,2 kW, jadi jam operasi setara daya penuh ± 6 jam (13,3 ÷ 2,2); dengan debit 6-10 m³/jam hasilnya ± 37-61 m³ per hari — menutup kebutuhan 20 m³ dengan sisa besar. Di praktiknya MPPT menjalankan pompa lebih panjang di pagi dan sore, sehingga total air biasanya lebih tinggi dari hitungan konservatif ini.",
     },
     {
       type: "table",
       caption: "Simulasi kapasitas air harian per paket — parameter desain 1 kWp ± 3 kWh/hari (estimasi, bukan hasil pengukuran)",
       headers: ["Paket", "Panel", "Energi/Hari (simulasi)", "Jam Pompa Setara", "Perkiraan Air/Hari"],
       rows: [
-        ["1 HP", "1 × 650 Wp (0,65 kWp)", "± 1,95 kWh", "± 2,6 jam", "± 2,6-5,2 m³"],
-        ["1,5 HP", "2 × 650 Wp (1,3 kWp)", "± 3,9 kWh", "± 3,5 jam", "± 7-14 m³"],
-        ["2 HP", "2 × 650 Wp (1,3 kWp)", "± 3,9 kWh", "± 2,6 jam", "± 10-16 m³"],
-        ["3 HP", "3 × 650 Wp (1,95 kWp)", "± 5,85 kWh", "± 2,7 jam", "± 16-27 m³"],
+        ["1 HP", "2 × 740 Wp (1,48 kWp)", "± 4,4 kWh", "± 5,9 jam", "± 6-12 m³"],
+        ["1,5 HP", "3 × 740 Wp (2,22 kWp)", "± 6,7 kWh", "± 5,9 jam", "± 12-24 m³"],
+        ["2 HP", "4 × 740 Wp (2,96 kWp)", "± 8,9 kWh", "± 5,9 jam", "± 24-36 m³"],
+        ["3 HP", "6 × 740 Wp (4,44 kWp)", "± 13,3 kWh", "± 6,1 jam", "± 37-61 m³"],
       ],
     },
     {

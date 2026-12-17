@@ -525,7 +525,7 @@ export function SewaPltsPackages() {
           style={{ animationDelay: "0.4s" }}
         >
           <p className="text-xs text-muted-foreground">
-            Harga sewa bulanan sudah dibulatkan ke atas ke puluhan ribu terdekat.
+            Harga sewa bulanan mengikuti aturan resmi: harga beli tunai paket ÷ 36, dibulatkan ke atas ke kelipatan Rp 50.000.
             Harga dapat berubah sewaktu-waktu mengikuti kondisi pasar — hubungi
             tim kami via WhatsApp untuk penawaran terbaru.
           </p>

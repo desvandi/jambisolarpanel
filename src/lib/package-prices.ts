@@ -115,22 +115,59 @@ export const rentalFieldKeys = (id: string) => ({
   buy: `rental-${id}-buy`,
 });
 
+/**
+ * ATURAN HARGA SEWA RESMI (keputusan owner, 2026-12-17):
+ *   sewa bulanan = harga beli tunai (cash) ÷ 36,
+ *   dibulatkan KE ATAS ke kelipatan Rp 50.000.
+ *   sewa tahunan  = bulanan × 12 × (1 − diskon tahunan 5%) = bulanan × 11,4
+ *   (identik dengan rumus tab "Packages" Spreadsheet:
+ *    kolom auto rental-annual = bulanan final × 12 × (1 − rentalAnnualDiscountPct)).
+ *
+ * Konsekuensi: nilai `rental-{id}-monthly` / `-annual` di Spreadsheet dipakai
+ * untuk KONSISTENSI ADMIN saja — situs SELALU menurunkan bulanan & tahunan dari
+ * harga BELI (override `rental-{id}-buy` bila ada, kalau tidak harga statis
+ * kode). Mengubah harga cash di Spreadsheet otomatis mengubah seluruh harga
+ * sewa di situs; perbandingan Beli vs Sewa tidak akan pernah "tidak sinkron".
+ */
+export const RENTAL_MONTHS_EQUIVALENCE = 36;
+export const RENTAL_ROUNDING_STEP = 50_000;
+export const RENTAL_ANNUAL_DISCOUNT = 0.05;
+
+/** Sewa bulanan dari harga beli tunai: cash ÷ 36, dibulatkan ke atas ke Rp50rb. */
+export function rentalMonthlyFromBuyPrice(buyPrice: number): number {
+  if (!isFinite(buyPrice) || buyPrice <= 0) return 0;
+  return (
+    Math.ceil(buyPrice / RENTAL_MONTHS_EQUIVALENCE / RENTAL_ROUNDING_STEP) *
+    RENTAL_ROUNDING_STEP
+  );
+}
+
+/** Sewa tahunan dari bulanan: × 12 × (1 − diskon 5%) — dibulatkan ke ribuan. */
+export function rentalAnnualFromMonthly(monthly: number): number {
+  return Math.round(monthly * 12 * (1 - RENTAL_ANNUAL_DISCOUNT));
+}
+
+/**
+ * Terapkan harga paket sewa. Harga BELI menang dari Sheets
+ * (rental-{id}-buy); bulanan & tahunan SELALU diturunkan dari aturan resmi
+ * (lihat rentalMonthlyFromBuyPrice) sehingga perbandingan sewa vs beli
+ * konsisten apa pun kondisi Spreadsheet.
+ */
 export function applyRentalPriceOverrides(
   pkgs: RentalPackage[],
   overrides: PackagePriceOverrides | null | undefined
 ): RentalPackage[] {
-  if (!hasOverrides(overrides) || !pkgs) return pkgs;
+  if (!pkgs) return pkgs;
   return pkgs.map((p) => {
     const k = rentalFieldKeys(p.id);
-    const monthly = pick(overrides!, k.monthly);
-    const annual = pick(overrides!, k.annual);
-    const buy = pick(overrides!, k.buy);
-    if (monthly === undefined && annual === undefined && buy === undefined) return p;
+    const buy = pick(overrides, k.buy) ?? p.buyPrice;
+    const monthly = rentalMonthlyFromBuyPrice(buy);
+    const annual = rentalAnnualFromMonthly(monthly);
     return {
       ...p,
-      monthlyPrice: monthly ?? p.monthlyPrice,
-      annualPrice: annual ?? p.annualPrice,
-      buyPrice: buy ?? p.buyPrice,
+      monthlyPrice: monthly,
+      annualPrice: annual,
+      buyPrice: buy,
     };
   });
 }

@@ -86,12 +86,19 @@ interface TierSpec {
   maxHead: string;
 }
 
-/** Kapasitas, jumlah panel (mengikuti tab BOM), & spesifikasi fisik per tier. */
+/**
+ * Kapasitas & jumlah panel per tier — sinkron dengan tab "BOM" Spreadsheet
+ * (google-apps-script/Code.gs, const BOM_DATA) per 2026-12-17:
+ *   1 HP = 2 panel • 1,5 HP = 3 panel • 2 HP = 4 panel • 3 HP = 6 panel.
+ * Jika owner mengubah qty panel di BOM, jumlah panel (dan kapasitas Wp) di
+ * halaman otomatis mengikuti lewat applySolarPumpCapacity — perbarui nilai
+ * fallback di sini agar mode tanpa Spreadsheet tetap konsisten.
+ */
 const TIER_SPECS: TierSpec[] = [
-  { hp: 1, hpLabel: "1", panelCount: 1, flowRate: "1-2 m³/jam", maxHead: "30 meter" },
-  { hp: 1.5, hpLabel: "1.5", panelCount: 2, flowRate: "2-4 m³/jam", maxHead: "45 meter" },
-  { hp: 2, hpLabel: "2", panelCount: 3, flowRate: "4-6 m³/jam", maxHead: "60 meter" },
-  { hp: 3, hpLabel: "3", panelCount: 4, flowRate: "6-10 m³/jam", maxHead: "80 meter" },
+  { hp: 1, hpLabel: "1", panelCount: 2, flowRate: "1-2 m³/jam", maxHead: "30 meter" },
+  { hp: 1.5, hpLabel: "1.5", panelCount: 3, flowRate: "2-4 m³/jam", maxHead: "45 meter" },
+  { hp: 2, hpLabel: "2", panelCount: 4, flowRate: "4-6 m³/jam", maxHead: "60 meter" },
+  { hp: 3, hpLabel: "3", panelCount: 6, flowRate: "6-10 m³/jam", maxHead: "80 meter" },
 ];
 
 function makePump(t: TierSpec, price: number, variant: SolarPumpVariant, tierIndex: number): SolarPumpPackage {
@@ -117,11 +124,11 @@ function makePump(t: TierSpec, price: number, variant: SolarPumpVariant, tierInd
   };
 }
 
-/** Harga fallback Non-Hybrid (kalibrasi == BOM Spreadsheet, model jasa). */
-const DC_PRICES = [18_000_000, 25_000_000, 32_000_000, 45_000_000];
+/** Harga fallback Non-Hybrid — snapshot harga final tab "Packages" Spreadsheet per 2026-12-17. */
+const DC_PRICES = [19_200_000, 24_900_000, 30_600_000, 44_800_000];
 
-/** Harga fallback Hybrid (kalibrasi == BOM Spreadsheet, model jasa). */
-const HYBRID_PRICES = [22_500_000, 29_500_000, 36_500_000, 49_500_000];
+/** Harga fallback Hybrid — snapshot harga final tab "Packages" Spreadsheet per 2026-12-17. */
+const HYBRID_PRICES = [23_700_000, 29_400_000, 35_100_000, 49_300_000];
 
 /** Paket Non-Hybrid (DC) — hanya siang hari, tanpa listrik PLN. */
 export const solarPumpPackages: SolarPumpPackage[] = TIER_SPECS.map((t, i) =>
@@ -134,9 +141,12 @@ export const solarPumpHybridPackages: SolarPumpPackage[] = TIER_SPECS.map((t, i)
 );
 
 /**
- * Kapasitas panel dinamis — label panel & total Wp mengikuti wattase
- * panel di Spreadsheet (key panelWattage, mis. 740 Wp) atau kolom
- * "KAPASITAS (kWp)" tab Packages bila terisi manual.
+ * Kapasitas & JUMLAH PANEL dinamis — label panel, jumlah panel, dan total Wp
+ * mengikuti Spreadsheet: wattase panel (key panelWattage, mis. 740 Wp) atau
+ * kolom "KAPASITAS (kWp)" tab Packages bila terisi manual. Kapasitas di
+ * Spreadsheet = jumlah panel BOM × wattase panel, sehingga jumlah panel
+ * diturunkan kembali: panelCount = kapasitas (Wp) ÷ wattase — halaman selalu
+ * menampilkan jumlah panel yang sama dengan tab BOM, apa pun qty di sana.
  */
 export function applySolarPumpCapacity(
   pkgs: SolarPumpPackage[],
@@ -144,17 +154,21 @@ export function applySolarPumpCapacity(
   capacities?: Record<string, number>
 ): SolarPumpPackage[] {
   if (!pkgs) return pkgs;
+  const watt = isFinite(panelWattage) && panelWattage > 0 ? panelWattage : 650;
   return pkgs.map((p) => {
     const override = capacities?.[p.pkgKey];
-    const totalWp =
-      typeof override === "number" && isFinite(override) && override > 0
-        ? Math.round(override * 1000)
-        : p.panelCount * panelWattage;
+    const hasOverride = typeof override === "number" && isFinite(override) && override > 0;
+    const totalWp = hasOverride ? Math.round(override * 1000) : p.panelCount * watt;
+    // Jumlah panel diturunkan dari kapasitas BOM agar label selalu == Spreadsheet.
+    const panelCount = hasOverride
+      ? Math.max(1, Math.round(totalWp / watt))
+      : p.panelCount;
     return {
       ...p,
-      panelWattage,
-      panelKwp: totalWp,
-      panel: `${p.panelCount}× Panel Surya ${panelWattage}Wp`,
+      panelCount,
+      panelWattage: watt,
+      panelKwp: panelCount * watt,
+      panel: `${panelCount}× Panel Surya ${watt}Wp`,
     };
   });
 }

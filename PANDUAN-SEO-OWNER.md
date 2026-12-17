@@ -453,7 +453,7 @@ GBP mendukung tab "Products" — tambahkan 5–10 paket utama dengan harga dari 
 | PLTS Off-Grid Kebun 5 kWp | Paket Komersial | Rp 80–110 juta |
 | Solar Pump 1 HP | Paket Pertanian | Rp 15–25 juta |
 | PJUTS 60W per titik | Paket Infrastruktur | Rp 3–5 juta/titik |
-| Sewa PLTS bulanan | Sewa | mulai Rp 875rb/bulan |
+| Sewa PLTS bulanan | Sewa | mulai Rp 700rb/bulan (harga beli ÷ 36) |
 | EV Charger 7kW | EV | Rp 15–25 juta |
 | Maintenance PLTS tahunan | Service | Rp 1–3 juta/tahun |
 

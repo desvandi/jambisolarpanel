@@ -38,7 +38,49 @@ Angka ROI resmi hasil model: **rumah 2,6–5,2 kWp ± 9–11 thn (campuran+bater
 
 ---
 
-## 2. ROUND 8 (Task ID 24) — RESPONS AUDIT: AKURASI MODEL FINANSIAL (selesai)
+## 2. ROUND 9 (Task ID 30) — PERBAIKAN OWNER: SOLAR PUMP, ATURAN HARGA SEWA, LEGALITAS (selesai)
+
+Tanggal: 2026-12-17. Permintaan owner: (1) jumlah panel /solar-pump tidak sama dengan setting Spreadsheet; (2) perbandingan harga paket sewa vs paket beli langsung salah & harus up-to-date; (3) aturan resmi baru: **sewa bulanan = harga cash ÷ 36, dibulatkan ke atas ke kelipatan Rp50rb**; (4) masukkan data legal perusahaan.
+
+### Temuan & akar masalah
+- **Solar pump**: tab BOM Spreadsheet live sudah 1 HP = 2 panel, 1,5 HP = 3, 2 HP = 4, 3 HP = 6 (kapasitas API: 1,48 / 2,22 / 2,96 / 4,44 kWp × 740 Wp), TAPI `TIER_SPECS` kode masih 1/2/3/4 → kartu menulis "1× Panel" sementara kapasitasnya "1480 Wp" (kontradiksi di layar). Artik & tabel simulasi solar-pump juga masih "× 650 Wp" lama.
+- **Sewa**: harga bulanan di semua tempat masih nilai lama (875rb–5,75jt) yang TIDAK sesuai aturan cash÷36; override live dari Spreadsheet akan terus menampilkan nilai lama (875rb dst.) bila hanya kode statis yang diubah.
+- **Legalitas**: halaman /tentang-kami mengklaim "NIB, SK Kemenkumham, izin lengkap" tanpa menampilkan nomor dokumen resmi (arsip Drive owner).
+
+### Perbaikan
+1. `src/lib/pricing-solarpump.ts` — `TIER_SPECS` panelCount → 2/3/4/6 (sinkron BOM); `applySolarPumpCapacity` kini MENURUNKAN JUMLAH PANEL dari kapasitas BOM (override kWp ÷ wattase), sehingga qty panel di halaman SELALU == qty BOM Spreadsheet berapa pun angkanya; fallback harga pompa di-update ke harga final live (19,2/24,9/30,6/44,8 jt DC; 23,7/29,4/35,1/49,3 jt Hybrid).
+2. `src/lib/package-prices.ts` — aturan sewa di-enforce di runtime: `rentalMonthlyFromBuyPrice()` = ceil(cash/36/50rb)×50rb; `applyRentalPriceOverrides` menurunkan bulanan+tahunan (×11,4) dari harga BELI (override `rental-*-buy` / statis) — key `rental-*-monthly`/`-annual` di Sheet kini hanya konsistensi admin. Perbandingan Beli vs Sewa tidak mungkin tidak-sinkron lagi.
+3. `src/lib/rentalPackages.ts` — 10× monthlyPrice/annualPrice statis dihitung ulang per aturan (700rb/1,25jt/1,75jt/2,25jt/2,75jt/3,2jt/3,6jt/4jt/4,35jt/5jt; tahunan ×11,4); hero stat "Rp 700rb", comparison row range baru, budget preset kalkulator baru, 3 contoh FAQ (cicilan Home 2,25jt/bln, Business 5,25jt/bln, tahunan Home hemat 750rb) dihitung ulang.
+4. Artikel & copy lama disingkirkan: `sewa-plts-jambi.ts` (tabel 10 paket + narasi + contoh 1,25jt), `biaya-pasang-plts-rumah-jambi.ts`, `potensi-energi-surya-jambi.ts`, `glossary.ts` (sewa-plts), `sewa-plts/page.tsx` metadata ×2, `harga-panel-surya-jambi/page.tsx`, `SewaPltsPackages` catatan pembulatan, `PANDUAN-SEO-OWNER.md`.
+5. `solar-pump-untuk-perkebunan.ts` — tabel kapasitas 2/3/4/6 × 740 Wp; tabel simulasi & contoh soal dihitung ulang (3 HP: 4,44 kWp → ±13,3 kWh/hari → ±6 jam → ±37–61 m³/hari); key takeaway 1 HP sebanding.
+6. **Legalitas** (`tentang-kami/page.tsx`, `seo.ts`, `Footer.tsx`) — section baru `#legalitas`: tabel 8 dokumen resmi (NIB 2606250003405, NPWP 1000 0000 0332 9114 + SKT S-24558/SKT-WP-CT/KPP.2701/2025, AHU-031895.AH.01.30.Tahun 2025, Sertifikat Standar KBLI 41011/43213, SPPL, K3L, Tata Ruang) + status PMDN/Usaha Mikro/risiko rendah + 10 KBLI; LocalBusiness JSON-LD kini bawa `email`, `taxID`, `foundingDate` (2025-06-25), `identifier` NIB; footer bawah baris NIB · NPWP. **Data kredensial & data pribadi pemilik (password DJP, file "AKUN AKSES", NIK, NPWP pribadi) TIDAK dipublikasikan** — sesuai instruksi owner.
+7. `google-apps-script/Code.gs` v2.3.0 — `BOM_DATA` pompa disinkronkan (2/3/4/6) agar setupPackages ulang tidak me-revert setting owner; `NEW_PRICING_KEYS`/`LABELS` rentHppMonthly* = aturan baru; baris PACKAGES sewa (bulanan/tahunan) & pompa (harga final live) diperbarui; baris PACKAGES mendukung elemen ke-8 = Harga Manual; fungsi baru **`applyRentalMonthlyRule36()`** — pasang rumus `=CEILING(rentBuyHpp/36,50000)` di sel rentHppMonthly* + bersihkan Harga Manual baris sewa bulanan/tahunan (owner jalankan SEKALI di editor Apps Script, lalu deploy New version — URL tetap).
+
+### Angka kunci (diverifikasi Python)
+| Paket | Cash | ÷36 | Bulatan 50rb ↑ | Tahunan ×11,4 |
+|---|---|---|---|---|
+| Starter | 25.000.000 | 694.444 | **700.000** | 7.980.000 |
+| Home | 45.000.000 | 1.250.000 | **1.250.000** | 14.250.000 |
+| Family | 63.000.000 | 1.750.000 | **1.750.000** | 19.950.000 |
+| Premium | 81.000.000 | 2.250.000 | **2.250.000** | 25.650.000 |
+| Business | 98.000.000 | 2.722.222 | **2.750.000** | 31.350.000 |
+| Estate | 114.000.000 | 3.166.667 | **3.200.000** | 36.480.000 |
+| Villa | 129.000.000 | 3.583.333 | **3.600.000** | 41.040.000 |
+| Commercial | 143.000.000 | 3.972.222 | **4.000.000** | 45.600.000 |
+| Industrial | 156.000.000 | 4.333.333 | **4.350.000** | 49.590.000 |
+| Enterprise | 180.000.000 | 5.000.000 | **5.000.000** | 57.000.000 |
+
+### Verifikasi Round 9
+- `node --check` Code.gs: PASS. `npm run lint` + `tsc --noEmit`: PASS (0 error). Build produksi lokal: PASS.
+- Live spot-check pasca-deploy: /solar-pump menampilkan "2×/3×/4×/6× Panel Surya 740Wp" + 1480/2220/2960/4440 Wp; /sewa-plts bulanan 700rb–5jt (rule-derived); /tentang-kami #legalitas render tabel NIB/NPWP/AHU.
+
+### Tindakan owner yang tersisa (di luar kode)
+1. Jalankan `applyRentalMonthlyRule36()` di Apps Script (± 1 menit) + Deploy New version — URL tetap. Tanpa ini situs tetap benar (rule dihitung di sisi website), tapi tab Pricing/Packages admin masih menampilkan nilai lama.
+2. Google Search Console indexing (bawaan Round 8, belum berubah).
+
+---
+
+## 2a. ROUND 8 (Task ID 24) — RESPONS AUDIT: AKURASI MODEL FINANSIAL (selesai)
 
 Kesimpulan auditor R7: "ROUND 7 = PARTIAL PASS. Bottleneck-nya bukan lagi kurang fitur SEO — apakah angka dan model yang ditampilkan website benar-benar jujur, reproducible, dan technically defensible?" 4 temuan merah + 4 oranye ditangani:
 
@@ -65,7 +107,7 @@ Kesimpulan auditor R7: "ROUND 7 = PARTIAL PASS. Bottleneck-nya bukan lagi kurang
 
 ---
 
-## 2a. ROUND 8-LANJUTAN (Task ID 25) — RESPONS RE-AUDIT: 3 × P1 KONSISTENSI + 1 × P2 (selesai)
+## 2b. ROUND 8-LANJUTAN (Task ID 25) — RESPONS RE-AUDIT: 3 × P1 KONSISTENSI + 1 × P2 (selesai)
 
 Re-audit auditor atas 5bdb935/825da27: verdict **ROUND 8 = PASS WITH CONDITIONS / NOT CLOSED YET**. 4 temuan merah utama PASS, tetapi tersisa 3 isu konsistensi P1 + 1 P2. Semua dibereskan pada commit ini:
 
@@ -88,7 +130,7 @@ Re-audit auditor atas 5bdb935/825da27: verdict **ROUND 8 = PASS WITH CONDITIONS 
 
 ---
 
-## 2b. ROUND 8-SWEEP (Task ID 26) — SELF-AUDIT: RESIDUAL CLAIM SOLAR PUMP (selesai)
+## 2c. ROUND 8-SWEEP (Task ID 26) — SELF-AUDIT: RESIDUAL CLAIM SOLAR PUMP (selesai)
 
 Saat auditor tidak hadir, dilakukan pemeriksaan ulang mandiri atas pekerjaan Task 25. Verifikasi menunjukkan semua klaim worklog Task 25 BENAR (commit 1a5d36a ada & ter-push ke origin/main, file sesuai klaim, 3 P1 + 1 P2 tertutup), TAPI grep ulang dengan pola lebih luas menemukan **residual claim kelas P1 yang terlewat** di `src/app/solar-pump/SolarPumpPage.tsx` — halaman ini memuat pola klaim identik dengan yang dihapus dari halaman EV, namun lolos dari cleanup Task 25 karena grep saat itu hanya mencari frasa persis "gratis dari matahari" (pola di solar-pump: "gratis matahari", "air gratis", "Rp 0" absolut):
 

@@ -143,7 +143,7 @@ export const article: Article = {
     { type: "h2", text: "Kalau Anggaran Belum Cukup: Mulai Tanpa Baterai atau Sewa" },
     {
       type: "p",
-      text: "Tidak semua pemilik rumah siap mengeluarkan Rp 43,9 juta sekaligus — dan itu tidak harus menjadi penghalang. Ada dua jalan yang tetap masuk akal. Pertama, mulai hybrid tanpa baterai: panel dan inverter dipasang lebih dulu, lalu unit baterai 4,8 kWh (Rp 18,7 juta) ditambahkan belakangan sesuai anggaran — tanpa membongkar instalasi utama. Kedua, sewa: tersedia mulai Rp 875 ribu per bulan untuk 1 kWp dengan biaya instalasi awal Rp 2 juta (tier 1–3 kWp) yang bisa dicicil dua bulan, kontrak minimum 12 bulan, maintenance ditanggung penyedia, dan opsi dual-mode sewa-ke-beli — dibahas tuntas di artikel Sewa PLTS Jambi.",
+      text: "Tidak semua pemilik rumah siap mengeluarkan Rp 43,9 juta sekaligus — dan itu tidak harus menjadi penghalang. Ada dua jalan yang tetap masuk akal. Pertama, mulai hybrid tanpa baterai: panel dan inverter dipasang lebih dulu, lalu unit baterai 4,8 kWh (Rp 18,7 juta) ditambahkan belakangan sesuai anggaran — tanpa membongkar instalasi utama. Kedua, sewa: tersedia mulai Rp 700 ribu per bulan untuk 1 kWp (harga beli tunai ÷ 36) dengan biaya instalasi awal Rp 2 juta (tier 1–3 kWp) yang bisa dicicil dua bulan, kontrak minimum 12 bulan, maintenance ditanggung penyedia, dan opsi dual-mode sewa-ke-beli — dibahas tuntas di artikel Sewa PLTS Jambi.",
     },
     { type: "h2", text: "Cara Mendapatkan Angka Akurat untuk Rumah Anda" },
     {

@@ -9,7 +9,7 @@ export const article: Article = {
   date: "2026-12-10",
   readingMinutes: 9,
   keyTakeaways: [
-    "Sewa PLTS memungkinkan Anda memakai panel surya dengan pembayaran bulanan mulai Rp 875 ribu — tanpa mengeluarkan biaya pembelian sistem Rp 25-180 juta di depan.",
+    "Sewa PLTS memungkinkan Anda memakai panel surya dengan pembayaran bulanan mulai Rp 700 ribu (harga beli tunai dibagi 36) — tanpa mengeluarkan biaya pembelian sistem Rp 25-180 juta di depan.",
     "Biaya instalasi awal sewa jauh lebih ringan: Rp 2-8 juta sesuai tier kapasitas, dan bisa dicicil 2 bulan.",
     "Semua paket sewa sudah termasuk baterai LiFePO4, inverter hybrid, instalasi, dan maintenance selama masa kontrak — biaya perawatan tidak keluar lagi.",
     "Sistem sewa memberi backup otomatis saat PLN padam sekaligus menurunkan tagihan listrik bulanan.",
@@ -32,23 +32,23 @@ export const article: Article = {
     { type: "h2", text: "Daftar Paket Sewa PLTS dan Biayanya" },
     {
       type: "p",
-      text: "Paket sewa tersedia dari 1 hingga 10 kWp dalam empat kategori — rumah, bisnis, dan industri. Harga berikut sudah termasuk PPN, panel surya monokristalin, baterai LiFePO4, inverter hybrid, instalasi profesional, dan maintenance berkala selama masa kontrak:",
+      text: "Paket sewa tersedia dari 1 hingga 10 kWp dalam empat kategori — rumah, bisnis, dan industri. Harga sewa bulanan dihitung dengan aturan resmi kami: harga beli tunai paket dibagi 36, dibulatkan ke atas ke kelipatan Rp 50 ribu — artinya 36 bulan menyewa setara dengan harga membeli sistemnya. Harga berikut sudah termasuk PPN, panel surya monokristalin, baterai LiFePO4, inverter hybrid, instalasi profesional, dan maintenance berkala selama masa kontrak:",
     },
     {
       type: "table",
       caption: "Paket sewa PLTS — harga per bulan (simulasi produksi memakai parameter desain 1 kWp ± 3 kWh/hari)",
       headers: ["Paket", "Kapasitas", "Baterai", "Sewa/Bulan", "Perkiraan Produksi/Bulan"],
       rows: [
-        ["Starter", "1 kWp", "5,12 kWh", "Rp 875.000", "± 90 kWh"],
-        ["Home", "2 kWp", "10,24 kWh", "Rp 1.550.000", "± 180 kWh"],
-        ["Family", "3 kWp", "15,36 kWh", "Rp 2.150.000", "± 270 kWh"],
-        ["Premium", "4 kWp", "20,48 kWh", "Rp 2.700.000", "± 360 kWh"],
-        ["Business", "5 kWp", "25,6 kWh", "Rp 3.250.000", "± 450 kWh"],
-        ["Estate", "6 kWp", "30,72 kWh", "Rp 3.750.000", "± 540 kWh"],
-        ["Villa", "7 kWp", "35,84 kWh", "Rp 4.250.000", "± 630 kWh"],
-        ["Commercial", "8 kWp", "40,96 kWh", "Rp 4.700.000", "± 720 kWh"],
-        ["Industrial", "9 kWp", "46,08 kWh", "Rp 5.100.000", "± 810 kWh"],
-        ["Enterprise", "10 kWp", "51,2 kWh", "Rp 5.750.000", "± 900 kWh"],
+        ["Starter", "1 kWp", "5,12 kWh", "Rp 700.000", "± 90 kWh"],
+        ["Home", "2 kWp", "10,24 kWh", "Rp 1.250.000", "± 180 kWh"],
+        ["Family", "3 kWp", "15,36 kWh", "Rp 1.750.000", "± 270 kWh"],
+        ["Premium", "4 kWp", "20,48 kWh", "Rp 2.250.000", "± 360 kWh"],
+        ["Business", "5 kWp", "25,6 kWh", "Rp 2.750.000", "± 450 kWh"],
+        ["Estate", "6 kWp", "30,72 kWh", "Rp 3.200.000", "± 540 kWh"],
+        ["Villa", "7 kWp", "35,84 kWh", "Rp 3.600.000", "± 630 kWh"],
+        ["Commercial", "8 kWp", "40,96 kWh", "Rp 4.000.000", "± 720 kWh"],
+        ["Industrial", "9 kWp", "46,08 kWh", "Rp 4.350.000", "± 810 kWh"],
+        ["Enterprise", "10 kWp", "51,2 kWh", "Rp 5.000.000", "± 900 kWh"],
       ],
     },
     {
@@ -91,7 +91,7 @@ export const article: Article = {
     { type: "h2", text: "Kalkulasi Contoh: Rumah dengan Tagihan PLN Rp 700 Ribu" },
     {
       type: "p",
-      text: "Ambil contoh rumah keluarga dengan pemakaian sekitar 200 kWh per bulan (tagihan PLN ± Rp 700-900 ribu di tarif non-subsidi). Paket Home 2 kWp memproduksi ± 180 kWh per bulan berdasarkan parameter desain kami (1 kWp ± 3 kWh/hari). Dengan pola beban campuran dan dukungan baterai, sebagian besar produksi itu terpakai sendiri sehingga tagihan PLN tinggal menutup sisanya. Biaya keluar Anda menjadi sewa Rp 1,55 juta plus tagihan PLN sisa — stabil setiap bulan, sementara daya dan kenyamanan naik: backup saat padam sudah termasuk, tanpa biaya perawatan tersembunyi. Bandingkan dengan membeli paket 2,6 kWp Rp 43,9 juta: tanpa biaya bulanan, tetapi modal di depan. Kedua angka ini adalah simulasi dengan parameter desain internal — bukan janji penghematan pasti; hasil aktual bergantung pada profil beban dan iradiasi lokasi Anda, dan bisa diperiksa lewat kalkulator atau survei gratis.",
+      text: "Ambil contoh rumah keluarga dengan pemakaian sekitar 200 kWh per bulan (tagihan PLN ± Rp 700-900 ribu di tarif non-subsidi). Paket Home 2 kWp memproduksi ± 180 kWh per bulan berdasarkan parameter desain kami (1 kWp ± 3 kWh/hari). Dengan pola beban campuran dan dukungan baterai, sebagian besar produksi itu terpakai sendiri sehingga tagihan PLN tinggal menutup sisanya. Biaya keluar Anda menjadi sewa Rp 1,25 juta (harga beli paket Rp 45 juta ÷ 36) plus tagihan PLN sisa — stabil setiap bulan, sementara daya dan kenyamanan naik: backup saat padam sudah termasuk, tanpa biaya perawatan tersembunyi. Bandingkan dengan membeli paket 2,6 kWp Rp 43,9 juta: tanpa biaya bulanan, tetapi modal di depan. Kedua angka ini adalah simulasi dengan parameter desain internal — bukan janji penghematan pasti; hasil aktual bergantung pada profil beban dan iradiasi lokasi Anda, dan bisa diperiksa lewat kalkulator atau survei gratis.",
     },
     { type: "h2", text: "Proses Mulai Sewa" },
     {

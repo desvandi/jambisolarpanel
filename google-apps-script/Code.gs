@@ -1,7 +1,27 @@
 /**
  * ================================================================
- *   JMSE PRICING API v2.2.1 — Google Apps Script Backend
+ *   JMSE PRICING API v2.3.0 — Google Apps Script Backend
  *   PT. Jaya Mandiri Smart Energy — jambisolarpanel.vercel.app
+ *
+ *   APA BARU DI v2.3 (aturan harga sewa + sinkron BOM pompa):
+ *   - ATURAN HARGA SEWA BARU (keputusan owner, 17 Des 2026):
+ *     sewa BULANAN = HPP beli tunai (rentBuyHpp*) ÷ 36, dibulatkan
+ *     KE ATAS ke kelipatan Rp 50.000. Sewa tahunan tetap turunan:
+ *     bulanan final × 12 × (1 - diskon tahunan). Situs (jambisolarpanel)
+ *     menerapkan aturan yang sama persis di package-prices.ts — ubah
+ *     harga cash, seluruh harga sewa ikut otomatis di kedua sisi.
+ *   - Fungsi BARU applyRentalMonthlyRule36(): pasang rumus
+ *     =CEILING(rentBuyHpp/36, 50000) pada sel rentHppMonthly* di tab
+ *     Pricing + bersihkan Harga Manual baris sewa bulanan/tahunan di
+ *     tab Packages. Jalankan SEKALI setelah paste file ini.
+ *   - BOM SOLAR PUMP DISINKRONKAN dengan setting spreadsheet terbaru:
+ *     1 HP = 2 panel, 1,5 HP = 3, 2 HP = 4, 3 HP = 6 (sebelumnya
+ *     1/2/3/4). Kapasitas paket pompa (kWp) & jumlah panel di situs
+ *     kini cocok dengan tab BOM. Harga final paket pompa pada baris
+ *     PACKAGES juga disesuaikan dengan nilai live terbaru.
+ *   - Baris PACKAGES kini mendukung elemen ke-8 opsional = Harga
+ *     Manual (kolom K) — dipakai paket pompa agar harga final fresh
+ *     setup identik dengan situs produksi.
  *
  *   APA BARU DI v2.2.1 (bugfix):
  *   - FIX ERROR FREEZE: setupPackages v2.2 gagal di langkah terakhir —
@@ -52,7 +72,7 @@
  *   3. Hapus semua isi Code.gs, paste file ini.
  *   4. GANTI baris const API_KEY di bawah dengan key LAMA Anda
  *      (harus sama dengan GOOGLE_SCRIPT_API_KEY di Vercel).
- *   5. Simpan (Ctrl+S). Jalankan SATU fungsi setup di bawah (pilih di
+ *   5. Simpan (Ctrl+S). Jalankan fungsi setup di bawah (pilih di
  *      dropdown fungsi -> klik Run -> authorize):
  *      - BELUM pernah setup sebelumnya -> jalankan "setupPackages"
  *        (tab Packages & BOM dibuat lengkap dari awal, termasuk kolom
@@ -60,6 +80,11 @@
  *      - SUDAH pernah menjalankan setupPackages v2.1 -> jalankan
  *        "upgradeV22" (AMAN: hanya MENAMBAH paket Hybrid & kolom
  *        kapasitas; edit manual Anda tidak tertimpa).
+ *      - LALU (WAJIB, aturan sewa baru 17 Des 2026): jalankan
+ *        "applyRentalMonthlyRule36" SEKALI — memasang rumus
+ *        sewa bulanan = CEILING(harga beli tunai / 36, 50000) pada
+ *        seluruh key rentHppMonthly* + membersihkan Harga Manual
+ *        lama baris sewa bulanan/tahunan di tab Packages.
  *   6. Deploy ULANG versi baru TANPA mengubah URL:
  *      Deploy -> Manage deployments -> (ikon pensil) ->
  *      Version: New version -> Deploy. JANGAN buat "New deployment"
@@ -201,25 +226,25 @@ const LABELS = {
   pjutsPasangBesar: 'Pemasangan PJUTS — pondasi+kabel (80W)',
   pjutsPasangHeavy: 'Pemasangan PJUTS — pondasi+kabel (100W)',
   pjutsPasangXL: 'Pemasangan PJUTS — pondasi+kabel (150W)',
-  rentHppMonthlyStarter: 'Biaya bulanan paket sewa Starter (penyusutan perangkat + perawatan + modal)',
+  rentHppMonthlyStarter: 'Biaya bulanan paket sewa Starter (= HPP beli tunai ÷ 36, dibulatkan ke atas ke Rp50.000)',
   rentBuyHppStarter: 'HPP paket beli tunai Starter (perangkat + instalasi — harga khusus program sewa)',
-  rentHppMonthlyHome: 'Biaya bulanan paket sewa Home (penyusutan perangkat + perawatan + modal)',
+  rentHppMonthlyHome: 'Biaya bulanan paket sewa Home (= HPP beli tunai ÷ 36, dibulatkan ke atas ke Rp50.000)',
   rentBuyHppHome: 'HPP paket beli tunai Home (perangkat + instalasi — harga khusus program sewa)',
-  rentHppMonthlyFamily: 'Biaya bulanan paket sewa Family (penyusutan perangkat + perawatan + modal)',
+  rentHppMonthlyFamily: 'Biaya bulanan paket sewa Family (= HPP beli tunai ÷ 36, dibulatkan ke atas ke Rp50.000)',
   rentBuyHppFamily: 'HPP paket beli tunai Family (perangkat + instalasi — harga khusus program sewa)',
-  rentHppMonthlyPremium: 'Biaya bulanan paket sewa Premium (penyusutan perangkat + perawatan + modal)',
+  rentHppMonthlyPremium: 'Biaya bulanan paket sewa Premium (= HPP beli tunai ÷ 36, dibulatkan ke atas ke Rp50.000)',
   rentBuyHppPremium: 'HPP paket beli tunai Premium (perangkat + instalasi — harga khusus program sewa)',
-  rentHppMonthlyBusiness: 'Biaya bulanan paket sewa Business (penyusutan perangkat + perawatan + modal)',
+  rentHppMonthlyBusiness: 'Biaya bulanan paket sewa Business (= HPP beli tunai ÷ 36, dibulatkan ke atas ke Rp50.000)',
   rentBuyHppBusiness: 'HPP paket beli tunai Business (perangkat + instalasi — harga khusus program sewa)',
-  rentHppMonthlyEstate: 'Biaya bulanan paket sewa Estate (penyusutan perangkat + perawatan + modal)',
+  rentHppMonthlyEstate: 'Biaya bulanan paket sewa Estate (= HPP beli tunai ÷ 36, dibulatkan ke atas ke Rp50.000)',
   rentBuyHppEstate: 'HPP paket beli tunai Estate (perangkat + instalasi — harga khusus program sewa)',
-  rentHppMonthlyVilla: 'Biaya bulanan paket sewa Villa (penyusutan perangkat + perawatan + modal)',
+  rentHppMonthlyVilla: 'Biaya bulanan paket sewa Villa (= HPP beli tunai ÷ 36, dibulatkan ke atas ke Rp50.000)',
   rentBuyHppVilla: 'HPP paket beli tunai Villa (perangkat + instalasi — harga khusus program sewa)',
-  rentHppMonthlyCommercial: 'Biaya bulanan paket sewa Commercial (penyusutan perangkat + perawatan + modal)',
+  rentHppMonthlyCommercial: 'Biaya bulanan paket sewa Commercial (= HPP beli tunai ÷ 36, dibulatkan ke atas ke Rp50.000)',
   rentBuyHppCommercial: 'HPP paket beli tunai Commercial (perangkat + instalasi — harga khusus program sewa)',
-  rentHppMonthlyIndustrial: 'Biaya bulanan paket sewa Industrial (penyusutan perangkat + perawatan + modal)',
+  rentHppMonthlyIndustrial: 'Biaya bulanan paket sewa Industrial (= HPP beli tunai ÷ 36, dibulatkan ke atas ke Rp50.000)',
   rentBuyHppIndustrial: 'HPP paket beli tunai Industrial (perangkat + instalasi — harga khusus program sewa)',
-  rentHppMonthlyEnterprise: 'Biaya bulanan paket sewa Enterprise (penyusutan perangkat + perawatan + modal)',
+  rentHppMonthlyEnterprise: 'Biaya bulanan paket sewa Enterprise (= HPP beli tunai ÷ 36, dibulatkan ke atas ke Rp50.000)',
   rentBuyHppEnterprise: 'HPP paket beli tunai Enterprise (perangkat + instalasi — harga khusus program sewa)',
   rentalInstall1to3: 'Biaya survei & instalasi awal sewa (tier 1–3 kWp)',
   rentalInstall4to7: 'Biaya survei & instalasi awal sewa (tier 4–7 kWp)',
@@ -383,25 +408,25 @@ const NEW_PRICING_KEYS = [
   { key: "pjutsPasangBesar", value: 600000, label: "Pemasangan PJUTS — pondasi+kabel (80W)", category: "PJUTS" },
   { key: "pjutsPasangHeavy", value: 700000, label: "Pemasangan PJUTS — pondasi+kabel (100W)", category: "PJUTS" },
   { key: "pjutsPasangXL", value: 1200000, label: "Pemasangan PJUTS — pondasi+kabel (150W)", category: "PJUTS" },
-  { key: "rentHppMonthlyStarter", value: 875000, label: "Biaya bulanan paket sewa Starter (penyusutan perangkat + perawatan + modal)", category: "Sewa PLTS" },
+  { key: "rentHppMonthlyStarter", value: 700000, label: "Biaya bulanan paket sewa Starter (= HPP beli tunai ÷ 36, dibulatkan ke atas ke Rp50.000)", category: "Sewa PLTS" },
   { key: "rentBuyHppStarter", value: 25000000, label: "HPP paket beli tunai Starter (perangkat + instalasi — harga khusus program sewa)", category: "Sewa PLTS" },
-  { key: "rentHppMonthlyHome", value: 1550000, label: "Biaya bulanan paket sewa Home (penyusutan perangkat + perawatan + modal)", category: "Sewa PLTS" },
+  { key: "rentHppMonthlyHome", value: 1250000, label: "Biaya bulanan paket sewa Home (= HPP beli tunai ÷ 36, dibulatkan ke atas ke Rp50.000)", category: "Sewa PLTS" },
   { key: "rentBuyHppHome", value: 45000000, label: "HPP paket beli tunai Home (perangkat + instalasi — harga khusus program sewa)", category: "Sewa PLTS" },
-  { key: "rentHppMonthlyFamily", value: 2150000, label: "Biaya bulanan paket sewa Family (penyusutan perangkat + perawatan + modal)", category: "Sewa PLTS" },
+  { key: "rentHppMonthlyFamily", value: 1750000, label: "Biaya bulanan paket sewa Family (= HPP beli tunai ÷ 36, dibulatkan ke atas ke Rp50.000)", category: "Sewa PLTS" },
   { key: "rentBuyHppFamily", value: 63000000, label: "HPP paket beli tunai Family (perangkat + instalasi — harga khusus program sewa)", category: "Sewa PLTS" },
-  { key: "rentHppMonthlyPremium", value: 2700000, label: "Biaya bulanan paket sewa Premium (penyusutan perangkat + perawatan + modal)", category: "Sewa PLTS" },
+  { key: "rentHppMonthlyPremium", value: 2250000, label: "Biaya bulanan paket sewa Premium (= HPP beli tunai ÷ 36, dibulatkan ke atas ke Rp50.000)", category: "Sewa PLTS" },
   { key: "rentBuyHppPremium", value: 81000000, label: "HPP paket beli tunai Premium (perangkat + instalasi — harga khusus program sewa)", category: "Sewa PLTS" },
-  { key: "rentHppMonthlyBusiness", value: 3250000, label: "Biaya bulanan paket sewa Business (penyusutan perangkat + perawatan + modal)", category: "Sewa PLTS" },
+  { key: "rentHppMonthlyBusiness", value: 2750000, label: "Biaya bulanan paket sewa Business (= HPP beli tunai ÷ 36, dibulatkan ke atas ke Rp50.000)", category: "Sewa PLTS" },
   { key: "rentBuyHppBusiness", value: 98000000, label: "HPP paket beli tunai Business (perangkat + instalasi — harga khusus program sewa)", category: "Sewa PLTS" },
-  { key: "rentHppMonthlyEstate", value: 3750000, label: "Biaya bulanan paket sewa Estate (penyusutan perangkat + perawatan + modal)", category: "Sewa PLTS" },
+  { key: "rentHppMonthlyEstate", value: 3200000, label: "Biaya bulanan paket sewa Estate (= HPP beli tunai ÷ 36, dibulatkan ke atas ke Rp50.000)", category: "Sewa PLTS" },
   { key: "rentBuyHppEstate", value: 114000000, label: "HPP paket beli tunai Estate (perangkat + instalasi — harga khusus program sewa)", category: "Sewa PLTS" },
-  { key: "rentHppMonthlyVilla", value: 4250000, label: "Biaya bulanan paket sewa Villa (penyusutan perangkat + perawatan + modal)", category: "Sewa PLTS" },
+  { key: "rentHppMonthlyVilla", value: 3600000, label: "Biaya bulanan paket sewa Villa (= HPP beli tunai ÷ 36, dibulatkan ke atas ke Rp50.000)", category: "Sewa PLTS" },
   { key: "rentBuyHppVilla", value: 129000000, label: "HPP paket beli tunai Villa (perangkat + instalasi — harga khusus program sewa)", category: "Sewa PLTS" },
-  { key: "rentHppMonthlyCommercial", value: 4700000, label: "Biaya bulanan paket sewa Commercial (penyusutan perangkat + perawatan + modal)", category: "Sewa PLTS" },
+  { key: "rentHppMonthlyCommercial", value: 4000000, label: "Biaya bulanan paket sewa Commercial (= HPP beli tunai ÷ 36, dibulatkan ke atas ke Rp50.000)", category: "Sewa PLTS" },
   { key: "rentBuyHppCommercial", value: 143000000, label: "HPP paket beli tunai Commercial (perangkat + instalasi — harga khusus program sewa)", category: "Sewa PLTS" },
-  { key: "rentHppMonthlyIndustrial", value: 5100000, label: "Biaya bulanan paket sewa Industrial (penyusutan perangkat + perawatan + modal)", category: "Sewa PLTS" },
+  { key: "rentHppMonthlyIndustrial", value: 4350000, label: "Biaya bulanan paket sewa Industrial (= HPP beli tunai ÷ 36, dibulatkan ke atas ke Rp50.000)", category: "Sewa PLTS" },
   { key: "rentBuyHppIndustrial", value: 156000000, label: "HPP paket beli tunai Industrial (perangkat + instalasi — harga khusus program sewa)", category: "Sewa PLTS" },
-  { key: "rentHppMonthlyEnterprise", value: 5750000, label: "Biaya bulanan paket sewa Enterprise (penyusutan perangkat + perawatan + modal)", category: "Sewa PLTS" },
+  { key: "rentHppMonthlyEnterprise", value: 5000000, label: "Biaya bulanan paket sewa Enterprise (= HPP beli tunai ÷ 36, dibulatkan ke atas ke Rp50.000)", category: "Sewa PLTS" },
   { key: "rentBuyHppEnterprise", value: 180000000, label: "HPP paket beli tunai Enterprise (perangkat + instalasi — harga khusus program sewa)", category: "Sewa PLTS" },
   { key: "rentalInstall1to3", value: 2000000, label: "Biaya survei & instalasi awal sewa (tier 1–3 kWp)", category: "Sewa PLTS" },
   { key: "rentalInstall4to7", value: 5000000, label: "Biaya survei & instalasi awal sewa (tier 4–7 kWp)", category: "Sewa PLTS" },
@@ -418,6 +443,7 @@ const NEW_PRICING_KEYS = [
 
 // ==================== DATA PAKET (66 baris) ====================
 // Format: [key, segmen, nama, satuan, hargaSitusSaatIni, jenis, catatan]
+//         + elemen ke-8 OPSIONAL: harga manual (kolom K tab Packages)
 // jenis: 'bom' = harga auto dari BOM; 'rental-annual' = auto dari bulanan x diskon;
 //        'statik' = fallback ke harga situs saat ini sampai BOM diisi.
 const PACKAGES = [
@@ -433,35 +459,35 @@ const PACKAGES = [
   ["ev-solar-5.2", "EV Charging", "EV Solar 5.2 kWp + Charger", "paket", 135000000, "bom", "BOM lengkap: panel + inverter hybrid + charger EV + BOS + jasa + engineering EV."],
   ["ev-solar-7.8", "EV Charging", "EV Solar 7.8 kWp + Charger", "paket", 185000000, "bom", "BOM lengkap: panel + inverter hybrid + charger EV + BOS + jasa + engineering EV."],
   ["ev-solar-10.4", "EV Charging", "EV Solar 10.4 kWp + Charger", "paket", 240000000, "bom", "BOM lengkap: panel + inverter 3-fase + charger EV + BOS + jasa + engineering EV."],
-  ["rental-starter-monthly", "Sewa PLTS", "Starter — Sewa Bulanan", "per bulan", 875000, "rental-monthly", "Program sewa: biaya bulanan (penyusutan + perawatan + modal) di Pricing. Pembulatan Rp5rb. Ubah biaya bulanan di key rentHppMonthly."],
-  ["rental-starter-annual", "Sewa PLTS", "Starter — Sewa Tahunan", "per tahun (di muka)", 9975000, "rental-annual", "Auto = bulanan final x 12 x (1 - diskon tahunan). Diskon diatur di Pricing: rentalAnnualDiscountPct."],
+  ["rental-starter-monthly", "Sewa PLTS", "Starter — Sewa Bulanan", "per bulan", 700000, "rental-monthly", "ATURAN RESMI: sewa bulanan = HPP beli tunai (rentBuyHpp) ÷ 36, dibulatkan ke atas ke kelipatan Rp50rb — rumus otomatis via applyRentalMonthlyRule36(). Ubah harga beli tunai, bulanan ikut."],
+  ["rental-starter-annual", "Sewa PLTS", "Starter — Sewa Tahunan", "per tahun (di muka)", 7980000, "rental-annual", "Auto = bulanan final x 12 x (1 - diskon tahunan). Diskon diatur di Pricing: rentalAnnualDiscountPct."],
   ["rental-starter-buy", "Sewa PLTS", "Starter — Harga Beli", "sekali bayar", 25000000, "jasa", "Program sewa: HPP beli tunai di Pricing (key rentBuyHpp). Model jasa (margin 0)."],
-  ["rental-home-monthly", "Sewa PLTS", "Home — Sewa Bulanan", "per bulan", 1550000, "rental-monthly", "Program sewa: biaya bulanan (penyusutan + perawatan + modal) di Pricing. Pembulatan Rp5rb. Ubah biaya bulanan di key rentHppMonthly."],
-  ["rental-home-annual", "Sewa PLTS", "Home — Sewa Tahunan", "per tahun (di muka)", 17670000, "rental-annual", "Auto = bulanan final x 12 x (1 - diskon tahunan). Diskon diatur di Pricing: rentalAnnualDiscountPct."],
+  ["rental-home-monthly", "Sewa PLTS", "Home — Sewa Bulanan", "per bulan", 1250000, "rental-monthly", "ATURAN RESMI: sewa bulanan = HPP beli tunai (rentBuyHpp) ÷ 36, dibulatkan ke atas ke kelipatan Rp50rb — rumus otomatis via applyRentalMonthlyRule36(). Ubah harga beli tunai, bulanan ikut."],
+  ["rental-home-annual", "Sewa PLTS", "Home — Sewa Tahunan", "per tahun (di muka)", 14250000, "rental-annual", "Auto = bulanan final x 12 x (1 - diskon tahunan). Diskon diatur di Pricing: rentalAnnualDiscountPct."],
   ["rental-home-buy", "Sewa PLTS", "Home — Harga Beli", "sekali bayar", 45000000, "jasa", "Program sewa: HPP beli tunai di Pricing (key rentBuyHpp). Model jasa (margin 0)."],
-  ["rental-family-monthly", "Sewa PLTS", "Family — Sewa Bulanan", "per bulan", 2150000, "rental-monthly", "Program sewa: biaya bulanan (penyusutan + perawatan + modal) di Pricing. Pembulatan Rp5rb. Ubah biaya bulanan di key rentHppMonthly."],
-  ["rental-family-annual", "Sewa PLTS", "Family — Sewa Tahunan", "per tahun (di muka)", 24510000, "rental-annual", "Auto = bulanan final x 12 x (1 - diskon tahunan). Diskon diatur di Pricing: rentalAnnualDiscountPct."],
+  ["rental-family-monthly", "Sewa PLTS", "Family — Sewa Bulanan", "per bulan", 1750000, "rental-monthly", "ATURAN RESMI: sewa bulanan = HPP beli tunai (rentBuyHpp) ÷ 36, dibulatkan ke atas ke kelipatan Rp50rb — rumus otomatis via applyRentalMonthlyRule36(). Ubah harga beli tunai, bulanan ikut."],
+  ["rental-family-annual", "Sewa PLTS", "Family — Sewa Tahunan", "per tahun (di muka)", 19950000, "rental-annual", "Auto = bulanan final x 12 x (1 - diskon tahunan). Diskon diatur di Pricing: rentalAnnualDiscountPct."],
   ["rental-family-buy", "Sewa PLTS", "Family — Harga Beli", "sekali bayar", 63000000, "jasa", "Program sewa: HPP beli tunai di Pricing (key rentBuyHpp). Model jasa (margin 0)."],
-  ["rental-premium-monthly", "Sewa PLTS", "Premium — Sewa Bulanan", "per bulan", 2700000, "rental-monthly", "Program sewa: biaya bulanan (penyusutan + perawatan + modal) di Pricing. Pembulatan Rp5rb. Ubah biaya bulanan di key rentHppMonthly."],
-  ["rental-premium-annual", "Sewa PLTS", "Premium — Sewa Tahunan", "per tahun (di muka)", 30780000, "rental-annual", "Auto = bulanan final x 12 x (1 - diskon tahunan). Diskon diatur di Pricing: rentalAnnualDiscountPct."],
+  ["rental-premium-monthly", "Sewa PLTS", "Premium — Sewa Bulanan", "per bulan", 2250000, "rental-monthly", "ATURAN RESMI: sewa bulanan = HPP beli tunai (rentBuyHpp) ÷ 36, dibulatkan ke atas ke kelipatan Rp50rb — rumus otomatis via applyRentalMonthlyRule36(). Ubah harga beli tunai, bulanan ikut."],
+  ["rental-premium-annual", "Sewa PLTS", "Premium — Sewa Tahunan", "per tahun (di muka)", 25650000, "rental-annual", "Auto = bulanan final x 12 x (1 - diskon tahunan). Diskon diatur di Pricing: rentalAnnualDiscountPct."],
   ["rental-premium-buy", "Sewa PLTS", "Premium — Harga Beli", "sekali bayar", 81000000, "jasa", "Program sewa: HPP beli tunai di Pricing (key rentBuyHpp). Model jasa (margin 0)."],
-  ["rental-business-monthly", "Sewa PLTS", "Business — Sewa Bulanan", "per bulan", 3250000, "rental-monthly", "Program sewa: biaya bulanan (penyusutan + perawatan + modal) di Pricing. Pembulatan Rp5rb. Ubah biaya bulanan di key rentHppMonthly."],
-  ["rental-business-annual", "Sewa PLTS", "Business — Sewa Tahunan", "per tahun (di muka)", 37050000, "rental-annual", "Auto = bulanan final x 12 x (1 - diskon tahunan). Diskon diatur di Pricing: rentalAnnualDiscountPct."],
+  ["rental-business-monthly", "Sewa PLTS", "Business — Sewa Bulanan", "per bulan", 2750000, "rental-monthly", "ATURAN RESMI: sewa bulanan = HPP beli tunai (rentBuyHpp) ÷ 36, dibulatkan ke atas ke kelipatan Rp50rb — rumus otomatis via applyRentalMonthlyRule36(). Ubah harga beli tunai, bulanan ikut."],
+  ["rental-business-annual", "Sewa PLTS", "Business — Sewa Tahunan", "per tahun (di muka)", 31350000, "rental-annual", "Auto = bulanan final x 12 x (1 - diskon tahunan). Diskon diatur di Pricing: rentalAnnualDiscountPct."],
   ["rental-business-buy", "Sewa PLTS", "Business — Harga Beli", "sekali bayar", 98000000, "jasa", "Program sewa: HPP beli tunai di Pricing (key rentBuyHpp). Model jasa (margin 0)."],
-  ["rental-estate-monthly", "Sewa PLTS", "Estate — Sewa Bulanan", "per bulan", 3750000, "rental-monthly", "Program sewa: biaya bulanan (penyusutan + perawatan + modal) di Pricing. Pembulatan Rp5rb. Ubah biaya bulanan di key rentHppMonthly."],
-  ["rental-estate-annual", "Sewa PLTS", "Estate — Sewa Tahunan", "per tahun (di muka)", 42750000, "rental-annual", "Auto = bulanan final x 12 x (1 - diskon tahunan). Diskon diatur di Pricing: rentalAnnualDiscountPct."],
+  ["rental-estate-monthly", "Sewa PLTS", "Estate — Sewa Bulanan", "per bulan", 3200000, "rental-monthly", "ATURAN RESMI: sewa bulanan = HPP beli tunai (rentBuyHpp) ÷ 36, dibulatkan ke atas ke kelipatan Rp50rb — rumus otomatis via applyRentalMonthlyRule36(). Ubah harga beli tunai, bulanan ikut."],
+  ["rental-estate-annual", "Sewa PLTS", "Estate — Sewa Tahunan", "per tahun (di muka)", 36480000, "rental-annual", "Auto = bulanan final x 12 x (1 - diskon tahunan). Diskon diatur di Pricing: rentalAnnualDiscountPct."],
   ["rental-estate-buy", "Sewa PLTS", "Estate — Harga Beli", "sekali bayar", 114000000, "jasa", "Program sewa: HPP beli tunai di Pricing (key rentBuyHpp). Model jasa (margin 0)."],
-  ["rental-villa-monthly", "Sewa PLTS", "Villa — Sewa Bulanan", "per bulan", 4250000, "rental-monthly", "Program sewa: biaya bulanan (penyusutan + perawatan + modal) di Pricing. Pembulatan Rp5rb. Ubah biaya bulanan di key rentHppMonthly."],
-  ["rental-villa-annual", "Sewa PLTS", "Villa — Sewa Tahunan", "per tahun (di muka)", 48450000, "rental-annual", "Auto = bulanan final x 12 x (1 - diskon tahunan). Diskon diatur di Pricing: rentalAnnualDiscountPct."],
+  ["rental-villa-monthly", "Sewa PLTS", "Villa — Sewa Bulanan", "per bulan", 3600000, "rental-monthly", "ATURAN RESMI: sewa bulanan = HPP beli tunai (rentBuyHpp) ÷ 36, dibulatkan ke atas ke kelipatan Rp50rb — rumus otomatis via applyRentalMonthlyRule36(). Ubah harga beli tunai, bulanan ikut."],
+  ["rental-villa-annual", "Sewa PLTS", "Villa — Sewa Tahunan", "per tahun (di muka)", 41040000, "rental-annual", "Auto = bulanan final x 12 x (1 - diskon tahunan). Diskon diatur di Pricing: rentalAnnualDiscountPct."],
   ["rental-villa-buy", "Sewa PLTS", "Villa — Harga Beli", "sekali bayar", 129000000, "jasa", "Program sewa: HPP beli tunai di Pricing (key rentBuyHpp). Model jasa (margin 0)."],
-  ["rental-commercial-monthly", "Sewa PLTS", "Commercial — Sewa Bulanan", "per bulan", 4700000, "rental-monthly", "Program sewa: biaya bulanan (penyusutan + perawatan + modal) di Pricing. Pembulatan Rp5rb. Ubah biaya bulanan di key rentHppMonthly."],
-  ["rental-commercial-annual", "Sewa PLTS", "Commercial — Sewa Tahunan", "per tahun (di muka)", 53580000, "rental-annual", "Auto = bulanan final x 12 x (1 - diskon tahunan). Diskon diatur di Pricing: rentalAnnualDiscountPct."],
+  ["rental-commercial-monthly", "Sewa PLTS", "Commercial — Sewa Bulanan", "per bulan", 4000000, "rental-monthly", "ATURAN RESMI: sewa bulanan = HPP beli tunai (rentBuyHpp) ÷ 36, dibulatkan ke atas ke kelipatan Rp50rb — rumus otomatis via applyRentalMonthlyRule36(). Ubah harga beli tunai, bulanan ikut."],
+  ["rental-commercial-annual", "Sewa PLTS", "Commercial — Sewa Tahunan", "per tahun (di muka)", 45600000, "rental-annual", "Auto = bulanan final x 12 x (1 - diskon tahunan). Diskon diatur di Pricing: rentalAnnualDiscountPct."],
   ["rental-commercial-buy", "Sewa PLTS", "Commercial — Harga Beli", "sekali bayar", 143000000, "jasa", "Program sewa: HPP beli tunai di Pricing (key rentBuyHpp). Model jasa (margin 0)."],
-  ["rental-industrial-monthly", "Sewa PLTS", "Industrial — Sewa Bulanan", "per bulan", 5100000, "rental-monthly", "Program sewa: biaya bulanan (penyusutan + perawatan + modal) di Pricing. Pembulatan Rp5rb. Ubah biaya bulanan di key rentHppMonthly."],
-  ["rental-industrial-annual", "Sewa PLTS", "Industrial — Sewa Tahunan", "per tahun (di muka)", 58140000, "rental-annual", "Auto = bulanan final x 12 x (1 - diskon tahunan). Diskon diatur di Pricing: rentalAnnualDiscountPct."],
+  ["rental-industrial-monthly", "Sewa PLTS", "Industrial — Sewa Bulanan", "per bulan", 4350000, "rental-monthly", "ATURAN RESMI: sewa bulanan = HPP beli tunai (rentBuyHpp) ÷ 36, dibulatkan ke atas ke kelipatan Rp50rb — rumus otomatis via applyRentalMonthlyRule36(). Ubah harga beli tunai, bulanan ikut."],
+  ["rental-industrial-annual", "Sewa PLTS", "Industrial — Sewa Tahunan", "per tahun (di muka)", 49590000, "rental-annual", "Auto = bulanan final x 12 x (1 - diskon tahunan). Diskon diatur di Pricing: rentalAnnualDiscountPct."],
   ["rental-industrial-buy", "Sewa PLTS", "Industrial — Harga Beli", "sekali bayar", 156000000, "jasa", "Program sewa: HPP beli tunai di Pricing (key rentBuyHpp). Model jasa (margin 0)."],
-  ["rental-enterprise-monthly", "Sewa PLTS", "Enterprise — Sewa Bulanan", "per bulan", 5750000, "rental-monthly", "Program sewa: biaya bulanan (penyusutan + perawatan + modal) di Pricing. Pembulatan Rp5rb. Ubah biaya bulanan di key rentHppMonthly."],
-  ["rental-enterprise-annual", "Sewa PLTS", "Enterprise — Sewa Tahunan", "per tahun (di muka)", 65550000, "rental-annual", "Auto = bulanan final x 12 x (1 - diskon tahunan). Diskon diatur di Pricing: rentalAnnualDiscountPct."],
+  ["rental-enterprise-monthly", "Sewa PLTS", "Enterprise — Sewa Bulanan", "per bulan", 5000000, "rental-monthly", "ATURAN RESMI: sewa bulanan = HPP beli tunai (rentBuyHpp) ÷ 36, dibulatkan ke atas ke kelipatan Rp50rb — rumus otomatis via applyRentalMonthlyRule36(). Ubah harga beli tunai, bulanan ikut."],
+  ["rental-enterprise-annual", "Sewa PLTS", "Enterprise — Sewa Tahunan", "per tahun (di muka)", 57000000, "rental-annual", "Auto = bulanan final x 12 x (1 - diskon tahunan). Diskon diatur di Pricing: rentalAnnualDiscountPct."],
   ["rental-enterprise-buy", "Sewa PLTS", "Enterprise — Harga Beli", "sekali bayar", 180000000, "jasa", "Program sewa: HPP beli tunai di Pricing (key rentBuyHpp). Model jasa (margin 0)."],
   ["rental-install-1-3", "Sewa PLTS — Instalasi", "Paket 1 – 3 kWp", "sekali bayar (tier kWp)", 2000000, "jasa", "Jasa survei & instalasi awal sewa. Model jasa: final = penjumlahan item (margin jasa di Pengaturan: jasaMarginPct)."],
   ["rental-install-4-7", "Sewa PLTS — Instalasi", "Paket 4 – 7 kWp", "sekali bayar (tier kWp)", 5000000, "jasa", "Jasa survei & instalasi awal sewa. Model jasa: final = penjumlahan item (margin jasa di Pengaturan: jasaMarginPct)."],
@@ -472,14 +498,14 @@ const PACKAGES = [
   ["iot-cctv-4mp", "Smart IoT", "Solar CCTV 4MP", "per titik", 8500000, "jasa", "Model jasa: kamera solar 4MP + instalasi per titik (panel & baterai terintegrasi di unit)."],
   ["iot-cctv-8mp", "Smart IoT", "Solar CCTV 8MP", "per titik", 12000000, "jasa", "Model jasa: kamera solar 8MP 4K + instalasi per titik (panel & baterai terintegrasi di unit)."],
   ["iot-cctv-4ch-nvr", "Smart IoT", "Solar CCTV 4CH NVR Kit", "per sistem", 25000000, "jasa", "Model jasa: 4 kamera kit + NVR 1TB + power kit + instalasi 4 titik."],
-  ["pump-1hp", "Solar Pump", "Solar Pump 1 HP — Non-Hybrid", "per unit", 18000000, "jasa", "Model jasa: pompa + panel + MPPT controller + mounting/BOS + instalasi & perpipaan (final = penjumlahan). Hanya siang hari."],
-  ["pump-1.5hp", "Solar Pump", "Solar Pump 1.5 HP — Non-Hybrid", "per unit", 25000000, "jasa", "Model jasa: pompa + 2 panel + MPPT controller + mounting/BOS + instalasi & perpipaan. Hanya siang hari."],
-  ["pump-2hp", "Solar Pump", "Solar Pump 2 HP — Non-Hybrid", "per unit", 32000000, "jasa", "Model jasa: pompa + 3 panel + MPPT controller + mounting/BOS + instalasi & perpipaan. Hanya siang hari."],
-  ["pump-3hp", "Solar Pump", "Solar Pump 3 HP — Non-Hybrid", "per unit", 45000000, "jasa", "Model jasa: pompa + 4 panel + MPPT controller + mounting/BOS + instalasi & perpipaan. Hanya siang hari."],
-  ["pump-1hp-hybrid", "Solar Pump", "Solar Pump 1 HP — Hybrid", "per unit", 22500000, "jasa", "Model jasa: pompa + panel + inverter hybrid (solar + PLN) + mounting/BOS + instalasi hybrid. Operasi 24 jam — malam via PLN; baterai opsional."],
-  ["pump-1.5hp-hybrid", "Solar Pump", "Solar Pump 1.5 HP — Hybrid", "per unit", 29500000, "jasa", "Model jasa: pompa + 2 panel + inverter hybrid + mounting/BOS + instalasi hybrid. Operasi 24 jam."],
-  ["pump-2hp-hybrid", "Solar Pump", "Solar Pump 2 HP — Hybrid", "per unit", 36500000, "jasa", "Model jasa: pompa + 3 panel + inverter hybrid + mounting/BOS + instalasi hybrid. Operasi 24 jam."],
-  ["pump-3hp-hybrid", "Solar Pump", "Solar Pump 3 HP — Hybrid", "per unit", 49500000, "jasa", "Model jasa: pompa + 4 panel + inverter hybrid + mounting/BOS + instalasi hybrid. Operasi 24 jam."],
+  ["pump-1hp", "Solar Pump", "Solar Pump 1 HP — Non-Hybrid", "per unit", 19200000, "jasa", "Model jasa: pompa + panel + MPPT controller + mounting/BOS + instalasi & perpipaan (final = penjumlahan). Hanya siang hari.", 19200000],
+  ["pump-1.5hp", "Solar Pump", "Solar Pump 1.5 HP — Non-Hybrid", "per unit", 24900000, "jasa", "Model jasa: pompa + 2 panel + MPPT controller + mounting/BOS + instalasi & perpipaan. Hanya siang hari.", 24900000],
+  ["pump-2hp", "Solar Pump", "Solar Pump 2 HP — Non-Hybrid", "per unit", 30600000, "jasa", "Model jasa: pompa + 3 panel + MPPT controller + mounting/BOS + instalasi & perpipaan. Hanya siang hari.", 30600000],
+  ["pump-3hp", "Solar Pump", "Solar Pump 3 HP — Non-Hybrid", "per unit", 44800000, "jasa", "Model jasa: pompa + 4 panel + MPPT controller + mounting/BOS + instalasi & perpipaan. Hanya siang hari.", 44800000],
+  ["pump-1hp-hybrid", "Solar Pump", "Solar Pump 1 HP — Hybrid", "per unit", 23700000, "jasa", "Model jasa: pompa + panel + inverter hybrid (solar + PLN) + mounting/BOS + instalasi hybrid. Operasi 24 jam — malam via PLN; baterai opsional.", 23700000],
+  ["pump-1.5hp-hybrid", "Solar Pump", "Solar Pump 1.5 HP — Hybrid", "per unit", 29400000, "jasa", "Model jasa: pompa + 2 panel + inverter hybrid + mounting/BOS + instalasi hybrid. Operasi 24 jam.", 29400000],
+  ["pump-2hp-hybrid", "Solar Pump", "Solar Pump 2 HP — Hybrid", "per unit", 35100000, "jasa", "Model jasa: pompa + 3 panel + inverter hybrid + mounting/BOS + instalasi hybrid. Operasi 24 jam.", 35100000],
+  ["pump-3hp-hybrid", "Solar Pump", "Solar Pump 3 HP — Hybrid", "per unit", 49300000, "jasa", "Model jasa: pompa + 4 panel + inverter hybrid + mounting/BOS + instalasi hybrid. Operasi 24 jam.", 49300000],
   ["pjuts-30w", "PJUTS", "PJUTS 30W", "per titik lampu", 4500000, "bom", "BOM lengkap: lampu all-in-one + tiang + pemasangan. Auto = HPP x margin x PPN."],
   ["pjuts-40w", "PJUTS", "PJUTS 40W", "per titik lampu", 5500000, "bom", "BOM lengkap: lampu all-in-one + tiang + pemasangan. Auto = HPP x margin x PPN."],
   ["pjuts-60w", "PJUTS", "PJUTS 60W", "per titik lampu", 7500000, "bom", "BOM lengkap: lampu all-in-one + tiang + pemasangan. Auto = HPP x margin x PPN."],
@@ -633,63 +659,63 @@ const BOM_DATA = [
   ["iot-cctv-4ch-nvr", "nvrPowerKit", 1, "unit"],
   ["iot-cctv-4ch-nvr", "nvrInstallKit", 1, "sistem"],
   ["pump-1hp", "pump1hpUnit", 1, "unit"],
-  ["pump-1hp", "panelPerUnit", 1, "panel"],
+  ["pump-1hp", "panelPerUnit", 2, "panel"],
   ["pump-1hp", "mpptPumpController", 1, "unit"],
-  ["pump-1hp", "mountingPerPanel", 1, "panel"],
-  ["pump-1hp", "bosPerPanel", 1, "panel"],
-  ["pump-1hp", "laborPerPanel", 1, "panel"],
+  ["pump-1hp", "mountingPerPanel", 2, "panel"],
+  ["pump-1hp", "bosPerPanel", 2, "panel"],
+  ["pump-1hp", "laborPerPanel", 2, "panel"],
   ["pump-1hp", "pumpInstall1hp", 1, "sistem (1 HP)"],
   ["pump-1.5hp", "pump15Unit", 1, "unit"],
-  ["pump-1.5hp", "panelPerUnit", 2, "panel"],
+  ["pump-1.5hp", "panelPerUnit", 3, "panel"],
   ["pump-1.5hp", "mpptPumpController", 1, "unit"],
-  ["pump-1.5hp", "mountingPerPanel", 2, "panel"],
-  ["pump-1.5hp", "bosPerPanel", 2, "panel"],
-  ["pump-1.5hp", "laborPerPanel", 2, "panel"],
+  ["pump-1.5hp", "mountingPerPanel", 3, "panel"],
+  ["pump-1.5hp", "bosPerPanel", 3, "panel"],
+  ["pump-1.5hp", "laborPerPanel", 3, "panel"],
   ["pump-1.5hp", "pumpInstall15", 1, "sistem (1,5 HP)"],
   ["pump-2hp", "pump2Unit", 1, "unit"],
-  ["pump-2hp", "panelPerUnit", 3, "panel"],
+  ["pump-2hp", "panelPerUnit", 4, "panel"],
   ["pump-2hp", "mpptPumpController", 1, "unit"],
-  ["pump-2hp", "mountingPerPanel", 3, "panel"],
-  ["pump-2hp", "bosPerPanel", 3, "panel"],
-  ["pump-2hp", "laborPerPanel", 3, "panel"],
+  ["pump-2hp", "mountingPerPanel", 4, "panel"],
+  ["pump-2hp", "bosPerPanel", 4, "panel"],
+  ["pump-2hp", "laborPerPanel", 4, "panel"],
   ["pump-2hp", "pumpInstall2", 1, "sistem (2 HP)"],
   ["pump-3hp", "pump3Unit", 1, "unit"],
-  ["pump-3hp", "panelPerUnit", 4, "panel"],
+  ["pump-3hp", "panelPerUnit", 6, "panel"],
   ["pump-3hp", "mpptPumpController", 1, "unit"],
-  ["pump-3hp", "mountingPerPanel", 4, "panel"],
-  ["pump-3hp", "bosPerPanel", 4, "panel"],
-  ["pump-3hp", "laborPerPanel", 4, "panel"],
+  ["pump-3hp", "mountingPerPanel", 6, "panel"],
+  ["pump-3hp", "bosPerPanel", 6, "panel"],
+  ["pump-3hp", "laborPerPanel", 6, "panel"],
   ["pump-3hp", "pumpInstall3", 1, "sistem (3 HP)"],
   ["pump-1hp-hybrid", "pump1hpUnit", 1, "unit"],
-  ["pump-1hp-hybrid", "panelPerUnit", 1, "panel"],
+  ["pump-1hp-hybrid", "panelPerUnit", 2, "panel"],
   ["pump-1hp-hybrid", "pumpHybridInverter", 1, "unit"],
-  ["pump-1hp-hybrid", "mountingPerPanel", 1, "panel"],
-  ["pump-1hp-hybrid", "bosPerPanel", 1, "panel"],
-  ["pump-1hp-hybrid", "laborPerPanel", 1, "panel"],
+  ["pump-1hp-hybrid", "mountingPerPanel", 2, "panel"],
+  ["pump-1hp-hybrid", "bosPerPanel", 2, "panel"],
+  ["pump-1hp-hybrid", "laborPerPanel", 2, "panel"],
   ["pump-1hp-hybrid", "pumpInstall1hp", 1, "sistem (1 HP)"],
   ["pump-1hp-hybrid", "pumpHybridInstallDelta", 1, "sistem (hybrid)"],
   ["pump-1.5hp-hybrid", "pump15Unit", 1, "unit"],
-  ["pump-1.5hp-hybrid", "panelPerUnit", 2, "panel"],
+  ["pump-1.5hp-hybrid", "panelPerUnit", 3, "panel"],
   ["pump-1.5hp-hybrid", "pumpHybridInverter", 1, "unit"],
-  ["pump-1.5hp-hybrid", "mountingPerPanel", 2, "panel"],
-  ["pump-1.5hp-hybrid", "bosPerPanel", 2, "panel"],
-  ["pump-1.5hp-hybrid", "laborPerPanel", 2, "panel"],
+  ["pump-1.5hp-hybrid", "mountingPerPanel", 3, "panel"],
+  ["pump-1.5hp-hybrid", "bosPerPanel", 3, "panel"],
+  ["pump-1.5hp-hybrid", "laborPerPanel", 3, "panel"],
   ["pump-1.5hp-hybrid", "pumpInstall15", 1, "sistem (1,5 HP)"],
   ["pump-1.5hp-hybrid", "pumpHybridInstallDelta", 1, "sistem (hybrid)"],
   ["pump-2hp-hybrid", "pump2Unit", 1, "unit"],
-  ["pump-2hp-hybrid", "panelPerUnit", 3, "panel"],
+  ["pump-2hp-hybrid", "panelPerUnit", 4, "panel"],
   ["pump-2hp-hybrid", "pumpHybridInverter", 1, "unit"],
-  ["pump-2hp-hybrid", "mountingPerPanel", 3, "panel"],
-  ["pump-2hp-hybrid", "bosPerPanel", 3, "panel"],
-  ["pump-2hp-hybrid", "laborPerPanel", 3, "panel"],
+  ["pump-2hp-hybrid", "mountingPerPanel", 4, "panel"],
+  ["pump-2hp-hybrid", "bosPerPanel", 4, "panel"],
+  ["pump-2hp-hybrid", "laborPerPanel", 4, "panel"],
   ["pump-2hp-hybrid", "pumpInstall2", 1, "sistem (2 HP)"],
   ["pump-2hp-hybrid", "pumpHybridInstallDelta", 1, "sistem (hybrid)"],
   ["pump-3hp-hybrid", "pump3Unit", 1, "unit"],
-  ["pump-3hp-hybrid", "panelPerUnit", 4, "panel"],
+  ["pump-3hp-hybrid", "panelPerUnit", 6, "panel"],
   ["pump-3hp-hybrid", "pumpHybridInverter", 1, "unit"],
-  ["pump-3hp-hybrid", "mountingPerPanel", 4, "panel"],
-  ["pump-3hp-hybrid", "bosPerPanel", 4, "panel"],
-  ["pump-3hp-hybrid", "laborPerPanel", 4, "panel"],
+  ["pump-3hp-hybrid", "mountingPerPanel", 6, "panel"],
+  ["pump-3hp-hybrid", "bosPerPanel", 6, "panel"],
+  ["pump-3hp-hybrid", "laborPerPanel", 6, "panel"],
   ["pump-3hp-hybrid", "pumpInstall3", 1, "sistem (3 HP)"],
   ["pump-3hp-hybrid", "pumpHybridInstallDelta", 1, "sistem (hybrid)"],
   ["pjuts-30w", "pjutsUnit30w", 1, "unit"],
@@ -835,6 +861,90 @@ function setupPackages() {
   buildPackagesSheet();
   Logger.log('SELESAI. Tab "Packages" & "BOM" siap (v2.2.1 — kapasitas dinamis, paket pompa Hybrid, freeze tanpa sel gabungan). ' +
             'Jangan lupa: Deploy -> Manage deployments -> New version -> Deploy (URL tetap).');
+}
+
+// ==================== MIGRASI ATURAN HARGA SEWA v2.3 ====================
+
+/**
+ * UPGRADE HARGA SEWA v2.3 — ATURAN RESMI BARU (17 Des 2026):
+ *   sewa bulanan = HPP beli tunai (rentBuyHpp*) ÷ 36,
+ *   dibulatkan KE ATAS ke kelipatan Rp 50.000.
+ *   sewa tahunan otomatis = bulanan final × 12 × (1 - diskon tahunan).
+ *
+ * Fungsi ini MENYETEL sel "Biaya bulanan paket sewa {Tier}" (key
+ * rentHppMonthly*) di tab Pricing menjadi RUMUS, bukan angka statis:
+ *   =CEILING($B{baris rentBuyHpp{Tier}} / 36, 50000)
+ * sehingga setiap kali harga beli tunai diubah, seluruh harga bulanan
+ * ikut otomatis: Pricing -> BOM -> Packages (harga final) -> situs.
+ *
+ * Fungsi ini juga MEMBERSIHKAN "Harga Manual" (kolom K) pada baris
+ * rental-*-monthly & rental-*-annual di tab Packages bila terisi,
+ * agar harga final mengikuti aturan baru (bukan nilai manual lama).
+ *
+ * Cara pakai: buka Extensions -> Apps Script -> pilih fungsi
+ * "applyRentalMonthlyRule36" -> Run -> authorize. Lalu:
+ * Deploy -> Manage deployments -> (pensil) -> New version -> Deploy
+ * (URL TETAP — jangan buat deployment baru). Situs memperbarui harga
+ * ± 1 menit setelah deploy (cache ISR 60 detik).
+ *
+ * CATATAN: halaman /kalibrasi-harga yang menulis key rentHppMonthly*
+ * via POST akan mengubah rumus ini menjadi angka statis — jalankan
+ * ulang fungsi ini bila Anda ingin rumus otomatis dipasang kembali.
+ */
+function applyRentalMonthlyRule36() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = getSheet('Pricing');
+  var values = sheet.getDataRange().getValues();
+  var rowOf = {};
+  for (var i = 1; i < values.length; i++) {
+    var k = String(values[i][0]).trim();
+    if (k) rowOf[k] = i + 1;
+  }
+  var tiers = ['Starter', 'Home', 'Family', 'Premium', 'Business',
+               'Estate', 'Villa', 'Commercial', 'Industrial', 'Enterprise'];
+  var notes = [];
+  for (var t = 0; t < tiers.length; t++) {
+    var tier = tiers[t];
+    var buyRow = rowOf['rentBuyHpp' + tier];
+    var monthlyRow = rowOf['rentHppMonthly' + tier];
+    if (!buyRow || !monthlyRow) {
+      notes.push('LEWATI ' + tier + ' (key ' + (!buyRow ? 'rentBuyHpp' : 'rentHppMonthly') + tier + ' tidak ditemukan).');
+      continue;
+    }
+    sheet.getRange(monthlyRow, 2).setFormula('=CEILING($B' + buyRow + '/36,50000)');
+    sheet.getRange(monthlyRow, 3).setValue(
+      'Biaya bulanan paket sewa ' + tier + ' (= HPP beli tunai ÷ 36, dibulatkan ke atas ke Rp50.000)');
+    notes.push(tier + ': rumus =CEILING($B' + buyRow + '/36,50000) dipasang.');
+  }
+
+  // Bersihkan Harga Manual (kolom K) baris sewa bulanan/tahunan di tab Packages.
+  var pkgs = ss.getSheetByName('Packages');
+  if (pkgs) {
+    var pv = pkgs.getDataRange().getValues();
+    var headerRow = -1;
+    for (var h = 0; h < Math.min(pv.length, 10); h++) {
+      if (String(pv[h][0]).trim().toLowerCase() === 'key') { headerRow = h; break; }
+    }
+    var cleared = 0;
+    if (headerRow >= 0) {
+      for (var r = headerRow + 1; r < pv.length; r++) {
+        var key = String(pv[r][0]).trim();
+        if (key.indexOf('rental-') === 0 &&
+            (key.indexOf('-monthly') > 0 || key.indexOf('-annual') > 0) &&
+            pv[r][10] !== '' && pv[r][10] !== null) {
+          pkgs.getRange(r + 1, 11).clearContent();
+          cleared++;
+        }
+      }
+    }
+    notes.push('Tab Packages: ' + cleared + ' Harga Manual (kolom K) baris sewa bulanan/tahunan dibersihkan.');
+  } else {
+    notes.push('Tab Packages tidak ditemukan — hanya tab Pricing yang diperbarui.');
+  }
+
+  Logger.log('applyRentalMonthlyRule36 SELESAI:\n- ' + notes.join('\n- ') +
+    '\n\nSelanjutnya: Deploy -> Manage deployments -> New version -> Deploy (URL tetap). ' +
+    'Situs memperbarui harga ± 1 menit setelah deploy.');
 }
 
 /**
@@ -1263,7 +1373,11 @@ function writePackageRow(sheet, r, p) {
       '=IF($E' + r + '>0,ROUND($G' + r + '*(1+$H' + r + '/100)/100000)*100000,$J' + r + ')');
   }
   sheet.getRange(r, 10).setValue(p[4]);   // J: harga situs saat ini (statik)
-  // K: Harga Manual — dibiarkan kosong (input)
+  // K: Harga Manual — diisi bila baris paket menentukan harga final manual
+  // (elemen ke-8 opsional, mis. paket pompa). Dibiarkan kosong bila tidak.
+  if (p.length > 7 && typeof p[7] === 'number' && p[7] > 0) {
+    sheet.getRange(r, 11).setValue(p[7]);
+  }
   sheet.getRange(r, 12).setFormula(      // L: FINAL
     '=IF($K' + r + '<>"",$K' + r + ',$I' + r + ')');
   // M: sumber harga — label statis per jenis paket

@@ -49,7 +49,7 @@ import { useLivePackagePrices } from "@/lib/use-live-package-prices";
  */
 export function SewaPltsCalculator() {
   const [usage, setUsage] = useState<number>(400); // kWh/bulan
-  const [budget, setBudget] = useState<number>(1550000); // Rp/bulan (paket Home)
+  const [budget, setBudget] = useState<number>(1250000); // Rp/bulan (paket Home — harga cash ÷ 36)
   const [showAssumptions, setShowAssumptions] = useState(false);
   const [showAllPackages, setShowAllPackages] = useState(false);
 

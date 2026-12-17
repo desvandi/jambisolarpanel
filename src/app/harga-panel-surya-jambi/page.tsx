@@ -343,7 +343,7 @@ export default async function HargaPanelSuryaPage() {
                 <Link href="/sewa-plts" className="text-solar font-semibold hover:underline underline-offset-2">
                   Sewa PLTS bayar bulanan
                 </Link>{" "}
-                mulai Rp 875.000/bulan tanpa investasi awal — sudah termasuk
+                mulai Rp 700.000/bulan tanpa investasi awal — sudah termasuk
                 instalasi, baterai, dan maintenance. Untuk rumah, lihat{" "}
                 <Link href="/solar-home" className="text-solar font-semibold hover:underline underline-offset-2">
                   paket panel surya rumah
