@@ -1,4 +1,6 @@
 import { NextRequest } from "next/server";
+import { readFile } from "node:fs/promises";
+import path from "node:path";
 
 /* ============================================================
    /api/catalog/pdf — On-Demand Catalog PDF Generator
@@ -6,14 +8,16 @@ import { NextRequest } from "next/server";
 
    Alur (brief §3D): GET -> ambil data pusat TERBARU (pricing-source,
    no-store, TANPA silent fallback) -> validasi (catalog-data throws)
-   -> render template CatalogDocument (sama dengan preview /katalog)
-   -> Chromium printToPDF A4 -> respons binary.
+   -> render template CatalogDocument (sama dengan preview /katalog,
+   desain katalog referensi 2026: cover full-bleed, Inter/SourceSerif/
+   Barlow subset, diagram & QR SVG, foto data-URI) -> Chromium
+   printToPDF A4 @page margin 0 -> respons binary.
 
    - Node.js runtime (Chromium); resource dibebaskan di blok finally.
-   - Tidak menerima input HTML/URL dari pengunjung (aman dari SSRF).
+   - Aset desain (font subset base64 + foto public/) disematkan sebagai
+     data-URI — dokumen tetap TANPA request jaringan arbitrer dari
+     input pengunjung (aman dari SSRF).
    - Cache-Control: no-store; X-Content-Type-Options: nosniff.
-   - Rate limit best-effort in-memory per instance (bukan jaminan
-     global di serverless — didokumentasikan di laporan).
    ============================================================ */
 
 export const runtime = "nodejs";
@@ -25,7 +29,11 @@ import chromium from "@sparticuz/chromium";
 import { fetchFreshPricing, PricingSourceError } from "@/lib/server/pricing-source";
 import { buildCatalogData } from "@/lib/server/catalog-data";
 import { renderCatalogHtml } from "@/lib/server/catalog-render";
-import { catalogCss } from "@/components/catalog/catalog-styles";/** Header respons PDF (brief §7). */
+import { catalogCss, catalogFontCss } from "@/components/catalog/catalog-styles";
+import { catalogFontDataSources } from "@/components/catalog/catalog-fonts";
+import type { CatalogImages } from "@/components/catalog/catalog-assets";
+
+/** Header respons PDF (brief §7). */
 const PDF_HEADERS = {
   "Content-Type": "application/pdf",
   "Cache-Control": "no-store",
@@ -35,6 +43,53 @@ const PDF_HEADERS = {
 /** Pesan publik aman utk kegagalan verifikasi data (brief §4B). */
 const MSG_DATA_UNVERIFIED =
   "Maaf, katalog belum dapat dibuat karena data harga terbaru tidak dapat diverifikasi. Silakan coba kembali beberapa saat lagi.";
+
+/* ---------- Aset desain: font subset + foto (data-URI base64) ---------- */
+
+const PUBLIC_DIR = path.join(process.cwd(), "public");
+
+/** Foto katalog dari public/ (sudah ada di repo) — dibaca fs + data-URI.
+ * Font TIDAK via fs: subset WOFF2 disematkan sebagai modul base64
+ * (catalog-fonts.ts) agar repositori tetap full-text dan trace lambda
+ * tetap ramping. */
+const IMAGE_FILES: Record<keyof CatalogImages, string> = {
+  hero: "hero-solar.jpg",
+  logo: "logo-jmse.png",
+  owner: "team-owner.jpg",
+  villa: "studi-kasus-villa.jpg",
+  sawit: "studi-kasus-sawit.jpg",
+  gudang: "studi-kasus-gudang.jpg",
+  residential: "portfolio-residential.jpg",
+  product: "product-system.jpg",
+};
+
+function mimeOf(file: string): string {
+  if (file.endsWith(".woff2")) return "font/woff2";
+  if (file.endsWith(".png")) return "image/png";
+  if (file.endsWith(".jpg") || file.endsWith(".jpeg")) return "image/jpeg";
+  return "application/octet-stream";
+}
+
+let assetsCache: { images: CatalogImages } | null = null;
+
+/** Baca foto katalog dari public/ menjadi data-URI (cache per instance).
+ * Font subset sudah tersedia sebagai data-URI via catalog-fonts.ts. */
+async function loadDesignAssets() {
+  if (assetsCache) return assetsCache;
+
+  const images = {} as CatalogImages;
+  for (const [key, rel] of Object.entries(IMAGE_FILES) as Array<
+    [keyof CatalogImages, string]
+  >) {
+    const buf = await readFile(path.join(PUBLIC_DIR, rel));
+    images[key] = `data:${mimeOf(rel)};base64,${buf.toString("base64")}`;
+  }
+
+  assetsCache = { images };
+  return assetsCache;
+}
+
+/* ---------- Rate limit best-effort ---------- */
 
 /** Rate limit best-effort: 5 unduhan / IP / 5 menit per instance. */
 const RATE_LIMIT_MAX = 5;
@@ -87,10 +142,12 @@ export async function GET(request: NextRequest) {
   let html: string;
   let sourceCheckedLabel: string;
   try {
+    const assets = await loadDesignAssets();
     const snapshot = await fetchFreshPricing();
     const data = buildCatalogData(snapshot); // throws bila tidak valid
     sourceCheckedLabel = data.sourceCheckedLabel;
-    html = await renderCatalogHtml(data, catalogCss);
+    const css = catalogFontCss(catalogFontDataSources) + catalogCss;
+    html = await renderCatalogHtml(data, css, assets.images);
   } catch (err) {
     if (err instanceof PricingSourceError) {
       console.error("[api/catalog/pdf] sumber data gagal:", err.reason, err.message);
@@ -120,8 +177,6 @@ export async function GET(request: NextRequest) {
     const executablePath = localChrome ?? (await chromium.executablePath());
 
     browser = await puppeteer.launch({
-      // v158: args + executablePath (graphicsMode opsional; defaultViewport
-      // sudah tidak tersedia — viewport diatur per-page).
       args: [...chromium.args, "--no-sandbox", "--disable-setuid-sandbox"],
       executablePath,
       headless: true,
@@ -129,28 +184,54 @@ export async function GET(request: NextRequest) {
 
     const page = await browser.newPage();
     try {
-      // setContent dengan waitUntil load — HTML inline tanpa resource
-      // eksternal (font sistem & emoji Chromium), sehingga tidak ada
-      // permintaan jaringan arbitrer dari input pengunjung. Tidak perlu
-      // networkidle0: dokumen ini tidak memuat <script>/<img> apa pun.
+      // setContent dengan waitUntil load — HTML inline dengan aset data-URI
+      // (font subset + foto), tanpa request jaringan eksternal apa pun.
       await page.setContent(html, {
         waitUntil: "load",
         timeout: 30000,
       });
+      // Pastikan seluruh font-face selesai dipakai sebelum layout dicetak
+      // (data-URI = instan, namun tetap di-jamin eksplisit).
+      await page.evaluate(() => document.fonts.ready);
       await page.emulateMediaType("print");
+
+      // QC best-effort: setiap .cat-page tingginya tepat 297mm dengan footer
+      // in-flow 18mm. Konten badan yang melebihi area konten (258mm) akan
+      // menumpuk ke area footer tanpa menaikkan scrollHeight halaman — maka
+      // yang diukur adalah overflow badan halaman (scrollHeight vs clientHeight
+      // dari .cat-page-body). Log agar segera diketahui, konten tak pernah
+      // dipotong diam-diam.
+      const overflows: string[] = await page.evaluate(() => {
+        const out: string[] = [];
+        document.querySelectorAll(".cat-page").forEach((el, i) => {
+          const body = el.querySelector(".cat-page-body") as HTMLElement | null;
+          if (!body) return;
+          const spill = body.scrollHeight - body.clientHeight;
+          if (spill > 2) {
+            const blocks: string[] = [];
+            body.querySelectorAll(":scope > *").forEach((b) => {
+              const bh = (b as HTMLElement).offsetHeight;
+              blocks.push(`${(b as HTMLElement).className || b.tagName}:${Math.round(bh)}`);
+            });
+            out.push(`halaman-${i + 1}:+${Math.round(spill)}px [${blocks.join(" | ")}]`);
+          }
+        });
+        return out;
+      });
+      if (overflows.length > 0) {
+        console.warn(
+          "[api/catalog/pdf] QC: halaman melebihi tinggi A4 (297mm):",
+          overflows.join(", ")
+        );
+      }
 
       const pdfBuffer = await page.pdf({
         format: "A4",
         printBackground: true,
-        margin: { top: "14mm", right: "14mm", bottom: "14mm", left: "14mm" },
-        displayHeaderFooter: true,
-        headerTemplate: "<div></div>",
-        footerTemplate: `
-          <div style="width:100%; font-size:7px; color:#5b6675; padding:0 14mm;
-                      display:flex; justify-content:space-between; font-family:Arial,sans-serif;">
-            <span>${sourceCheckedLabel}</span>
-            <span>Halaman <span class="pageNumber"></span> / <span class="totalPages"></span></span>
-          </div>`,
+        // @page margin 0 — furniture (running head, folio, cover full-bleed)
+        // digambar di dalam template; margin kotak Chromium tidak dipakai.
+        margin: { top: "0", right: "0", bottom: "0", left: "0" },
+        displayHeaderFooter: false,
         timeout: 30000,
       });
 
@@ -175,13 +256,16 @@ export async function GET(request: NextRequest) {
   } catch (err) {
     console.error("[api/catalog/pdf] render PDF gagal:", err);
     // Reason code utk diagnosis (bukan rahasia): browser_launch = Chromium
-    // gagal start (binary/lambda), render = halaman/PDF-step, unknown = lain.
+    // gagal start (binary/lambda), assets = font/foto desain hilang dari
+    // bundle, render = halaman/PDF-step, unknown = lain.
     const msg = err instanceof Error ? err.message : String(err);
-    const reason = /Failed to launch|browserType\.launch|Process|executable/i.test(msg)
-      ? "browser_launch"
-      : /setContent|pdf|Page|Target|timeout/i.test(msg)
-        ? "render"
-        : "unknown";
+    const reason = /ENOENT|assets|no such file/i.test(msg)
+      ? "assets_missing"
+      : /Failed to launch|browserType\.launch|Process|executable/i.test(msg)
+        ? "browser_launch"
+        : /setContent|pdf|Page|Target|timeout/i.test(msg)
+          ? "render"
+          : "unknown";
     return Response.json(
       {
         error: "render_failed",
