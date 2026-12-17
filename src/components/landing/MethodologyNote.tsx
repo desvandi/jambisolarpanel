@@ -75,7 +75,7 @@ export function MethodologyNote({ variant, title, id }: MethodologyNoteProps) {
 
         {/* Asumsi */}
         <div>
-          <p className="text-xs font-bold text-solar uppercase tracking-wider mb-2.5">
+          <p className="text-xs font-bold text-solar-text uppercase tracking-wider mb-2.5">
             Asumsi perhitungan
           </p>
           <dl className="rounded-xl bg-card border border-border divide-y divide-border">
@@ -97,7 +97,7 @@ export function MethodologyNote({ variant, title, id }: MethodologyNoteProps) {
 
         {/* Rumus */}
         <div className="p-4 rounded-xl bg-navy/[0.04] dark:bg-white/[0.04] border border-border">
-          <p className="text-xs font-bold text-solar uppercase tracking-wider mb-1.5">
+          <p className="text-xs font-bold text-solar-text uppercase tracking-wider mb-1.5">
             Rumus
           </p>
           <p className="text-sm font-mono text-foreground/90 leading-relaxed">
@@ -112,7 +112,7 @@ export function MethodologyNote({ variant, title, id }: MethodologyNoteProps) {
 
         {/* Batasan */}
         <div>
-          <p className="text-xs font-bold text-solar uppercase tracking-wider mb-2">
+          <p className="text-xs font-bold text-solar-text uppercase tracking-wider mb-2">
             Catatan &amp; batasan
           </p>
           <ul className="space-y-1.5">
@@ -137,7 +137,7 @@ export function MethodologyNote({ variant, title, id }: MethodologyNoteProps) {
           Ingin angka untuk profil beban Anda sendiri? Coba
           <Link
             href="/kalkulator-plts"
-            className="font-semibold text-solar hover:underline underline-offset-2"
+            className="font-semibold text-solar-text hover:underline underline-offset-2"
           >
             Kalkulator PLTS kami
           </Link>

@@ -67,7 +67,7 @@ export default function FaqPage() {
                 href="https://wa.me/6281328190707?text=Halo%20PT.%20Jaya%20Mandiri%20Smart%20Energy%2C%20saya%20mempunyai%20pertanyaan%20tentang%20PLTS%20yang%20belum%20terjawab%20di%20halaman%20FAQ"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-6 py-3.5 bg-solar hover:bg-solar-dark text-white font-bold text-sm rounded-full transition-all duration-300 hover:shadow-lg hover:shadow-solar/30 hover:-translate-y-0.5 flex-shrink-0"
+                className="inline-flex items-center gap-2 px-6 py-3.5 bg-solar-dark hover:bg-[#146532] text-white font-bold text-sm rounded-full transition-all duration-300 hover:shadow-lg hover:shadow-solar/30 hover:-translate-y-0.5 flex-shrink-0"
               >
                 <MessageCircle className="w-5 h-5" />
                 Tanya via WhatsApp

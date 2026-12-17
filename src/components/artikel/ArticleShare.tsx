@@ -112,7 +112,7 @@ export function ArticleShare({ title }: { title: string }) {
           title="Salin tautan"
           className={`w-9 h-9 rounded-lg border flex items-center justify-center transition-all duration-200 hover:scale-110 hover:shadow-md ${
             copied
-              ? "border-solar bg-solar text-white"
+              ? "border-solar bg-solar-dark text-white"
               : "border-border bg-card text-muted-foreground hover:border-solar hover:text-solar"
           }`}
         >
@@ -120,7 +120,7 @@ export function ArticleShare({ title }: { title: string }) {
         </button>
         <span
           aria-live="polite"
-          className={`text-xs font-medium text-solar transition-opacity duration-300 ${
+          className={`text-xs font-medium text-solar-text transition-opacity duration-300 ${
             copied ? "opacity-100" : "opacity-0"
           }`}
         >

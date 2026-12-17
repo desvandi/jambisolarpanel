@@ -110,7 +110,7 @@ export default async function SolarCommercialPage() {
                 <div className="flex items-start gap-3 mb-2">
                   <span className="text-xl flex-shrink-0">{item.icon}</span>
                   <div>
-                    <p className="font-bold text-red-600 dark:text-red-400 mb-1">{item.problem}</p>
+                    <p className="font-bold text-red-700 dark:text-red-400 mb-1">{item.problem}</p>
                     <p className="text-sm text-muted-foreground leading-relaxed">{item.solution}</p>
                   </div>
                 </div>
@@ -128,7 +128,7 @@ export default async function SolarCommercialPage() {
               href="https://wa.me/6281328190707?text=Halo%20PT.%20Jaya%20Mandiri%20Smart%20Energy,%20saya%20ingin%20konsultasi%20PLTS%20untuk%20bisnis"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-6 py-3 bg-solar hover:bg-solar-dark text-white font-bold rounded-full transition-all duration-300"
+              className="inline-flex items-center gap-2 px-6 py-3 bg-solar-dark hover:bg-[#146532] text-white font-bold rounded-full transition-all duration-300"
             >
               <MessageCircle className="w-4 h-4" />
               Simulasi ROI Custom via WhatsApp
@@ -157,7 +157,7 @@ export default async function SolarCommercialPage() {
                 ].map(item => (
                   <div key={item.label} className="p-3 rounded-xl bg-solar/5 border border-solar/10">
                     <p className="text-xs text-muted-foreground mb-1">{item.label}</p>
-                    <p className="text-lg font-bold text-solar">{item.value}</p>
+                    <p className="text-lg font-bold text-solar-text">{item.value}</p>
                   </div>
                 ));
               })()}
@@ -166,7 +166,7 @@ export default async function SolarCommercialPage() {
               href="https://wa.me/6281328190707?text=Halo%20PT.%20Jaya%20Mandiri%20Smart%20Energy,%20saya%20ingin%20simulasi%20ROI%20PLTS%20untuk%20bisnis%20saya"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 mt-6 px-6 py-3 bg-solar hover:bg-solar-dark text-white font-bold rounded-full transition-all duration-300 hover:shadow-lg"
+              className="inline-flex items-center gap-2 mt-6 px-6 py-3 bg-solar-dark hover:bg-[#146532] text-white font-bold rounded-full transition-all duration-300 hover:shadow-lg"
             >
               <MessageCircle className="w-4 h-4" />
               Simulasi Custom via WhatsApp
@@ -179,8 +179,8 @@ export default async function SolarCommercialPage() {
       <section className="py-16 md:py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="stagger-item text-center mb-12" style={{ animationDelay: "0s" }}>
-            <span className="inline-block px-4 py-1.5 mb-4 text-sm font-semibold text-solar bg-solar/10 rounded-full">
-              Paket Gold & Platinum
+            <span className="inline-block px-4 py-1.5 mb-4 text-sm font-semibold text-solar-text bg-solar/10 rounded-full">
+              Paket Gold &amp; Platinum
             </span>
             <h2 className="text-2xl sm:text-3xl font-extrabold text-navy dark:text-white mb-4">
               Pilih Paket PLTS untuk Bisnis Anda
@@ -194,7 +194,7 @@ export default async function SolarCommercialPage() {
                 <Zap className="w-5 h-5 text-amber-500" />
               </div>
               <div>
-                <h3 className="text-xl font-bold text-navy dark:text-white">Gold — Bisnis & UMKM (1 Fase)</h3>
+                <h3 className="text-xl font-bold text-navy dark:text-white">Gold — Bisnis &amp; UMKM (1 Fase)</h3>
                 <p className="text-sm text-muted-foreground">Hybrid System untuk kantor, toko, gudang, restoran</p>
               </div>
             </div>
@@ -211,16 +211,16 @@ export default async function SolarCommercialPage() {
                     {pkg.batteryMaxKwh > 0 && <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium mb-3 ml-2 ${pkg.popular ? "bg-white/10 text-gold-light" : "bg-gold/10 text-gold"}`}><Battery className="w-3.5 h-3.5" />LiFePO4 {pkg.batteryMaxKwh} kWh</span>}
                     <div className={`p-3 rounded-xl mb-4 ${pkg.popular ? "bg-white/10" : "bg-solar/5 border border-solar/10"}`}>
                       <p className={`text-xs ${pkg.popular ? "text-white/60" : "text-muted-foreground"}`}>Produksi: {pkg.dailyProduction}</p>
-                      <p className={`text-sm font-bold ${pkg.popular ? "text-gold-light" : "text-solar"}`}>Hemat: {pkg.savingsRange}</p>
+                      <p className={`text-sm font-bold ${pkg.popular ? "text-gold-light" : "text-solar-text"}`}>Hemat: {pkg.savingsRange}</p>
                       <div className={`flex items-center justify-between mt-2 pt-2 border-t ${pkg.popular ? "border-white/10" : "border-solar/10"}`}>
                         <span className={`text-xs ${pkg.popular ? "text-white/60" : "text-muted-foreground"}`}>ROI ~{roi.roiYearsWithIncrease} thn</span>
-                        <span className={`text-xs font-semibold ${pkg.popular ? "text-gold-light" : "text-gold"}`}>Hemat 25thn {roi.returnMultiplier}x</span>
+                        <span className={`text-xs font-semibold ${pkg.popular ? "text-gold-light" : "text-gold-text"}`}>Hemat 25thn {roi.returnMultiplier}x</span>
                       </div>
                     </div>
                     <p className={`text-lg font-extrabold mb-1 ${pkg.popular ? "text-white" : "text-navy dark:text-white"}`}>{pkg.priceFormatted}</p>
                     {pkg.carportAddonPrice > 0 && <p className={`text-xs mb-1 ${pkg.popular ? "text-white/50" : "text-muted-foreground"}`}>+ Carport: {formatRp(pkg.carportAddonPrice)}</p>}
                     {pkg.monitoringStandardPrice > 0 && <p className={`text-xs mb-3 ${pkg.popular ? "text-white/50" : "text-muted-foreground"}`}>+ Monitoring Standard: {formatRp(pkg.monitoringStandardPrice)}</p>}
-                    <a href={`https://wa.me/6281328190707?text=${encodeURIComponent(`Halo PT. Jaya Mandiri Smart Energy, saya tertarik paket ${pkg.name} (${pkg.priceFormatted}) untuk bisnis`)}`} target="_blank" rel="noopener noreferrer" className={`flex items-center justify-center gap-2 w-full py-3 rounded-xl font-semibold text-sm transition-all ${pkg.popular ? "bg-white text-amber-600 hover:bg-white/90" : "bg-solar text-white hover:bg-solar-dark"}`}>
+                    <a href={`https://wa.me/6281328190707?text=${encodeURIComponent(`Halo PT. Jaya Mandiri Smart Energy, saya tertarik paket ${pkg.name} (${pkg.priceFormatted}) untuk bisnis`)}`} target="_blank" rel="noopener noreferrer" className={`flex items-center justify-center gap-2 w-full py-3 rounded-xl font-semibold text-sm transition-all ${pkg.popular ? "bg-white text-amber-600 hover:bg-white/90" : "bg-solar-dark text-white hover:bg-[#146532]"}`}>
                       <MessageCircle className="w-4 h-4" /> Tanya Paket Ini
                     </a>
                   </div>
@@ -253,16 +253,16 @@ export default async function SolarCommercialPage() {
                     {pkg.batteryMaxKwh > 0 && <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium mb-3 ml-2 ${pkg.popular ? "bg-white/10 text-gold-light" : "bg-gold/10 text-gold"}`}><Battery className="w-3.5 h-3.5" />LiFePO4 {pkg.batteryMaxKwh} kWh</span>}
                     <div className={`p-3 rounded-xl mb-4 ${pkg.popular ? "bg-white/10" : "bg-solar/5 border border-solar/10"}`}>
                       <p className={`text-xs ${pkg.popular ? "text-white/60" : "text-muted-foreground"}`}>Produksi: {pkg.dailyProduction}</p>
-                      <p className={`text-sm font-bold ${pkg.popular ? "text-gold-light" : "text-solar"}`}>Hemat: {pkg.savingsRange}</p>
+                      <p className={`text-sm font-bold ${pkg.popular ? "text-gold-light" : "text-solar-text"}`}>Hemat: {pkg.savingsRange}</p>
                       <div className={`flex items-center justify-between mt-2 pt-2 border-t ${pkg.popular ? "border-white/10" : "border-solar/10"}`}>
                         <span className={`text-xs ${pkg.popular ? "text-white/60" : "text-muted-foreground"}`}>ROI ~{roi.roiYearsWithIncrease} thn</span>
-                        <span className={`text-xs font-semibold ${pkg.popular ? "text-gold-light" : "text-gold"}`}>Hemat 25thn {roi.returnMultiplier}x</span>
+                        <span className={`text-xs font-semibold ${pkg.popular ? "text-gold-light" : "text-gold-text"}`}>Hemat 25thn {roi.returnMultiplier}x</span>
                       </div>
                     </div>
                     <p className={`text-lg font-extrabold mb-1 ${pkg.popular ? "text-white" : "text-navy dark:text-white"}`}>{pkg.priceFormatted}</p>
                     {pkg.carportAddonPrice > 0 && <p className={`text-xs mb-1 ${pkg.popular ? "text-white/50" : "text-muted-foreground"}`}>+ Carport: {formatRp(pkg.carportAddonPrice)}</p>}
                     {pkg.monitoringIndustrialPrice > 0 && <p className={`text-xs mb-3 ${pkg.popular ? "text-white/50" : "text-muted-foreground"}`}>+ Monitoring Industrial: {formatRp(pkg.monitoringIndustrialPrice)}</p>}
-                    <a href={`https://wa.me/6281328190707?text=${encodeURIComponent(`Halo PT. Jaya Mandiri Smart Energy, saya tertarik paket ${pkg.name} (${pkg.priceFormatted}) untuk industri`)}`} target="_blank" rel="noopener noreferrer" className={`flex items-center justify-center gap-2 w-full py-3 rounded-xl font-semibold text-sm transition-all ${pkg.popular ? "bg-white text-slate-700 hover:bg-white/90" : "bg-solar text-white hover:bg-solar-dark"}`}>
+                    <a href={`https://wa.me/6281328190707?text=${encodeURIComponent(`Halo PT. Jaya Mandiri Smart Energy, saya tertarik paket ${pkg.name} (${pkg.priceFormatted}) untuk industri`)}`} target="_blank" rel="noopener noreferrer" className={`flex items-center justify-center gap-2 w-full py-3 rounded-xl font-semibold text-sm transition-all ${pkg.popular ? "bg-white text-slate-700 hover:bg-white/90" : "bg-solar-dark text-white hover:bg-[#146532]"}`}>
                       <MessageCircle className="w-4 h-4" /> Tanya Paket Ini
                     </a>
                   </div>
@@ -274,7 +274,7 @@ export default async function SolarCommercialPage() {
               (profil campuran + baterai; beban bisnis siang hari bisa lebih tinggi)
               dan skenario kenaikan tarif 6%/tahun — asumsi simulasi, bukan
               prediksi. Hitung profil Anda di{" "}
-              <a href="/kalkulator-plts" className="text-solar font-semibold hover:underline underline-offset-2">kalkulator PLTS</a>.
+              <a href="/kalkulator-plts" className="text-solar-text font-semibold hover:underline underline-offset-2">kalkulator PLTS</a>.
             </p>
           </div>
         </div>

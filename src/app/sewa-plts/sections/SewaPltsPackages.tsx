@@ -121,7 +121,7 @@ export function SewaPltsPackages() {
           className="stagger-item text-center mb-14 max-w-3xl mx-auto"
           style={{ animationDelay: "0s" }}
         >
-          <span className="inline-block px-4 py-1.5 mb-4 text-sm font-semibold text-solar bg-solar/10 rounded-full">
+          <span className="inline-block px-4 py-1.5 mb-4 text-sm font-semibold text-solar-text bg-solar/10 rounded-full">
             Pilihan Paket Sewa (1 – 10 kWp)
           </span>
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-navy dark:text-white mb-5">
@@ -154,7 +154,7 @@ export function SewaPltsPackages() {
                 onClick={() => setActiveCategory(cat.id)}
                 className={`group flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-full text-sm font-semibold transition-all duration-200 border ${
                   isActive
-                    ? "bg-solar text-white border-solar shadow-lg shadow-solar/30"
+                    ? "bg-solar-dark text-white border-solar shadow-lg shadow-solar/30"
                     : "bg-card text-navy dark:text-white border-border hover:border-solar/40 hover:bg-solar/5"
                 }`}
                 title={cat.description}
@@ -164,7 +164,7 @@ export function SewaPltsPackages() {
                 <span
                   className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full ${
                     isActive
-                      ? "bg-white/20 text-white"
+                      ? "bg-white text-solar-dark"
                       : "bg-muted text-muted-foreground"
                   }`}
                 >
@@ -228,7 +228,7 @@ export function SewaPltsPackages() {
                   <span
                     className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold ${
                       pkg.popular
-                        ? "bg-white/20 text-white border border-white/30"
+                        ? "bg-white text-solar-dark border border-solar-dark/30"
                         : "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800"
                     }`}
                   >
@@ -311,7 +311,7 @@ export function SewaPltsPackages() {
                       <span className={pkg.popular ? "text-white/70" : "text-muted-foreground"}>
                         Jika sewa (cicilan bulanan)
                       </span>
-                      <span className={`font-bold ${pkg.popular ? "text-white" : "text-solar"}`}>
+                      <span className={`font-bold ${pkg.popular ? "text-white" : "text-solar-text"}`}>
                         {formatRentalRpShort(pkg.monthlyPrice)}/bln
                       </span>
                     </div>
@@ -354,7 +354,7 @@ export function SewaPltsPackages() {
                       >
                         <Check
                           className={`w-3 h-3 mt-0.5 flex-shrink-0 ${
-                            pkg.popular ? "text-gold-light" : "text-solar"
+                            pkg.popular ? "text-gold-light" : "text-solar-text"
                           }`}
                         />
                         <span>{item}</span>
@@ -428,7 +428,7 @@ export function SewaPltsPackages() {
                     />
                     <span
                       className={`text-xs ${
-                        pkg.popular ? "text-white/80" : "text-muted-foreground"
+                        pkg.popular ? "text-white" : "text-muted-foreground"
                       }`}
                     >
                       Bayar tahunan
@@ -437,7 +437,7 @@ export function SewaPltsPackages() {
                   <div className="text-right">
                     <p
                       className={`text-sm font-bold ${
-                        pkg.popular ? "text-gold-light" : "text-gold"
+                        pkg.popular ? "text-gold-light" : "text-gold-text"
                       }`}
                     >
                       {formatRentalRpShort(pkg.annualPrice)}
@@ -464,7 +464,7 @@ export function SewaPltsPackages() {
                 >
                   <Wrench
                     className={`w-4 h-4 mt-0.5 flex-shrink-0 ${
-                      pkg.popular ? "text-gold-light" : "text-solar"
+                      pkg.popular ? "text-gold-light" : "text-solar-text"
                     }`}
                   />
                   <div className="flex-1">
@@ -473,8 +473,8 @@ export function SewaPltsPackages() {
                         pkg.popular ? "text-white/90" : "text-navy dark:text-white"
                       }`}
                     >
-                      Survey & Instalasi Awal:{" "}
-                      <span className={pkg.popular ? "text-gold-light" : "text-solar"}>
+                      Survey &amp; Instalasi Awal:{" "}
+                      <span className={pkg.popular ? "text-gold-light" : "text-solar-text"}>
                         {formatRentalRp(installationFee)}
                       </span>
                     </p>
@@ -498,8 +498,8 @@ export function SewaPltsPackages() {
                   rel="noopener noreferrer"
                   className={`flex items-center justify-center gap-2 w-full py-3 rounded-xl font-semibold text-sm transition-all duration-300 mt-auto ${
                     pkg.popular
-                      ? "bg-white text-solar hover:bg-white/90"
-                      : "bg-solar text-white hover:bg-solar-dark"
+                      ? "bg-white text-solar-text hover:bg-white/90"
+                      : "bg-solar-dark text-white hover:bg-[#146532]"
                   }`}
                 >
                   <MessageCircle className="w-4 h-4" />
