@@ -1,0 +1,67 @@
+{
+  "dirender": "300 DPI (pdftoppm) dari brosur-nataru-2027-cmyk.pdf",
+  "qr": [
+    {
+      "lokasi": "WA — sampul belakang (P3)",
+      "cocok_dengan_target": true
+    },
+    {
+      "lokasi": "Katalog — sampul belakang (P3)",
+      "cocok_dengan_target": true
+    },
+    {
+      "lokasi": "WA — blok CTA (P6)",
+      "cocok_dengan_target": true
+    }
+  ],
+  "marka": [
+    {
+      "nama": "crop TL-h",
+      "terdeteksi": true
+    },
+    {
+      "nama": "crop TL-v",
+      "terdeteksi": true
+    },
+    {
+      "nama": "crop TR-h",
+      "terdeteksi": true
+    },
+    {
+      "nama": "crop TR-v",
+      "terdeteksi": true
+    },
+    {
+      "nama": "crop BL-h",
+      "terdeteksi": true
+    },
+    {
+      "nama": "crop BL-v",
+      "terdeteksi": true
+    },
+    {
+      "nama": "crop BR-h",
+      "terdeteksi": true
+    },
+    {
+      "nama": "crop BR-v",
+      "terdeteksi": true
+    },
+    {
+      "nama": "fold1-top",
+      "terdeteksi": true
+    },
+    {
+      "nama": "fold1-bawah",
+      "terdeteksi": true
+    },
+    {
+      "nama": "fold2-top",
+      "terdeteksi": true
+    },
+    {
+      "nama": "fold2-bawah",
+      "terdeteksi": true
+    }
+  ]
+}
