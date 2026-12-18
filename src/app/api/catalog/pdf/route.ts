@@ -96,21 +96,19 @@ async function loadDesignAssets() {
 /* ---------- Rate limit (counter bersama antar-instance) ---------- */
 
 /*
- * Rate limit 5 unduhan / IP / 5 menit via Upstash Redis REST — counter
- * SHARED antar instance serverless Vercel (in-memory Map lama tidak
- * konsisten: tiap instance punya memori sendiri). Detail kebijakan:
+ * Rate limit 5 unduhan / IP / 5 menit — kebijakan "selalu membatasi,
+ * tidak pernah mati" (revisi 2026-12-18):
+ * - UTAMA: counter BERSAMA Upstash Redis REST (akurat lintas instance
+ *   serverless Vercel) bila env diset.
+ * - FALLBACK: counter LOKAL per-instance (Map in-memory, kuota sama)
+ *   bila env belum diset / store error — tombol unduh TETAP hidup.
+ *   (Kebijakan lama PR #18 fail-closed: tanpa Upstash seluruh unduhan
+ *   ditolak 503 — terjadi di produksi, tombol mati total.)
  * - IP diambil dari header platform Vercel (x-real-ip), lalu di-hash
  *   untuk key — IP mentah tidak disimpan.
  * - Batas terlampaui -> 429 + Retry-After (sisa TTL jendela).
- * - Store tidak dikonfigurasi / tidak dapat diakses -> 503 EKSPLISIT
- *   (fail-closed; TIDAK ada fallback in-memory diam-diam — pembatasan
- *   yang "tampak berlaku" tapi tidak, lebih berbahaya daripada error
- *   jelas). Lihat src/lib/server/rate-limit.ts.
+ * Detail: src/lib/server/rate-limit.ts.
  */
-
-/** Pesan publik aman utk kegagalan rate limiter (fail-closed). */
-const MSG_RATE_LIMIT_UNAVAILABLE =
-  "Maaf, layanan unduh katalog sedang tidak tersedia. Silakan coba kembali beberapa saat lagi.";
 
 /** Pesan publik utk terlampaui batas unduhan. */
 const MSG_RATE_LIMITED =
@@ -128,7 +126,9 @@ function jakartaDateStamp(): string {
 
 export async function GET(request: NextRequest) {
   // Validasi method dilakukan oleh ekspor GET saja (Next menolak method lain
-  // dengan 405 otomatis). Rate limit counter bersama (Upstash):
+  // dengan 405 otomatis). Rate limit selalu mengembalikan keputusan
+  // definitif (allowed/limited) — fallback counter lokal bila store
+  // bersama tidak tersedia (lihat rate-limit.ts).
   const rateLimit = await checkCatalogPdfRateLimit(request);
   if (rateLimit.result === "limited") {
     return Response.json(
@@ -140,24 +140,6 @@ export async function GET(request: NextRequest) {
           "Retry-After": String(rateLimit.retryAfterSeconds),
         },
       }
-    );
-  }
-  if (rateLimit.result === "unavailable") {
-    // Fail-closed eksplisit — tanpa ini pembatasan bisa "hilang" diam-diam
-    // saat store down / belum dikonfigurasi.
-    console.error(
-      "[api/catalog/pdf] rate limiter tidak tersedia:",
-      rateLimit.reason
-    );
-    return Response.json(
-      {
-        error:
-          rateLimit.reason === "not_configured"
-            ? "rate_limiter_not_configured"
-            : "rate_limiter_unavailable",
-        message: MSG_RATE_LIMIT_UNAVAILABLE,
-      },
-      { status: 503, headers: { "Cache-Control": "no-store" } }
     );
   }
 
