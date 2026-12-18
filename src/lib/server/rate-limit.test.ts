@@ -1,5 +1,6 @@
 /* ============================================================
-   Unit/integration test — rate limiter counter bersama (brief §14)
+   Unit/integration test — rate limit "selalu membatasi, tidak
+   pernah mati" (revisi kebijakan 2026-12-18).
 
    Fake Upstash REST server lokal (HTTP, protokol REST asli) dipakai
    agar perilaku lintas instance diuji lewat jaringan nyata:
@@ -7,6 +8,10 @@
      (tests/rate-limit-child.ts dijalankan via child_process).
    - Fake store memproses perintah secara berurutan seperti Redis
      single-threaded, sehingga race condition teruji.
+   - Counter LOKAL (fallback saat Upstash tidak diset/gangguan) diuji
+     terpisah: kuota sama 5/jendela, pulih setelah jendela, per-IP,
+     dan checkCatalogPdfRateLimit TIDAK PERNAH mengembalikan
+     "unavailable".
    ============================================================ */
 
 import http from "node:http";
@@ -15,7 +20,9 @@ import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
+  __resetLocalRateLimitStoreForTests,
   checkCatalogPdfRateLimit,
+  createLocalRateLimiter,
   createRateLimiter,
   subjectKeyFromIp,
   trustedClientIp,
@@ -143,7 +150,7 @@ describe("trustedClientIp — identitas IP dari proxy terpercaya", () => {
   });
 });
 
-describe("createRateLimiter — counter bersama via REST", () => {
+describe("createRateLimiter — counter bersama via REST (lapis utama)", () => {
   it("1-2. Lima pertama diizinkan; keenam ditolak dengan Retry-After", async () => {
     const limiter = createRateLimiter({ url: fake.url, token: "t", namespace: "t1" });
     for (let i = 0; i < 5; i++) {
@@ -192,7 +199,7 @@ describe("createRateLimiter — counter bersama via REST", () => {
     expect(limited).toBe(7);
   });
 
-  it("7. Kegagalan store dijawab eksplisit (unavailable/store_error), bukan fail-open", async () => {
+  it("7. Kegagalan store dijawab eksplisit (unavailable/store_error) oleh lapis UTAMA — ditangani fallback lokal oleh pemanggil", async () => {
     fake.setFailMode(true);
     const limiter = createRateLimiter({ url: fake.url, token: "t", namespace: "t5" });
     const d = await limiter.check("ip-f");
@@ -221,21 +228,112 @@ describe("createRateLimiter — counter bersama via REST", () => {
     });
   });
 
-  it("Env tidak disetel -> not_configured (fail-closed, bukan fallback in-memory)", async () => {
+  it("Env tidak disetel -> fallback counter LOKAL (allowed/limited), BUKAN unavailable — tombol unduh tetap hidup", async () => {
     const prevUrl = process.env.UPSTASH_REDIS_REST_URL;
     const prevToken = process.env.UPSTASH_REDIS_REST_TOKEN;
     delete process.env.UPSTASH_REDIS_REST_URL;
     delete process.env.UPSTASH_REDIS_REST_TOKEN;
-    const req = new Request("https://x/api", { headers: { "x-real-ip": "203.0.113.9" } });
+    __resetLocalRateLimitStoreForTests();
+    const req = new Request("https://x/api", { headers: { "x-real-ip": "203.0.113.20" } });
     try {
-      expect(await checkCatalogPdfRateLimit(req)).toEqual({
-        result: "unavailable",
-        reason: "not_configured",
-      });
+      for (let i = 0; i < 5; i++) {
+        const d = await checkCatalogPdfRateLimit(req);
+        expect(d.result).toBe("allowed");
+        if (d.result === "allowed") expect(d.mode).toBe("local");
+      }
+      const sixth = await checkCatalogPdfRateLimit(req);
+      expect(sixth.result).toBe("limited");
+      if (sixth.result === "limited") {
+        expect(sixth.mode).toBe("local");
+        expect(sixth.retryAfterSeconds).toBeGreaterThanOrEqual(1);
+        expect(sixth.retryAfterSeconds).toBeLessThanOrEqual(300);
+      }
     } finally {
       if (prevUrl !== undefined) process.env.UPSTASH_REDIS_REST_URL = prevUrl;
       if (prevToken !== undefined) process.env.UPSTASH_REDIS_REST_TOKEN = prevToken;
     }
+  });
+
+  it("Store bersama down (env diset, store 500) -> fallback counter LOKAL, keputusan tetap definitif", async () => {
+    const prevUrl = process.env.UPSTASH_REDIS_REST_URL;
+    const prevToken = process.env.UPSTASH_REDIS_REST_TOKEN;
+    process.env.UPSTASH_REDIS_REST_URL = "http://127.0.0.1:1"; // tak terjangkau
+    process.env.UPSTASH_REDIS_REST_TOKEN = "t";
+    __resetLocalRateLimitStoreForTests();
+    const req = new Request("https://x/api", { headers: { "x-real-ip": "203.0.113.21" } });
+    try {
+      const d = await checkCatalogPdfRateLimit(req);
+      expect(d.result).toBe("allowed");
+      if (d.result === "allowed") expect(d.mode).toBe("local");
+    } finally {
+      if (prevUrl !== undefined) process.env.UPSTASH_REDIS_REST_URL = prevUrl;
+      else delete process.env.UPSTASH_REDIS_REST_URL;
+      if (prevToken !== undefined) process.env.UPSTASH_REDIS_REST_TOKEN = prevToken;
+      else delete process.env.UPSTASH_REDIS_REST_TOKEN;
+    }
+  });
+
+  it("Env diset & store sehat -> mode SHARED (counter bersama dipakai)", async () => {
+    const prevUrl = process.env.UPSTASH_REDIS_REST_URL;
+    const prevToken = process.env.UPSTASH_REDIS_REST_TOKEN;
+    process.env.UPSTASH_REDIS_REST_URL = fake.url;
+    process.env.UPSTASH_REDIS_REST_TOKEN = "t";
+    __resetLocalRateLimitStoreForTests();
+    const req = new Request("https://x/api", { headers: { "x-real-ip": "203.0.113.22" } });
+    try {
+      const d = await checkCatalogPdfRateLimit(req);
+      expect(d.result).toBe("allowed");
+      if (d.result === "allowed") expect(d.mode).toBe("shared");
+    } finally {
+      if (prevUrl !== undefined) process.env.UPSTASH_REDIS_REST_URL = prevUrl;
+      else delete process.env.UPSTASH_REDIS_REST_URL;
+      if (prevToken !== undefined) process.env.UPSTASH_REDIS_REST_TOKEN = prevToken;
+      else delete process.env.UPSTASH_REDIS_REST_TOKEN;
+    }
+  });
+});
+
+describe("createLocalRateLimiter — fallback per-instance (kuota sama)", () => {
+  it("Lima pertama diizinkan; keenam ditolak dengan Retry-After", async () => {
+    const limiter = createLocalRateLimiter({ namespace: "local-t1" });
+    for (let i = 0; i < 5; i++) {
+      const d = await limiter.check("ip-l1");
+      expect(d.result).toBe("allowed");
+      if (d.result === "allowed") expect(d.mode).toBe("local");
+    }
+    const sixth = await limiter.check("ip-l1");
+    expect(sixth.result).toBe("limited");
+    if (sixth.result === "limited") {
+      expect(sixth.retryAfterSeconds).toBeGreaterThanOrEqual(1);
+      expect(sixth.retryAfterSeconds).toBeLessThanOrEqual(300);
+    }
+  });
+
+  it("Setelah jendela berakhir, kuota pulih (EXPIRE NX: jendela dari permintaan pertama)", async () => {
+    const limiter = createLocalRateLimiter({ namespace: "local-t2", max: 2, windowSeconds: 1 });
+    expect((await limiter.check("ip-l2")).result).toBe("allowed");
+    expect((await limiter.check("ip-l2")).result).toBe("allowed");
+    expect((await limiter.check("ip-l2")).result).toBe("limited");
+    await new Promise((r) => setTimeout(r, 1100));
+    expect((await limiter.check("ip-l2")).result).toBe("allowed");
+  });
+
+  it("Subjek berbeda memiliki kuota terpisah", async () => {
+    const limiter = createLocalRateLimiter({ namespace: "local-t3" });
+    for (let i = 0; i < 5; i++) await limiter.check("ip-l3");
+    expect((await limiter.check("ip-l3")).result).toBe("limited");
+    expect((await limiter.check("ip-l4")).result).toBe("allowed");
+  });
+
+  it("Permintaan bersamaan tidak melewati batas (single-threaded event loop)", async () => {
+    const limiter = createLocalRateLimiter({ namespace: "local-t4" });
+    const results = await Promise.all(
+      Array.from({ length: 12 }, () => limiter.check("ip-l5"))
+    );
+    const allowed = results.filter((r) => r.result === "allowed").length;
+    const limited = results.filter((r) => r.result === "limited").length;
+    expect(allowed).toBe(5);
+    expect(limited).toBe(7);
   });
 });
 

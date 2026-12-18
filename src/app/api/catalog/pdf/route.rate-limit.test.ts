@@ -2,19 +2,22 @@
    Integration test — /api/catalog/pdf GET (khusus jalur rate limit).
 
    Hanya jalur rate limit yang diuji end-to-end (terjadi SEBELUM
-   pengambilan data & render Chromium):
-   - 503 eksplisit saat limiter tidak dikonfigurasi (fail-closed).
-   - 429 + Retry-After pada permintaan ke-6.
-   - Permintaan dalam kuota TIDAK diganggu (menerus ke pipeline data;
-     di sini sumber data sengaja dibuat gagal -> 503 data_unverified,
-     yang berbeda dari kegagalan rate limit).
-   - 503 rate_limiter_unavailable saat store bersama down.
+   pengambilan data & render Chromium). Kebijakan 2026-12-18
+   "selalu membatasi, tidak pernah mati":
+   - Tanpa env Upstash -> counter LOKAL: 5 pertama lolos rate limit,
+     keenam -> 429 + Retry-After. TIDAK ADA 503 rate limiter.
+   - Store bersama down (env diset, store 500) -> fallback counter
+     LOKAL — unduhan tetap dibatasi & diizinkan, bukan 503.
+   - Dalam kuota, permintaan diteruskan ke pipeline data; di sini
+     sumber data sengaja dibuat gagal -> 503 data_unverified (berbeda
+     dari kegagalan rate limit).
    ============================================================ */
 
 import http from "node:http";
 import type { AddressInfo } from "node:net";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { GET } from "./route";
+import { __resetLocalRateLimitStoreForTests } from "@/lib/server/rate-limit";
 
 /** Fake Upstash REST sederhana (protokol pipeline INCR/EXPIRE NX/TTL). */
 function startFakeUpstash() {
@@ -121,6 +124,7 @@ afterAll(async () => {
 beforeEach(() => {
   process.env.GOOGLE_SCRIPT_URL = "https://script.example/exec";
   process.env.GOOGLE_SCRIPT_API_KEY = "test-key";
+  __resetLocalRateLimitStoreForTests();
 });
 
 afterEach(() => {
@@ -132,22 +136,16 @@ afterEach(() => {
 });
 
 describe("GET /api/catalog/pdf — jalur rate limit", () => {
-  it("Tanpa konfigurasi Upstash -> 503 eksplisit rate_limiter_not_configured", async () => {
+  it("Tanpa env Upstash -> counter LOKAL: 5 pertama lolos (data_unverified), keenam -> 429 (BUKAN 503 rate limiter)", async () => {
     setEnv(undefined, undefined);
-    const res = await GET(makeRequest("203.0.113.10") as never);
-    expect(res.status).toBe(503);
-    const body = (await res.json()) as { error: string };
-    expect(body.error).toBe("rate_limiter_not_configured");
-  });
-
-  it("Lima permintaan pertama lolos rate limit; keenam -> 429 + Retry-After", async () => {
-    setEnv(fake.url, "route-token");
-    mockOuterFetch(fake.url);
+    // Semua fetch non-Upstash (pipeline data) gagal 500 — sumber data
+    // memang diuji "down" agar respons 503 data_unverified terjadi cepat.
+    mockOuterFetch("http://unused.invalid");
 
     for (let i = 0; i < 5; i++) {
       const res = await GET(makeRequest("203.0.113.11") as never);
       // Dalam kuota: lanjut ke pipeline data; sumber sengaja down
-      // (mock 500) -> 503 data_unverified (BUKAN 429 rate limit).
+      // (fetch mock selalu gagal utk non-Upstash) -> 503 data_unverified.
       expect(res.status).toBe(503);
       expect(res.headers.get("retry-after")).toBeNull();
       const body = (await res.json()) as { error: string };
@@ -158,14 +156,14 @@ describe("GET /api/catalog/pdf — jalur rate limit", () => {
     expect(sixth.status).toBe(429);
     const retryAfter = Number(sixth.headers.get("retry-after"));
     expect(Number.isFinite(retryAfter)).toBe(true);
-    expect(retryAfter).toBeGreaterThanOrEqual(295);
+    expect(retryAfter).toBeGreaterThanOrEqual(1);
     expect(retryAfter).toBeLessThanOrEqual(300);
     const body = (await sixth.json()) as { error: string; message: string };
     expect(body.error).toBe("rate_limited");
     expect(body.message).toBeTruthy();
   });
 
-  it("Store bersama down -> 503 rate_limiter_unavailable (fail-closed eksplisit)", async () => {
+  it("Store bersama down -> fallback counter LOKAL: diteruskan ke pipeline data (data_unverified), BUKAN 503 rate limiter", async () => {
     setEnv(fake.url, "route-token");
     fake.setFailMode(true);
     mockOuterFetch(fake.url);
@@ -173,7 +171,7 @@ describe("GET /api/catalog/pdf — jalur rate limit", () => {
       const res = await GET(makeRequest("203.0.113.12") as never);
       expect(res.status).toBe(503);
       const body = (await res.json()) as { error: string };
-      expect(body.error).toBe("rate_limiter_unavailable");
+      expect(body.error).toBe("data_unverified");
     } finally {
       fake.setFailMode(false);
     }

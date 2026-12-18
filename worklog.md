@@ -561,3 +561,34 @@ Stage Summary:
 - Pembaca katalog — preview web maupun PDF unduhan — kini diberi tahu eksplisit bahwa harga paket BELUM termasuk add-on baterai penyimpanan 4,8 kWh, dirujuk ke halaman add-on (10) tempat harga baterai tercantum.
 - Nol perubahan desain/tata letak — murni penambahan/penghapusan teks pada elemen yang sudah ada; layout katalog 15 halaman tetap tanpa overflow.
 - Commit: lihat git log (HEAD setelah Task 40) — squash-merge PR ke main, deploy Vercel otomatis.
+
+---
+
+Task: 41 — Perbaiki tombol "Unduh Katalog PDF" mati total (503 rate_limiter_not_configured) — kebijakan rate limit baru "selalu membatasi, tidak pernah mati"
+
+Context: Owner melaporkan (2026-12-18 08:38 WIB, screenshot mobile /katalog): tombol Unduh Katalog PDF kembali menampilkan "Maaf, layanan unduh katalog sedang tidak tersedia. Silakan coba kembali beberapa saat lagi." Reproduksi produksi: GET /api/catalog/pdf -> 503 {"error":"rate_limiter_not_configured"}. Akar masalah BUKAN bug render: PR #18 (17 Des) mengubah rate limit ke counter bersama Upstash Redis dengan kebijakan FAIL-CLOSED — env UPSTASH_REDIS_REST_URL/TOKEN belum diset di Vercel, sehingga SELURUH unduhan ditolak 503 sejak deploy. Pengingat "set env Upstash" di sesi kemarin tidak terlaksana karena owner tidak sedang di komputer; layanan publik tidak boleh bergantung pada tindakan manual yang belum dilakukan.
+
+Work Log:
+- src/lib/server/rate-limit.ts — KEBIJAKAN BARU "selalu membatasi, tidak pernah mati" (menggantikan fail-closed PR #18):
+  - UTAMA: counter bersama Upstash (pipeline INCR/EXPIRE NX/TTL, tak berubah) bila env diset & sehat.
+  - FALLBACK: createLocalRateLimiter() — Map in-memory per-instance, semantik sama (INCR + EXPIRE NX + TTL; jendela dipasang di permintaan pertama), kuota & jendela identik (5/IP/5 menit). Dipakai saat env belum diset ATAU store error.
+  - RateLimitDecision kini SELALU definitif ({allowed|limited, mode:"shared"|"local"}) — type "unavailable" dipindah jadi tipe internal SharedStoreDecision (tidak pernah keluar modul).
+  - Circuit breaker 60 detik setelah store error: percobaan store dilewati agar unduhan tidak menanggung timeout 4s berkali-kali saat Upstash gangguan lama; otomatis pulih.
+  - sweepLocalStore(): buang entri kedaluwarsa + pagar 10.000 key (anti pertumbuhan tak terbatas).
+  - console.warn satu kali (not_configured) / per insiden (store_error) untuk diagnosis — bukan diam-diam.
+  - __resetLocalRateLimitStoreForTests() untuk isolasi antar test.
+- src/app/api/catalog/pdf/route.ts — blok 503 "unavailable" DIHAPUS; handler kini hanya allowed/limited. Pesan "Maaf, layanan unduh katalog sedang tidak tersedia..." dihapus dari rute (tidak ada lagi jalur rate-limiter yang mematikan tombol). Komentar kebijakan diperbarui.
+- .env.example — Upstash kini OPSIONAL (bukan wajib): tanpa env tombol tetap hidup dengan kuota sama; disarankan diset untuk konsistensi lintas instance.
+- TESTS diperbarui sesuai perilaku baru (31 -> 36, semua lolos):
+  - rate-limit.test.ts: test lama "Env tidak disetel -> not_configured" diganti 3 test baru (fallback lokal tanpa env; fallback saat store tak terjangkau; mode shared saat sehat) + describe baru createLocalRateLimiter (kuota 5, pulih setelah jendela 1s, per-subjek, 12 konkurenen 5 allowed/7 limited).
+  - route.rate-limit.test.ts: "Tanpa env -> 503 rate_limiter_not_configured" diganti "Tanpa env -> 5x data_unverified lalu ke-6 429 (BUKAN 503 rate limiter)"; "Store down -> 503 rate_limiter_unavailable" diganti "Store down -> fallback lokal, diteruskan ke pipeline (data_unverified)".
+- QA LOKAL (standalone build produksi + mock Apps Script):
+  - Skenario A (TANPA env Upstash = kondisi produksi): unduhan HTTP 200, PDF 15 halaman A4, catatan baterai 4,8 kWh tetap ada, margin/HPP 0 kemunculan.
+  - Skenario B (env menunjuk store mati): fallback lokal — unduhan 200 (PDF 15 hal), log: "[rate-limit] store bersama gagal -> fallback counter lokal per-instance: store_error".
+  - Skenario C (kuota): 6 permintaan beruntun IP sama -> 1-5 HTTP 200, ke-6 HTTP 429 + Retry-After 295 + body rate_limited; IP lain tidak terdampak (200).
+  - vitest 36/36; eslint 0 error; tsc --noEmit 0 error; next build sukses.
+
+Stage Summary:
+- Tombol "Unduh Katalog PDF" HIDUP kembali di produksi TANPA menunggu env Upstash diset — 503 rate_limiter_not_configured tidak mungkin terjadi lagi (tidak ada jalur rate-limiter yang menolak unduhan).
+- Rate limit tetap berlaku di semua kondisi (5 unduhan/IP/5 menit): counter bersama bila Upstash diset, counter lokal per-instance bila tidak — penurunan mode hanya mengurangi presisi lintas instance, bukan kuota.
+- Trade-off disengaja & terdokumentasi: tanpa Upstash, instance baru memulai kuota baru (pembatasan sedikit lebih longgar), IP tetap di-hash, tidak ada data tambahan yang disimpan.
