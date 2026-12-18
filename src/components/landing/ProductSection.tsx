@@ -293,8 +293,7 @@ export function ProductSection() {
                 + Proteksi (SPD, Grounding, MCCB AC/DC) + Jasa Instalasi + Survei &amp; Desain + Commissioning + Logistik.
               </p>
               <p>
-                <strong>Margin:</strong> 35% dari HPP (Harga Pokok Produksi).
-                <strong> PPN 11%</strong> sudah termasuk dalam harga tertera.
+                <strong>PPN 11%</strong> sudah termasuk dalam harga tertera.
                 <strong> PPh</strong> dipotong oleh pihak pembeli (wajib pajak), bukan menambah harga jual.
               </p>
               <p>
