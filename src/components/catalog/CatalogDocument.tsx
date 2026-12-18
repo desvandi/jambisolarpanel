@@ -21,11 +21,15 @@
 
 import type { CatalogData, CatalogPackage, CatalogServiceItem } from "@/lib/server/catalog-data";
 import { catalogDesignParams } from "@/lib/server/catalog-data";
+import { BATTERY_UNIT_KWH } from "@/lib/pricing";
 import type { CatalogImages } from "@/components/catalog/catalog-assets";
 import { CatIcon, CatQr, SystemDiagram } from "@/components/catalog/catalog-assets";
 import { installationSteps } from "@/lib/process";
 import { caseStudies } from "@/content/caseStudies";
 import { rentalPackages } from "@/lib/rentalPackages";
+
+/** "4,8" — kapasitas unit baterai (kWh) format koma Indonesia. */
+const BATTERY_UNIT_KWH_LABEL = String(BATTERY_UNIT_KWH).replace(".", ",");
 
 /** Nomor halaman tiap seksi — sinkron dengan urutan <section> di bawah. */
 const PAGE = {
@@ -730,8 +734,11 @@ export function CatalogDocument({
           <p className="cat-small">
             Harga terbaru per {dateLabel} — diambil langsung dari sistem harga
             pusat kami. Semua harga sudah termasuk PPN, survei, instalasi, dan
-            commissioning. Kapasitas paket = jumlah panel × wattase panel saat
-            katalog dibuat.
+            commissioning, namun <strong>belum termasuk add-on baterai
+            penyimpanan {BATTERY_UNIT_KWH_LABEL} kWh</strong> (opsional — daftar
+            harga add-on di halaman {String(PAGE.addon).padStart(2, "0")}).
+            Kapasitas paket = jumlah panel × wattase panel saat katalog
+            dibuat.
           </p>
 
           {rumah.length > 0 ? <PackageTable items={rumah} label="Rumah Tangga (1 Fase)" /> : null}
@@ -1162,9 +1169,12 @@ export function CatalogDocument({
           <div className="cat-case">
             <div className="cat-h3">Apakah harus membeli baterai sejak awal?</div>
             <div className="cat-feature-text">
-              Tidak, pada sistem hybrid. Baterai dapat ditambah bertahap per unit{" "}
-              4,8 kWh tanpa membongkar instalasi utama. Baterai diperlukan bila
-              Anda butuh cadangan malam hari / saat PLN padam.
+              Tidak, pada sistem hybrid. Baterai dijual sebagai add-on — harganya
+              belum termasuk dalam harga paket (halaman{" "}
+              {String(PAGE.addon).padStart(2, "0")}) — dan dapat ditambah
+              bertahap per unit {BATTERY_UNIT_KWH_LABEL} kWh tanpa membongkar
+              instalasi utama. Baterai diperlukan bila Anda butuh cadangan malam
+              hari / saat PLN padam.
             </div>
           </div>
           <div className="cat-case">

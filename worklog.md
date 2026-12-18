@@ -539,3 +539,25 @@ Stage Summary:
 - Semua foto dokumentasi owner tampil 100% UTUH di katalog PDF & preview — tanpa crop level file maupun CSS, termasuk foto portrait ekstrem (rasio 0,42) yang sebelumnya dimutilasi.
 - Katalog 14 → 15 halaman (studi kasus 2 halaman dengan foto besar); sampul kini memakai foto proyek nyata, bukan render AI.
 - Tidak ada lagi teks "ilustrasi/bukan foto dokumentasi" — caption menulis apa yang ada di foto; kejujuran tetap terjaga (gudang tetap "konfigurasi", bukan "dokumentasi").
+
+---
+
+Task: 40 — Hapus pengungkapan "Margin 35%" dari situs publik + catatan katalog "harga belum termasuk add-on baterai 4,8 kWh"
+
+Context: Dua permintaan owner (2026-12-18): (1) "Margin 35% tidak perlu dicantumkan diwebsite" — persentase margin adalah informasi komersial internal, tidak perlu diungkap ke pengunjung; (2) "Di katalog seharusnya user diberitahu bahwa harga tertera belum termasuk add-ons baterai 4,8kWh" — pembaca katalog harus eksplisit diberi tahu bahwa harga paket tidak mencakup baterai.
+
+Work Log:
+- src/components/landing/ProductSection.tsx — kotak "Bagaimana cara kami menghitung harga?": kalimat "Margin: 35% dari HPP (Harga Pokok Produksi)." DIHAPUS; info "PPN 11% sudah termasuk dalam harga tertera" + "PPh dipotong pembeli" DIPERTAHANKAN. Verifikasi bundle produksi: grep "dari HPP"/"Harga Pokok" di .next/static = 0 kemunculan; "sudah termasuk dalam harga tertera" tetap hadir.
+- /kalibrasi-harga SENGAJA TIDAK DIUBAH — alat admin internal (Basic Auth ADMIN_PASSWORD + noindex); margin di sana adalah parameter kerja kalibrasi, bukan pengungkapan publik.
+- src/components/catalog/CatalogDocument.tsx (template BERSAMA preview /katalog & PDF /api/catalog/pdf — satu edit berlaku keduanya):
+  * Halaman harga (hal. 07): intro kini "... sudah termasuk PPN, survei, instalasi, dan commissioning, namun belum termasuk add-on baterai penyimpanan 4,8 kWh (opsional — daftar harga add-on di halaman 10)". Frasa kunci ditebalkan agar kontras di kalimat.
+  * FAQ "Apakah harus membeli baterai sejak awal?" (hal. 14): kini "Baterai dijual sebagai add-on — harganya belum termasuk dalam harga paket (halaman 10) — dan dapat ditambah bertahap per unit 4,8 kWh tanpa membongkar instalasi utama."
+  * Angka unit TIDAK hardcode: BATTERY_UNIT_KWH diimpor dari pricing.ts → BATTERY_UNIT_KWH_LABEL ("4,8" koma id-ID) — mengikuti red line single-source angka; referensi halaman via konst PAGE.addon (bukan literal "10").
+- QA: eslint 0 error; tsc --noEmit 0 error; next build sukses; vitest 31/31 PASS (rate-limit + pricing-source tidak berubah); E2E /api/catalog/pdf via standalone server + mock Apps Script (:3999) + mock Upstash REST (:3998, pipeline INCR/EXPIRE NX/TTL): HTTP 200, 2,86 MB, 15 halaman A4, header benar (attachment; Katalog-Jambi-Solar-Panel-2026-12-18.pdf; nosniff), QC overflow 0/15 halaman; pdftotext: catatan baterai hadir hal. 7 & FAQ hal. 14, "Margin"/"Harga Pokok" 0 di katalog; inspeksi visual VLM hal. 7 (tabel harga + callout) & hal. 14 (garansi + FAQ): PASS — tidak ada teks terpotong/tabrakan/overflow footer.
+- Pratinjau /katalog (HTML): catatan baterai hadir di markup preview (jalur render sama).
+
+Stage Summary:
+- Pengunjung situs tidak lagi melihat persentase margin perusahaan; klaim harga tetap jujur (PPN/PPh dijelaskan, komponen biaya tetap diitemisasi tanpa angka margin).
+- Pembaca katalog — preview web maupun PDF unduhan — kini diberi tahu eksplisit bahwa harga paket BELUM termasuk add-on baterai penyimpanan 4,8 kWh, dirujuk ke halaman add-on (10) tempat harga baterai tercantum.
+- Nol perubahan desain/tata letak — murni penambahan/penghapusan teks pada elemen yang sudah ada; layout katalog 15 halaman tetap tanpa overflow.
+- Commit: lihat git log (HEAD setelah Task 40) — squash-merge PR ke main, deploy Vercel otomatis.
