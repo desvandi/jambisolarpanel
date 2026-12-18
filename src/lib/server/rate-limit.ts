@@ -5,8 +5,9 @@
    Dua lapis dengan kebijakan kuota SAMA (brief §13: 5 unduhan /
    IP / 5 menit):
 
-   1. UTAMA — counter BERSAMA Upstash Redis REST (pipeline
-      [INCR, EXPIRE NX, TTL]; tiap perintah atomic): akurat lintas
+   1. UTAMA — counter BERSAMA Upstash Redis REST via klien resmi
+      @upstash/redis (src/lib/redis.ts) dengan pipeline
+      [INCR, EXPIRE NX, TTL]; tiap perintah atomic: akurat lintas
       instance serverless Vercel.
    2. FALLBACK — counter LOKAL per-instance (Map in-memory, semantik
       sama INCR + EXPIRE NX + TTL) saat Upstash BELUM dikonfigurasi
@@ -25,8 +26,13 @@
      bagian key — alamat IP mentah tidak disimpan di store/log.
    - Circuit breaker 60 detik: setelah store error, percobaan ke
      store dilewati (langsung counter lokal) agar latensi unduhan
-     tidak menanggung timeout store (4 detik) berkali-kali saat
-     Upstash gangguan lama.
+     tidak menanggung timeout store (4 detik, dikonfigurasi di
+     src/lib/redis.ts) berkali-kali saat Upstash gangguan lama.
+   - Transport lapis utama sejak koneksi resmi database Upstash
+     "Jambisoparpanel" (18 Des 2026) = SDK resmi @upstash/redis.
+     Error SDK (5xx, error per-perintah, jaringan/DNS, timeout,
+     format URL salah) DITANGKAP di check() lalu diturunkan ke
+     counter lokal — modul ini tidak pernah mati karena Upstash.
 
    Variabel lingkungan (OPSIONAL — kuota tetap berlaku tanpa ini;
    disarankan diset agar pembatasan konsisten lintas instance):
@@ -38,12 +44,15 @@
 
 import { createHash } from "node:crypto";
 
+// Import relatif BEREKSTENSI .ts: file ini juga dijalankan oleh
+// proses node murni (tests/rate-limit-child.ts — native TS tanpa
+// bundler) yang tidak mengenali alias "@/". Vitest dan Next.js
+// (turbopack) menangani ekstensi .ts dengan baik.
+import { __resetRedisClientCacheForTests, getRedis } from "../redis.ts";
+
 /** Kebijakan kuota (brief §13): 5 permintaan / IP / 5 menit. */
 export const RATE_LIMIT_MAX = 5;
 export const RATE_LIMIT_WINDOW_SECONDS = 300;
-
-/** Batas waktu tunggu store bersama — gagal cepat lalu fallback lokal. */
-const STORE_TIMEOUT_MS = 4000;
 
 /** Lama circuit breaker store setelah error (ms). */
 const STORE_BREAKER_MS = 60_000;
@@ -75,13 +84,6 @@ export interface RateLimiterOptions {
   max?: number;
   /** Panjang jendela dalam detik — default 300 (5 menit). */
   windowSeconds?: number;
-  /** Untuk pengujian; default fetch global. */
-  fetchImpl?: typeof fetch;
-}
-
-interface UpstashPipelineItem {
-  result?: unknown;
-  error?: string;
 }
 
 /**
@@ -113,55 +115,45 @@ export function createRateLimiter(opts: RateLimiterOptions) {
   const max = opts.max ?? RATE_LIMIT_MAX;
   const windowSeconds = opts.windowSeconds ?? RATE_LIMIT_WINDOW_SECONDS;
   const namespace = opts.namespace ?? "jmse:ratelimit:catalog-pdf";
-  const doFetch = opts.fetchImpl ?? fetch;
 
   return {
     /**
      * Cek satu permintaan untuk satu subjek (mis. hash IP) via store
-     * bersama. Selalu menambah counter (termasuk permintaan yang
-     * ditolak) — menolak di kuota ke-6 dst. Kegagalan store
-     * dikembalikan sebagai "unavailable" untuk ditangani fallback
-     * lokal oleh pemanggil (checkCatalogPdfRateLimit).
+     * bersama (klien resmi @upstash/redis). Selalu menambah counter
+     * (termasuk permintaan yang ditolak) — menolak di kuota ke-6 dst.
+     * Kegagalan store dikembalikan sebagai "unavailable" untuk
+     * ditangani fallback lokal oleh pemanggil (checkCatalogPdfRateLimit).
      */
     async check(subject: string): Promise<SharedStoreDecision> {
       const key = `${namespace}:${subject}`;
-      const pipeline = [
-        ["INCR", key],
-        ["EXPIRE", key, String(windowSeconds), "NX"],
-        ["TTL", key],
-      ] as const;
 
-      let items: UpstashPipelineItem[];
+      const redis = getRedis({ url: opts.url, token: opts.token });
+      if (!redis) {
+        return { result: "unavailable", reason: "not_configured" };
+      }
+
+      let items: unknown[];
       try {
-        const res = await doFetch(opts.url, {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${opts.token}`,
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({ pipeline }),
-          cache: "no-store",
-          signal: AbortSignal.timeout(STORE_TIMEOUT_MS),
-        });
-        if (!res.ok) {
-          return { result: "unavailable", reason: "store_error" };
-        }
-        items = (await res.json()) as UpstashPipelineItem[];
+        const pipeline = redis.pipeline();
+        pipeline.incr(key);
+        // EXPIRE NX: jendela hanya dipasang pada permintaan pertama.
+        pipeline.expire(key, windowSeconds, "NX");
+        pipeline.ttl(key);
+        items = (await pipeline.exec()) as unknown[];
+        // SDK mengembalikan array hasil; respons "200 OK" dengan isi
+        // yang bentuknya tidak sesuai tetap harus ditolak eksplisit —
+        // jangan percaya panjang respons store.
         if (!Array.isArray(items) || items.length !== 3) {
           return { result: "unavailable", reason: "store_error" };
         }
-        for (const item of items) {
-          if (item.error || item.result === undefined) {
-            return { result: "unavailable", reason: "store_error" };
-          }
-        }
       } catch {
-        // Timeout, jaringan, DNS, dsb. — ditangani fallback lokal.
+        // 5xx, error per-perintah, jaringan, DNS, timeout 4 s, format
+        // URL salah (redis://) — SDK melempar; ditangani fallback lokal.
         return { result: "unavailable", reason: "store_error" };
       }
 
-      const count = Number(items[0].result);
-      const ttl = Number(items[2].result);
+      const count = Number(items[0]);
+      const ttl = Number(items[2]);
       if (!Number.isFinite(count) || !Number.isFinite(ttl)) {
         return { result: "unavailable", reason: "store_error" };
       }
@@ -305,4 +297,5 @@ export function __resetLocalRateLimitStoreForTests(): void {
   localStore.clear();
   sharedStoreOpenAt = 0;
   warnedNotConfigured = false;
+  __resetRedisClientCacheForTests();
 }
