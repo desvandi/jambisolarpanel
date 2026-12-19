@@ -34,10 +34,15 @@ function startFakeUpstash() {
         res.end(JSON.stringify({ error: "down" }));
         return;
       }
-      const { pipeline } = JSON.parse(body) as { pipeline: string[][] };
+      // SDK @upstash/redis mengirim array polos + perintah lowercase
+      // (klien manual dulu: {pipeline: [...]} uppercase) — diterima
+      // dua-duanya, op dinormalisasi ke uppercase.
+      const parsed = JSON.parse(body) as string[][] | { pipeline: string[][] };
+      const pipeline = Array.isArray(parsed) ? parsed : parsed.pipeline;
       const results: Array<{ result?: number }> = [];
       for (const cmd of pipeline) {
-        const [op, key, ...args] = cmd;
+        const [rawOp, key, ...args] = cmd;
+        const op = String(rawOp).toUpperCase();
         const e = store.get(key);
         const now = Date.now();
         const expired = !!e && e.expiresAt !== null && now >= e.expiresAt;

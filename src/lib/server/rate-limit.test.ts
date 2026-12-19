@@ -3,7 +3,10 @@
    pernah mati" (revisi kebijakan 2026-12-18).
 
    Fake Upstash REST server lokal (HTTP, protokol REST asli) dipakai
-   agar perilaku lintas instance diuji lewat jaringan nyata:
+   agar perilaku lintas instance diuji lewat jaringan nyata. Klien yang
+   dites = SDK resmi @upstash/redis (src/lib/redis.ts); fake server
+   menerima body pipeline bentuk array polos (SDK, tanpa pembungkus
+   {pipeline}) maupun {pipeline: [...]}, nama perintah lowercase:
    - Pengujian lintas PROSES nyata ada di "state bersama antar-instance"
      (tests/rate-limit-child.ts dijalankan via child_process).
    - Fake store memproses perintah secara berurutan seperti Redis
@@ -39,6 +42,7 @@ interface FakeEntry {
 function startFakeUpstash() {
   const store = new Map<string, FakeEntry>();
   let failMode = false;
+  let malformedMode = false;
   const server = http.createServer((req, res) => {
     let body = "";
     req.on("data", (c: string) => {
@@ -50,13 +54,24 @@ function startFakeUpstash() {
         res.end(JSON.stringify({ error: "internal" }));
         return;
       }
-      const { pipeline } = JSON.parse(body) as {
-        pipeline: string[][];
-      };
+      if (malformedMode) {
+        // 200 OK tetapi isi pipeline tidak sesuai (terlalu pendek) —
+        // kasus yang harus ditolak validasi panjang di rate-limit
+        // (SDK sendiri TIDAK melempar untuk respons seperti ini).
+        res.writeHead(200, { "Content-Type": "application/json" });
+        res.end(JSON.stringify([{ result: 1 }]));
+        return;
+      }
+      // SDK @upstash/redis mengirim array polos dengan perintah
+      // lowercase (mis. ["incr", key]); klien manual dulu memakai
+      // {pipeline: [...]} uppercase — dua-duanya diterima di sini.
+      const parsed = JSON.parse(body) as string[][] | { pipeline: string[][] };
+      const pipeline = Array.isArray(parsed) ? parsed : parsed.pipeline;
       const results: Array<{ result?: number; error?: string }> = [];
       const now = () => Date.now();
       for (const cmd of pipeline) {
-        const [op, key, ...args] = cmd;
+        const [rawOp, key, ...args] = cmd;
+        const op = String(rawOp).toUpperCase();
         const expired = (e: FakeEntry | undefined): boolean =>
           !!e && e.expiresAt !== null && now() >= e.expiresAt;
         if (op === "INCR") {
@@ -93,7 +108,7 @@ function startFakeUpstash() {
       res.end(JSON.stringify(results));
     });
   });
-  return new Promise<{ url: string; store: Map<string, FakeEntry>; setFailMode: (v: boolean) => void; close: () => Promise<void> }>(
+  return new Promise<{ url: string; store: Map<string, FakeEntry>; setFailMode: (v: boolean) => void; setMalformedMode: (v: boolean) => void; close: () => Promise<void> }>(
     (resolve) => {
       server.listen(0, "127.0.0.1", () => {
         const addr = server.address() as AddressInfo;
@@ -102,6 +117,9 @@ function startFakeUpstash() {
           store,
           setFailMode: (v: boolean) => {
             failMode = v;
+          },
+          setMalformedMode: (v: boolean) => {
+            malformedMode = v;
           },
           close: () =>
             new Promise((done) => server.close(() => done())),
@@ -214,18 +232,15 @@ describe("createRateLimiter — counter bersama via REST (lapis utama)", () => {
   });
 
   it("7c. Respons pipeline rusak -> unavailable/store_error", async () => {
-    // Panjang pipeline salah -> format tidak sesuai -> gagal eksplisit.
-    const badFetch = (async () =>
-      new Response(JSON.stringify([{ result: 1 }]), { status: 200 })) as typeof fetch;
-    const limiter = createRateLimiter({
-      url: fake.url,
-      token: "t",
-      fetchImpl: badFetch,
-    });
+    // 200 OK tetapi isi pipeline terlalu pendek -> ditolak validasi
+    // panjang di rate-limit (SDK TIDAK melempar utk respons ini).
+    fake.setMalformedMode(true);
+    const limiter = createRateLimiter({ url: fake.url, token: "t", namespace: "t5c" });
     expect(await limiter.check("ip-h")).toEqual({
       result: "unavailable",
       reason: "store_error",
     });
+    fake.setMalformedMode(false);
   });
 
   it("Env tidak disetel -> fallback counter LOKAL (allowed/limited), BUKAN unavailable — tombol unduh tetap hidup", async () => {
