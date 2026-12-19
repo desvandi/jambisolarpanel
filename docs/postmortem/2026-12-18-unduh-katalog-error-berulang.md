@@ -110,11 +110,42 @@ deployment lama tetap melihat pesan lama tersebut.
    beberapa menit sebelum mencoba lagi." — itu kuota normal 5 unduhan/IP/5 menit,
    bukan error; tunggu ±5 menit lalu coba lagi.
 
+## Update — 19 Des 2026: env Upstash terverifikasi sehat (insiden ditutup)
+
+Verifikasi produksi pagi 19 Des (±08:48–08:57 WIB), deployment terkini
+`dpl_D35KmKnt…` (PR #24 — lapis utama rate limit kini via SDK resmi `@upstash/redis`,
+READY 19:56 WIB 18 Des):
+
+- **9 unduhan uji** ke `https://jambisolarpanel.vercel.app/api/catalog/pdf` →
+  semua **200 OK**: PDF 2.856.842 byte (2,86 MB), 8 halaman, render 7–12 detik,
+  nama file `Katalog-Jambi-Solar-Panel-2026-12-19.pdf` (stempel tanggal Jakarta) benar.
+- **Nol warning fallback** di runtime log (dicari dengan istilah "rate-limit",
+  "store", "upstash" pada jendela 50 menit, termasuk unduhan pada instance dingin
+  baru): tidak ada "belum diset" maupun "store bersama gagal: store_error" → env
+  `UPSTASH_REDIS_REST_URL`/`_TOKEN` terisi BENAR dan pipeline INCR + EXPIRE NX + TTL
+  ke store bersama **berhasil** — rate limit berjalan mode **shared** (counter bersama
+  lintas instance), bukan fallback lokal.
+- **Tidak ada cluster error baru** sejak 18 Des 19:52 WIB; seluruh error `store_error`
+  yang tersisa tercatat pada deployment lama `dpl_HUhWNjPU1…` yang **sudah dihapus**
+  dari dashboard — Tindakan 2 selesai.
+- Rekonstruksi (bukan bukti langsung): error store berhenti tepat pada batas deployment
+  PR #24 (snapshot env dibuat SETELAH perubahan env di dashboard) — konsisten dengan
+  owner memperbaiki format env ±19:55 WIB sesuai Tindakan 3 (URL `https://…upstash.io`,
+  token bagian REST API) tepat sebelum deployment itu dibuat.
+- Catatan verifikasi kuota: 6 unduhan beruntun dari lingkungan pengujian tidak
+  memunculkan 429 karena IP egress-nya berotasi antar koneksi (tiap unduhan terhitung
+  sebagai subjek IP berbeda) — bukan kegagalan kuota. Logika kuota tertutup oleh 36 tes
+  vitest + skenario e2e lokal (unduhan ke-6 → 429 + Retry-After). Verifikasi sederhana
+  dari jaringan rumah (IP stabil): 5 klik pertama berhasil, klik ke-6 dalam 5 menit →
+  429 "Terlalu banyak permintaan…" + Retry-After.
+
 ## Status
 
-- [x] Produksi melayani PDF (diverifikasi 19:29 & 19:59 WIB, IP segar)
+- [x] Produksi melayani PDF (diverifikasi 19:29 & 19:59 WIB, IP segar; 9× lagi pada 19 Des)
 - [x] Kode fail-open PR #21 melayani produksi (deployment 19:31 WIB)
 - [x] Root cause "error masih muncul" terkonfirmasi: pengujian lewat URL deployment
       lama PR #20 — bukan bug produksi
-- [ ] Owner: uji selalu di `jambisolarpanel.vercel.app`; hapus deployment lama dari dashboard
-- [ ] Owner: perbaiki ATAU hapus env Upstash (opsional — tombol tetap hidup)
+- [x] Owner: uji selalu di `jambisolarpanel.vercel.app`; deployment lama
+      `dpl_HUhWNjPU1…` sudah dihapus dari dashboard (19 Des)
+- [x] Owner: env Upstash DIPERBAIKI — store bersama terverifikasi sehat 19 Des,
+      mode shared aktif (lihat Update 19 Des)
