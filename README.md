@@ -32,7 +32,7 @@ Environment variables bersifat opsional untuk development (ada fallback). Salin 
 | `NEXT_PUBLIC_FB_PIXEL_ID` | Facebook Pixel ID | Tidak |
 | `ADMIN_PASSWORD` | Basic Auth halaman `/kalibrasi-harga` + otorisasi POST `/api/pricing` | **Ya** |
 | `GOOGLE_SCRIPT_URL` | URL Web App Apps Script (lihat `google-apps-script/Code.gs`) | Untuk harga dinamis |
-| `GOOGLE_SCRIPT_API_KEY` | Key yang dicocokkan oleh Apps Script | Untuk harga dinamis |
+| `GOOGLE_SCRIPT_API_KEY` | Key yang dicocokkan oleh Apps Script — **sejak Code.gs v2.4 disimpan di Script Properties Apps Script** (`setupApiKey`), bukan di source code; nilai di sini harus identik | Untuk harga dinamis |
 
 ## Skrip
 
@@ -63,9 +63,12 @@ scripts/               # Skrip verifikasi internal (mis. verify-roi.ts)
 
 ### Arsitektur harga
 
-1. **Fallback statis** — `src/lib/pricing.ts` memuat harga default; semua halaman publik dirender dari sini.
-2. **Kalibrasi dinamis** — halaman `/kalibrasi-harga` (dilindungi Basic Auth) mengirim harga ke `POST /api/pricing`, yang menulis ke Google Sheets via Apps Script (`google-apps-script/Code.gs`). Endpoint POST hanya menerima request yang terautentikasi admin (cookie sesi httpOnly yang diset `src/proxy.ts` saat login Basic Auth, atau header Basic Auth).
-3. **Sinkronisasi** — `GET /api/pricing` (publik) membaca harga terbaru dari Sheets; jika gagal, situs tetap tampil dengan harga statis.
+1. **Fallback statis** — `src/lib/pricing.ts` memuat harga default (snapshot revisi harga owner Des 2026); semua halaman publik dirender dari sini bila Sheets tidak terjangkau.
+2. **Kalibrasi dinamis** — halaman `/kalibrasi-harga` (dilindungi Basic Auth) mengirim harga ke `POST /api/pricing`, yang menulis ke Google Sheets via Apps Script (`google-apps-script/Code.gs`). Endpoint POST hanya menerima request yang terautentikasi admin (cookie sesi httpOnly yang diset `src/proxy.ts` saat login Basic Auth, atau header Basic Auth). Sejak v2.4: payload divalidasi dua lapis (Next.js + Apps Script), penulisan dijamin lock (anti race condition), dan setiap perubahan tercatat di tab `_AuditLog` (waktu, aktor, nilai lama → baru).
+3. **Sinkronisasi** — `GET /api/pricing` (publik, cache CDN 60 detik) membaca harga terbaru dari Sheets; error dari Apps Script diterjemahkan menjadi status HTTP gagal (tidak pernah di-cache, tidak pernah "sukses palsu"); jika gagal, situs tetap tampil dengan harga statis.
+4. **Satu sumber validitas nilai** — semantik angka (termasuk nilai 0 yang sah) didefinisikan sekali di `src/lib/pricing-fields.ts` dan dipakai katalog PDF (fail-closed), Server Component, dan client kalibrasi.
+
+Migrasi Apps Script v2.3.x → v2.4 (termasuk rotasi API key): lihat `docs/deployment/2026-12-20-pricing-revisi.md`.
 
 ### Disiplin konten (red lines)
 

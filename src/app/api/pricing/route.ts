@@ -42,6 +42,41 @@ function staleFallback(): NextResponse | null {
   });
 }
 
+/** Test-only: kosongkan snapshot fallback (dipakai route.test.ts). */
+export function __resetPricingFallbackForTests(): void {
+  lastGood = null;
+}
+
+/**
+ * Deteksi payload error dari Apps Script.
+ *
+ * Apps Script Web App TIDAK BISA mengatur HTTP status code — error
+ * (API key salah, key belum dikonfigurasi, dsb.) dikirim sebagai
+ * HTTP 200 dengan field `error` di body. Tanpa translasi ini error
+ * akan (a) di-cache oleh CDN 60 detik dan (b) tersimpan sebagai
+ * snapshot `lastGood` sehingga bisa disajikan sebagai "harga terakhir
+ * yang valid" — keduanya pelanggaran kontrak (harga lama/error tidak
+ * boleh dianggap sukses).
+ */
+function isAppsScriptError(payload: unknown): payload is { error: string } {
+  return (
+    !!payload &&
+    typeof payload === "object" &&
+    typeof (payload as { error?: unknown }).error === "string" &&
+    (payload as { error?: unknown }).error !== ""
+  );
+}
+
+/** Payload sukses Apps Script wajib menandai success: true. */
+function isAppsScriptSuccess(payload: unknown): boolean {
+  return (
+    !!payload &&
+    typeof payload === "object" &&
+    (payload as { success?: unknown }).success === true &&
+    !isAppsScriptError(payload)
+  );
+}
+
 export async function GET() {
   if (!SCRIPT_URL) {
     return NextResponse.json(
@@ -73,7 +108,24 @@ export async function GET() {
       );
     }
 
-    const data = await res.json();
+    const data: unknown = await res.json();
+
+    // Translasi error Apps Script (HTTP 200 + body error) -> gagal upstream.
+    // Jangan cache, jangan simpan ke lastGood.
+    if (!isAppsScriptSuccess(data)) {
+      const errMsg = isAppsScriptError(data) ? data.error : "Respons sukses tidak valid dari Apps Script";
+      console.error("[api/pricing] GET Apps Script melaporkan error:", errMsg);
+      const fallback = staleFallback();
+      if (fallback) {
+        console.warn("[api/pricing] Melayani snapshot harga terakhir (fallback).");
+        return fallback;
+      }
+      return NextResponse.json(
+        { error: "Sumber harga (Apps Script) menolak permintaan", detail: errMsg },
+        { status: 502, headers: { "Cache-Control": "no-store" } }
+      );
+    }
+
     lastGood = { payload: data, at: Date.now() };
     // s-maxage → Vercel CDN melayani cache hit; fetch Apps Script hanya
     // terjadi maksimal 1x per menit per region, bukan per pengunjung.
@@ -138,9 +190,62 @@ function isAdminWriteRequest(request: NextRequest): boolean {
 }
 
 /**
+ * Username dari header Basic Auth ("user:pass" -> "user"), bila ada.
+ * Dipakai sebagai metadata AKTOR perubahan harga yang diteruskan ke
+ * Apps Script via JSON body (Apps Script TIDAK BISA membaca header
+ * kustom — mekanisme body yang sudah dipakai untuk payload harga).
+ */
+function basicAuthUsername(request: NextRequest): string | null {
+  const authHeader = request.headers.get("authorization");
+  if (!authHeader?.startsWith("Basic ")) return null;
+  try {
+    const decoded = Buffer.from(authHeader.slice(6), "base64").toString("utf-8");
+    const sepIndex = decoded.indexOf(":");
+    if (sepIndex <= 0) return null;
+    const user = decoded.slice(0, sepIndex).trim();
+    return user ? user.slice(0, 100) : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Validasi bentuk body penulisan harga SEBELUM diteruskan ke Apps Script
+ * (pertahanan lapis pertama; Apps Script memvalidasi batas kewajaran
+ * lengkap di sisi tulis). Menerima bentuk "{ data: {...angka} }" (dipakai
+ * halaman /kalibrasi-harga) maupun flat "{ key: angka }".
+ */
+function validatePricingBody(
+  body: unknown
+): { ok: true; pricingData: Record<string, unknown> } | { ok: false; invalid: string[] } {
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    return { ok: false, invalid: ["body"] };
+  }
+  const b = body as Record<string, unknown>;
+  const pricingData =
+    b.data && typeof b.data === "object" && !Array.isArray(b.data)
+      ? (b.data as Record<string, unknown>)
+      : b;
+
+  const keys = Object.keys(pricingData).filter((k) => !k.startsWith("_"));
+  if (keys.length === 0) return { ok: false, invalid: ["data (kosong)"] };
+
+  const invalid: string[] = [];
+  for (const k of keys) {
+    const v = pricingData[k];
+    const n = typeof v === "number" ? v : Number(v);
+    if (typeof v === "boolean" || v === null || v === undefined || !Number.isFinite(n)) {
+      invalid.push(k);
+    }
+  }
+  return invalid.length > 0 ? { ok: false, invalid } : { ok: true, pricingData };
+}
+
+/**
  * POST /api/pricing — Save pricing data to Google Sheets.
  * Terproteksi admin (lihat isAdminWriteRequest).
- * Body: { "data": { "panelWattage": 650, "panelPerUnit": 2500000, ... } }
+ * Body: { "data": { "panelWattage": 650, "panelPerUnit": 2300000, ... },
+ *         "actor"?: string (diisi otomatis dari sesi/Basic Auth) }
  */
 export async function POST(request: NextRequest) {
   // POST tidak boleh pernah di-cache (menulis harga baru ke Sheets).
@@ -165,15 +270,45 @@ export async function POST(request: NextRequest) {
     );
   }
 
+  let body: unknown;
   try {
-    const body = await request.json();
+    body = await request.json();
+  } catch {
+    return NextResponse.json(
+      { error: "Body permintaan bukan JSON yang valid." },
+      { status: 400, headers: noStore }
+    );
+  }
 
+  const validated = validatePricingBody(body);
+  if (!validated.ok) {
+    return NextResponse.json(
+      {
+        error: "Payload harga tidak valid — seluruh nilai harus angka berhingga.",
+        invalid: validated.invalid,
+      },
+      { status: 400, headers: noStore }
+    );
+  }
+
+  // Metadata aktor untuk jejak audit di Apps Script (via JSON body —
+  // Apps Script tidak bisa membaca header kustom). Hanya disematkan
+  // pada bentuk { data: {...} } agar Code.gs versi lama (yang membaca
+  // body flat apa adanya) tidak ikut menulis baris "actor" ke Sheets.
+  const basicUser = basicAuthUsername(request);
+  const actor = basicUser ?? "admin-kalibrasi-harga";
+  const outboundBody =
+    body && typeof body === "object" && "data" in (body as Record<string, unknown>)
+      ? { ...(body as Record<string, unknown>), actor, source: "jambisolarpanel/api/pricing" }
+      : body;
+
+  try {
     const res = await fetch(
       `${SCRIPT_URL}?key=${encodeURIComponent(API_KEY || "")}`,
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body),
+        body: JSON.stringify(outboundBody),
         signal: AbortSignal.timeout(15000),
       }
     );
@@ -186,7 +321,24 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const data = await res.json();
+    const data: unknown = await res.json();
+
+    // Translasi error Apps Script (HTTP 200 + body error) — kegagalan
+    // sinkronisasi TIDAK boleh terlihat sebagai sukses (HTTP 200 OK).
+    if (isAppsScriptError(data) || (data && typeof data === "object" && (data as { success?: unknown }).success !== true)) {
+      const errMsg = isAppsScriptError(data)
+        ? data.error
+        : "Apps Script tidak mengonfirmasi keberhasilan penulisan.";
+      console.error("[api/pricing] POST Apps Script error:", errMsg);
+      const payload: Record<string, unknown> = {
+        error: "Penyimpanan ke Google Sheets gagal",
+        detail: errMsg,
+      };
+      const invalidFields = (data as { invalid?: unknown })?.invalid;
+      if (Array.isArray(invalidFields)) payload.invalid = invalidFields;
+      return NextResponse.json(payload, { status: 502, headers: noStore });
+    }
+
     return NextResponse.json(data, { headers: noStore });
   } catch (err) {
     console.error("[api/pricing] POST error:", err);
