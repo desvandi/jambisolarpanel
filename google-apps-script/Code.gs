@@ -1603,7 +1603,7 @@ function doGet(e) {
 
     var sheet = getSheet('Pricing');
     var data = sheet.getDataRange().getValues();
-    pricing = {};
+    var pricing = {};
     for (var i = 1; i < data.length; i++) {
       var k = String(data[i][0]).trim();
       if (k && !k.startsWith('_')) {
