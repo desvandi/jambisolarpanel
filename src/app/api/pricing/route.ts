@@ -77,6 +77,33 @@ function isAppsScriptSuccess(payload: unknown): boolean {
   );
 }
 
+/**
+ * Baca body respons upstream secara aman: kembalikan { ok, data }.
+ * Body upstream yang bukan JSON valid (kosong, HTML error page, teks
+ * bebas) -> ok: false — dianggap KEGAGALAN upstream, bukan error internal.
+ */
+async function readUpstreamJson(
+  res: Response
+): Promise<{ ok: true; data: unknown } | { ok: false; reason: string }> {
+  let raw: string;
+  try {
+    raw = await res.text();
+  } catch (err) {
+    return { ok: false, reason: `body tidak terbaca: ${err instanceof Error ? err.message : String(err)}` };
+  }
+  if (raw.trim() === "") {
+    return { ok: false, reason: "body kosong (empty response)" };
+  }
+  try {
+    return { ok: true, data: JSON.parse(raw) };
+  } catch {
+    return {
+      ok: false,
+      reason: `body bukan JSON valid (awalan: ${raw.slice(0, 80).replace(/\s+/g, " ")})`,
+    };
+  }
+}
+
 export async function GET() {
   if (!SCRIPT_URL) {
     return NextResponse.json(
@@ -194,6 +221,12 @@ function isAdminWriteRequest(request: NextRequest): boolean {
  * Dipakai sebagai metadata AKTOR perubahan harga yang diteruskan ke
  * Apps Script via JSON body (Apps Script TIDAK BISA membaca header
  * kustom — mekanisme body yang sudah dipakai untuk payload harga).
+ *
+ * BATASAN: ini IDENTITAS YANG DIKLAIM, bukan identitas terverifikasi.
+ * Autentikasi hanya membuktikan penguasaan ADMIN_PASSWORD bersama —
+ * username bebas diisi klien dan Apps Script tidak bisa memverifikasi
+ * aktor (siapa pun pemegang API key dapat menuliskan nama apa pun).
+ * Baca kolom "Aktor" di _AuditLog sebagai klaim, bukan fakta identitas.
  */
 function basicAuthUsername(request: NextRequest): string | null {
   const authHeader = request.headers.get("authorization");
@@ -313,19 +346,33 @@ export async function POST(request: NextRequest) {
       }
     );
 
+    // Seluruh kegagalan upstream (HTTP non-2xx, body bukan JSON, body
+    // bukan payload sukses) -> 502 Bad Gateway + no-store. Kegagalan
+    // sinkronisasi TIDAK boleh terlihat sebagai sukses (HTTP 200 OK)
+    // maupun error internal (500).
     if (!res.ok) {
-      console.error("[api/pricing] POST failed:", res.status, await res.text());
+      console.error("[api/pricing] POST upstream HTTP error:", res.status, await res.text().catch(() => ""));
       return NextResponse.json(
-        { error: "Failed to save pricing to Google Sheets" },
-        { status: res.status, headers: noStore }
+        { error: "Failed to save pricing to Google Sheets", detail: `Apps Script merespons HTTP ${res.status}` },
+        { status: 502, headers: noStore }
       );
     }
 
-    const data: unknown = await res.json();
+    const parsed = await readUpstreamJson(res);
+    if (!parsed.ok) {
+      console.error("[api/pricing] POST upstream body invalid:", parsed.reason);
+      return NextResponse.json(
+        { error: "Penyimpanan ke Google Sheets gagal", detail: parsed.reason },
+        { status: 502, headers: noStore }
+      );
+    }
+    const data: unknown = parsed.data;
 
-    // Translasi error Apps Script (HTTP 200 + body error) — kegagalan
-    // sinkronisasi TIDAK boleh terlihat sebagai sukses (HTTP 200 OK).
-    if (isAppsScriptError(data) || (data && typeof data === "object" && (data as { success?: unknown }).success !== true)) {
+    // Syarat keberhasilan POST = isAppsScriptSuccess(data): wajib
+    // objek dengan success === true dan tanpa field error. Respons
+    // `null`, primitive (string/angka/boolean), `{}`, `{success:false}`,
+    // dan `{error:...}` semuanya ditolak sebagai 502 (anti sukses palsu).
+    if (!isAppsScriptSuccess(data)) {
       const errMsg = isAppsScriptError(data)
         ? data.error
         : "Apps Script tidak mengonfirmasi keberhasilan penulisan.";
@@ -339,12 +386,27 @@ export async function POST(request: NextRequest) {
       return NextResponse.json(payload, { status: 502, headers: noStore });
     }
 
+    // Peringatan upstream (mis. kegagalan pencatatan audit log di Apps
+    // Script) diteruskan agar TERLAPOR: masuk log Vercel (traceable)
+    // dan tetap terlihat oleh pemanggil pada body respons.
+    const upstreamWarnings = (data as { warnings?: unknown }).warnings;
+    if (Array.isArray(upstreamWarnings) && upstreamWarnings.length > 0) {
+      console.warn(
+        "[api/pricing] POST sukses TETAPI ada peringatan dari Apps Script:",
+        JSON.stringify(upstreamWarnings)
+      );
+    }
+
     return NextResponse.json(data, { headers: noStore });
   } catch (err) {
-    console.error("[api/pricing] POST error:", err);
+    // Gagal jaringan/timeout ke upstream = kegagalan upstream -> 502.
+    console.error("[api/pricing] POST upstream unreachable:", err);
     return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Unknown error" },
-      { status: 500, headers: noStore }
+      {
+        error: "Gagal menghubungi Apps Script",
+        detail: err instanceof Error ? err.message : "Unknown error",
+      },
+      { status: 502, headers: noStore }
     );
   }
 }
