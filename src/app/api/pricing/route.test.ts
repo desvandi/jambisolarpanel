@@ -6,8 +6,14 @@
      -> 502 / stale-fallback; payload error TIDAK di-cache (no
      Cache-Control publik) dan TIDAK tersimpan sebagai lastGood.
    - POST: body tervalidasi (400 utk nilai non-numerik), metadata
-     aktor diteruskan via JSON body, error Apps Script -> bukan 200
-     (anti "sukses palsu"), auth admin tetap ketat.
+     aktor (identitas yang DIKLAIM, via JSON body) diteruskan, error
+     Apps Script -> bukan 200 (anti "sukses palsu"), auth admin tetap
+     ketat.
+   - POST: SYARAT KEBERHASILAN = isAppsScriptSuccess(data). Seluruh
+     kegagalan upstream — HTTP non-2xx, body null/primitive/JSON
+     kosong/HTML/`{}`/`{success:false}`/`{error}`/array, network
+     down — wajib 502 + Cache-Control: no-store. Warnings upstream
+     (mis. kegagalan audit log) diteruskan ke pemanggil + log server.
    ============================================================ */
 
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
@@ -234,5 +240,98 @@ describe("POST /api/pricing — auth & validasi", () => {
     expect(res.status).toBe(200);
     const json = await res.json();
     expect(json.success).toBe(true);
+  });
+
+  it("Sukses + warnings (audit log gagal di sisi Apps Script) -> 200, warnings diteruskan & tercatat di log", async () => {
+    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+    mockAppsScript(
+      () =>
+        new Response(
+          JSON.stringify({
+            success: true,
+            changes: 1,
+            updatedAt: "x",
+            warnings: ["audit_log_write_failed: jejak perubahan GAGAL dicatat ke tab _AuditLog"],
+          }),
+          { status: 200 }
+        )
+    );
+    const res = await POST(
+      postRequest({ data: { marginPct: 25 } }, { Authorization: basicAuth("owner", "admin-pass-kuat") })
+    );
+    expect(res.status).toBe(200);
+    const json = await res.json();
+    expect(json.success).toBe(true);
+    expect(json.warnings[0]).toContain("audit_log_write_failed"); // terlapor ke pemanggil
+    expect(warnSpy).toHaveBeenCalledWith( // tercatat traceable di log server
+      expect.stringContaining("[api/pricing] POST sukses TETAPI ada peringatan"),
+      expect.any(String)
+    );
+    warnSpy.mockRestore();
+  });
+});
+
+describe("POST /api/pricing — seluruh kegagalan upstream = 502 + no-store (isAppsScriptSuccess)", () => {
+  const ADMIN = { Authorization: basicAuth("owner", "admin-pass-kuat") };
+
+  // Seluruh variasi body upstream yang BUKAN payload sukses.
+  // Syarat keberhasilan = isAppsScriptSuccess(data): wajib objek
+  // { success: true } tanpa field error. null, primitive, string
+  // kosong/JSON kosong, {}, {success:false}, {error} -> 502.
+  it.each([
+    ["null", "null"],
+    ["primitive string", "\"ok\""],
+    ["primitive number", "42"],
+    ["primitive boolean", "true"],
+    ["JSON kosong (empty body)", ""],
+    ["body HTML error page", "<html><body>502 Bad Gateway</body></html>"],
+    ["objek kosong {}", "{}"],
+    ["{ success: false }", JSON.stringify({ success: false })],
+    ["{ success: false, error }", JSON.stringify({ success: false, error: "Payload ditolak" })],
+    ["{ error } (tanpa success)", JSON.stringify({ error: "API key tidak valid" })],
+    ["{ data } tanpa success", JSON.stringify({ data: { a: 1 } })],
+    ["array", "[1,2,3]"],
+  ])("upstream body %s -> 502 + no-store", async (_label, rawBody) => {
+    mockAppsScript(() => new Response(rawBody, { status: 200 }));
+    const res = await POST(postRequest({ data: { marginPct: 25 } }, ADMIN));
+    expect(res.status).toBe(502);
+    expect(res.headers.get("Cache-Control")).toBe("no-store");
+    const json = await res.json();
+    expect(json.error).toBeTruthy();
+    expect(json.success).not.toBe(true); // tidak pernah terlihat sebagai sukses
+  });
+
+  it.each([
+    ["HTTP 404 (deployment terhapus)", 404],
+    ["HTTP 500 (server error Google)", 500],
+    ["HTTP 302 diikuti 404", 404],
+  ])("upstream %s -> 502 + no-store (bukan status passthrough)", async (_label, status) => {
+    mockAppsScript(() => new Response("upstream error", { status }));
+    const res = await POST(postRequest({ data: { marginPct: 25 } }, ADMIN));
+    expect(res.status).toBe(502); // selalu 502, bukan 404/500 upstream
+    expect(res.headers.get("Cache-Control")).toBe("no-store");
+  });
+
+  it("Upstream tak terjangkau (network down / timeout) -> 502 + no-store", async () => {
+    mockAppsScript(() => {
+      throw new Error("network down");
+    });
+    const res = await POST(postRequest({ data: { marginPct: 25 } }, ADMIN));
+    expect(res.status).toBe(502);
+    expect(res.headers.get("Cache-Control")).toBe("no-store");
+    const json = await res.json();
+    expect(json.error).toContain("Apps Script");
+  });
+
+  it("Kegagalan upstream tidak pernah 200 — konfirmasi silang seluruh jalur gagal", async () => {
+    // Setelah satu kegagalan, request sukses berikutnya tetap bekerja normal.
+    mockAppsScript(() => new Response("null", { status: 200 }));
+    const fail = await POST(postRequest({ data: { marginPct: 25 } }, ADMIN));
+    expect(fail.status).toBe(502);
+
+    mockAppsScript(() => new Response(JSON.stringify({ success: true, changes: 1, updatedAt: "x" }), { status: 200 }));
+    const ok = await POST(postRequest({ data: { marginPct: 25 } }, ADMIN));
+    expect(ok.status).toBe(200);
+    expect((await ok.json()).success).toBe(true);
   });
 });

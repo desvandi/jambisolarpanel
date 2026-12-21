@@ -1,4 +1,4 @@
-# Runbook Deployment — Revisi Harga & Code.gs v2.4 (20 Des 2026)
+# Runbook Deployment — Revisi Harga & Code.gs v2.4 (20 Des 2026, pembaruan 21 Des 2026)
 
 Pekerjaan: sinkronisasi revisi harga (workbook Competitive Pricing) + hardening
 pricing backend. Kode: PR `fix/pricing-sync-revisi-des`. **Seluruh langkah
@@ -8,14 +8,21 @@ produksi di bawah memerlukan persetujuan owner sebelum dieksekusi.**
 
 | Area | Perubahan |
 |---|---|
-| `google-apps-script/Code.gs` (v2.4.0) | API key pindah ke Script Properties; sel kosong tidak lagi dikirim sebagai 0; validasi tulis + LockService + jejak audit `_AuditLog` |
-| `src/app/api/pricing/route.ts` | Error Apps Script (HTTP 200 + body `error`) diterjemahkan → 502/400; payload error tidak di-cache & tidak masuk `lastGood`; POST memvalidasi body + menyematkan metadata aktor |
+| `google-apps-script/Code.gs` (v2.4.0) | API key pindah ke Script Properties (`setupApiKey`, min. 24 karakter; verifikasi via `verifyApiKeySetup()`); sel kosong tidak lagi dikirim sebagai 0; validasi tulis + LockService + jejak audit `_AuditLog`; kegagalan audit log tercatat di log eksekusi (Cloud Logging) + field `warnings` pada respons |
+| `src/app/api/pricing/route.ts` | Error Apps Script (HTTP 200 + body `error`) diterjemahkan → 502/400; payload error tidak di-cache & tidak masuk `lastGood`; POST: syarat sukses = `isAppsScriptSuccess(data)` — seluruh kegagalan upstream (HTTP non-2xx, body `null`/primitif/JSON kosong/HTML/`{}`/`{success:false}`/`{error}`) → **502 + `Cache-Control: no-store`**; POST memvalidasi body + menyematkan metadata aktor (identitas yang DIKLAIM) |
 | `src/lib/pricing-fields.ts` (baru) | SATU sumber semantik field harga (nilai 0 sah untuk field `min: 0`) untuk katalog PDF, Server Component, dan client kalibrasi |
 | `src/lib/pricing.ts` | Default fallback = snapshot revisi (panel Rp2,3jt; baterai Rp2,5jt/kWh; margin 25%; PPN 11%); parsing remote zero-aware |
 | `src/lib/server-pricing.ts` | Nilai 0 yang sah tidak lagi diganti default (dulu `marginPct=0` diam-diam jadi 35 di halaman publik) |
 | `src/lib/rentalPackages.ts` | Snapshot statis sewa diperbarui mengikuti harga cash pasca-revisi (aturan ÷36, ceil Rp50rb) |
 
 ## Harga pasca-revisi (referensi — verifikasi terhadap workbook owner)
+
+> **STATUS VERIFIKASI WORKBOOK: BELUM TERVERIFIKASI.** Akses Google Drive
+> plugin saat ini kurang scope (perlu re-connect dengan semua permission)
+> sehingga tab Pricing/BOM/Packages pada workbook revisi belum bisa dibaca.
+> Parameter di bawah berasal dari brief owner (bukan hasil bacaan workbook).
+> Nilai workbook adalah acuan final bila berbeda — tabel rekonsiliasi lengkap
+> ada di komentar PR #26.
 
 Parameter yang berubah (nilai lain tetap = live produksi 2026-12-20):
 
@@ -46,26 +53,57 @@ berbeda (mis. karena Harga Manual diisi / BOM diubah).
 
 ## Langkah deployment (urutan wajib)
 
+> **MENGAPA URUTAN INI PENTING:** `setupApiKey()` TIDAK ADA pada Code.gs
+> v2.3.1 — fungsi tersebut baru tersedia setelah Code.gs v2.4 dipaste dan
+> DISIMPAN di editor. Editor Apps Script menjalankan kode yang sudah
+> disimpan (bukan versi ter-deploy), sehingga langkah "simpan dulu tanpa
+> deploy" AMAN: deployment produksi tetap melayani v2.3.1 sampai langkah 5.
+
 ### 1. Backup
 - Salin isi Code.gs produksi lama dari editor Apps Script ke file lokal
   (mis. `backup/Code.gs.v2.3.1.2026-12-20.txt`).
+- Di file lama, periksa nilai `const API_KEY` — bila masih nilai default
+  bawaan (bisa dilihat pada backup/git history), nilai itu terekspos di
+  repo publik → rotasi WAJIB (langkah 3 memakai key BARU). Jangan menulis
+  nilai key lama di dokumentasi/log mana pun.
 
-### 2. Persiapan API key (SEBELUM paste Code.gs baru)
-- Generate key baru yang kuat (≥ 24 karakter acak). Key lama dianggap
-  terekspos karena nilai defaultnya pernah tertanam di repo publik.
-- Di editor Apps Script (file LAMA masih terpasang), jalankan sekali:
-  `setupApiKey('<key-baru>')` — tersimpan di Script Properties
-  (nama property: `PRICING_API_KEY`).
+### 2. Pasang & simpan Code.gs v2.4 — TANPA deploy
+- Paste isi `google-apps-script/Code.gs` baru → **Ctrl+S (simpan)**.
+- **JANGAN deploy dulu.** Deployment yang sedang berjalan tetap melayani
+  v2.3.1 — API produksi tidak terganggu selama window ini.
 
-### 3. Deploy Apps Script v2.4
-- Paste isi `google-apps-script/Code.gs` baru → Ctrl+S.
+### 3. Jalankan `setupApiKey()` dengan key baru
+- Generate key baru acak **≥ 24 karakter** (batas minimum sama di kode
+  `setupApiKey()` dan runbook ini).
+- Di editor Apps Script (v2.4 sudah tersimpan), pilih fungsi
+  `setupApiKey` → Run → authorize. Key tersimpan di Script Properties
+  (nama property: `PRICING_API_KEY`) dan TIDAK pernah muncul di source/log.
+
+### 4. Verifikasi Script Properties (SEBELUM deploy)
+- Project Settings → Script Properties → pastikan `PRICING_API_KEY` ada.
+- Atau jalankan `verifyApiKeySetup()` dari editor → log eksekusi menunjukkan
+  keberadaan + panjang key (nilai key sengaja tidak dicetak) + apakah panjang
+  memenuhi minimum 24 karakter.
+- Catat panjang key — nilai yang sama akan dipasang di env Vercel (langkah 6).
+
+### 5. Deploy New version pada deployment yang SAMA
 - Deploy → Manage deployments → ikon pensil (Edit) → Version: **New version**
   → Deploy. **Jangan membuat deployment baru** — URL Web App harus tetap sama.
 - Smoke test dari browser:
   - `<URL>?key=<key-baru>` → JSON `success: true` + data harga.
   - `<URL>?key=salah` → `{"error":"API key tidak valid"}`.
+- Catatan window transisi: sampai env Vercel diperbarui (langkah 6), situs
+  masih mengirim key LAMA → Apps Script menolak → `/api/pricing` melayani
+  stale-fallback (snapshot harga terakhir yang valid) — situs tetap hidup,
+  hanya harga tidak memperbarui sementara. Selesaikan langkah 6 segera.
 
-### 4. Terapkan harga revisi ke Google Sheets (data, bukan kode)
+### 6. Update Vercel env + deploy situs
+- Vercel → Project → Settings → Environment Variables:
+  `GOOGLE_SCRIPT_API_KEY` = key baru (hasil rotasi, sama persis dengan
+  Script Properties).
+- Merge PR → deploy produksi otomatis dari `main`.
+
+### 7. Terapkan harga revisi ke Google Sheets (data, bukan kode)
 Salah satu dari:
 - **Opsi A (disarankan):** paste tab Pricing/BOM/Packages dari workbook
   revisi "Competitive Pricing" ke spreadsheet master (nilai workbook final).
@@ -74,12 +112,7 @@ Salah satu dari:
   Rumus tab Packages menghitung ulang harga final otomatis.
 - Verifikasi tab Packages: kolom HARGA FINAL sesuai tabel referensi di atas.
 
-### 5. Update Vercel env + deploy
-- Vercel → Project → Settings → Environment Variables:
-  `GOOGLE_SCRIPT_API_KEY` = key baru (hasil rotasi).
-- Merge PR → deploy produksi otomatis dari `main`.
-
-### 6. Smoke test produksi
+### 8. Smoke test produksi
 - `GET https://jambisolarpanel.vercel.app/api/pricing`:
   - `data.panelPerUnit` = 2.300.000, `data.marginPct` = 25,
     `data.batteryPerKwh` = 2.500.000, `data.ppnPct` = 11.
@@ -89,9 +122,43 @@ Salah satu dari:
 - Tombol Unduh Katalog PDF menghasilkan PDF berharga sama dengan website.
 - CTA WhatsApp menyertakan nama paket + harga terbaru.
 - Cek tab `_AuditLog` di spreadsheet: perubahan tercatat (waktu, aktor).
+  Baca kolom "Aktor" sebagai IDENTITAS YANG DIKLAIM, bukan identitas
+  terverifikasi — lihat catatan audit log di bawah.
 
-### 7. Rollback (bila gagal)
-- Apps Script: Deploy → Manage deployments → kembalikan ke versi lama.
-- Vercel: rollback deployment di dashboard, kembalikan env key lama.
-- Spreadsheet: nilai Pricing dapat dikembalikan via `/kalibrasi-harga`
-  (nilai lama tercatat di `_AuditLog`).
+## Catatan jejak audit (`_AuditLog`) & keterbatasan aktor
+
+- Baris audit: waktu ISO, aktor, sumber, perubahan (key, dari, ke).
+- **Keterbatasan aktor (wajib dipahami saat membaca audit):** metadata
+  `actor`/`source` dikirim via JSON body dan TIDAK dapat diverifikasi
+  Apps Script. Autentikasi hanya membuktikan penguasaan API key (rahasia
+  bersama) + `ADMIN_PASSWORD` (password admin bersama) — bukan identitas
+  individu. Siapa pun pemegang kredensial tersebut dapat menuliskan nama
+  aktor apa pun. Kolom "Aktor" = klaim, bukan fakta terverifikasi.
+- Kegagalan mencatat audit TIDAK membatalkan penulisan harga, tetapi:
+  (a) tercatat `console.error` di log eksekusi Apps Script (Cloud Logging,
+  dapat ditelusuri), dan (b) respons POST menyertakan field `warnings`
+  yang juga dicatat `console.warn` di log Vercel — dua jejak yang dapat
+  dipantau & dilaporkan.
+
+## Rollback (bila gagal) — JANGAN mengasumsikan key lama aman
+
+Prinsip: **roll-forward lebih diutamakan daripada rollback.** Key lama
+(nilai default v2.3.1) terekspos di git history repo publik → statusnya
+KOMPROMI, bukan "cadangan aman".
+
+1. **Apps Script** — rollback ke versi lama HANYA pilihan terakhir:
+   - v2.3.1 memakai key hardcode yang SUDAH TEREKSPOS + TIDAK punya
+     validasi tulis/LockService/audit → selama rollback, siapa pun yang
+     membaca repo publik dapat menulis harga sembarangan lewat POST.
+   - Bila terpaksa: perpendek window, pantau tab Pricing untuk perubahan
+     tak dikenal (v2.3.1 tidak mencatat audit), dan redeploy v2.4 + key
+     baru SEGERA setelah penyebab gagal ditangani.
+2. **Vercel** — rollback deployment situs via dashboard. JANGAN mengembalikan
+   `GOOGLE_SCRIPT_API_KEY` ke key lama kecuali darurat mutlak (apps script
+   masih v2.3.1); key lama = kredensial terekspos. Setelah kembali ke v2.4,
+   pulihkan env ke key baru (Script Properties tetap menyimpan key baru —
+   rotasi ulang hanya perlu bila key baru ikut tercuri).
+3. **Spreadsheet** — nilai Pricing dapat dikembalikan via `/kalibrasi-harga`;
+   nilai lama tercatat di `_AuditLog` (selama v2.4 aktif saat penulisan).
+4. Setelah episode rollback apa pun: verifikasi ulang tab Pricing vs
+   workbook revisi sebelum menyatakan pulih.
