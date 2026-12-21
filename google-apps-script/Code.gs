@@ -904,3 +904,1081 @@ const BOM_DATA = [
   ["maint-audit", "laporanTeknis", 1, "sistem"],
   ["maint-audit", "transportPerKunjungan", 1, "kunjungan"],
 ];
+
+// ==================== HELPERS ====================
+
+function jsonResponse(data) {
+  return ContentService
+    .createTextOutput(JSON.stringify(data))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function getSheet(name) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = ss.getSheetByName(name);
+  if (!sheet) sheet = ss.insertSheet(name);
+  return sheet;
+}
+
+// ==================== INISIALISASI TAB PRICING (v1, tetap) ====================
+
+function initializeSheet() {
+  var sheet = getSheet('Pricing');
+  var data = sheet.getDataRange().getValues();
+  if (data.length > 2 && data[0][0] === 'key') {
+    ensurePricingKeys(sheet);
+    Logger.log('Sheet sudah terinisialisasi; key baru dicek ulang.');
+    return;
+  }
+  sheet.clear();
+  sheet.getRange(1, 1).setValue('key');
+  sheet.getRange(1, 2).setValue('value');
+  sheet.getRange(1, 3).setValue('label');
+  sheet.getRange(1, 4).setValue('category');
+  var headerRange = sheet.getRange(1, 1, 1, 4);
+  headerRange.setFontWeight('bold').setBackground('#4285f4').setFontColor('#ffffff');
+  var row = 2;
+  var keys = Object.keys(DEFAULT_PRICING);
+  for (var i = 0; i < keys.length; i++) {
+    var k = keys[i];
+    sheet.getRange(row, 1).setValue(k);
+    sheet.getRange(row, 2).setValue(DEFAULT_PRICING[k]);
+    sheet.getRange(row, 3).setValue(LABELS[k] || k);
+    sheet.getRange(row, 4).setValue(CATEGORIES[k] || 'Lainnya');
+    if (typeof DEFAULT_PRICING[k] === 'number' && DEFAULT_PRICING[k] >= 1000) {
+      sheet.getRange(row, 2).setNumberFormat('#,##0');
+    }
+    row++;
+  }
+  for (var c = 1; c <= 4; c++) sheet.autoResizeColumn(c);
+  sheet.setFrozenRows(1);
+  ensurePricingKeys(sheet);
+  Logger.log('Sheet Pricing berhasil diinisialisasi.');
+}
+
+/** Tambahkan key baru yang belum ada di tab Pricing (tidak menimpa nilai lama). */
+function ensurePricingKeys(sheet) {
+  if (!sheet) sheet = getSheet('Pricing');
+  var values = sheet.getDataRange().getValues();
+  var existing = {};
+  for (var i = 1; i < values.length; i++) {
+    var k = String(values[i][0]).trim();
+    if (k) existing[k] = true;
+  }
+  var nextRow = values.length + 1;
+  for (var j = 0; j < NEW_PRICING_KEYS.length; j++) {
+    var item = NEW_PRICING_KEYS[j];
+    if (existing[item.key]) continue;
+    sheet.getRange(nextRow, 1).setValue(item.key);
+    sheet.getRange(nextRow, 2).setValue(item.value);
+    sheet.getRange(nextRow, 3).setValue(item.label);
+    sheet.getRange(nextRow, 4).setValue(item.category);
+    if (item.value >= 1000) sheet.getRange(nextRow, 2).setNumberFormat('#,##0');
+    Logger.log('Key baru ditambahkan: ' + item.key);
+    nextRow++;
+  }
+}
+
+// ==================== SETUP TAB BOM & PACKAGES ====================
+
+/**
+ * Jalankan SEKALI dari Apps Script editor (pilih "setupPackages" -> Run).
+ * Membuat/menimpa tab "Packages" dan "BOM" berisi seluruh paket situs.
+ * PERHATIAN: mengulang fungsi ini menimpa edit manual pada kedua tab tsb.
+ */
+function setupPackages() {
+  ensurePricingKeys();
+  buildBomSheet();
+  buildPackagesSheet();
+  Logger.log('SELESAI. Tab "Packages" & "BOM" siap (v2.2.1 — kapasitas dinamis, paket pompa Hybrid, freeze tanpa sel gabungan). ' +
+            'Jangan lupa: Deploy -> Manage deployments -> New version -> Deploy (URL tetap).');
+}
+
+// ==================== MIGRASI ATURAN HARGA SEWA v2.3 ====================
+
+/**
+ * UPGRADE HARGA SEWA v2.3.1 — ATURAN RESMI (17 Des 2026, revisi owner):
+ *   HPP beli tunai paket sewa (rentBuyHpp*) = HARGA FINAL PAKET CASH
+ *   setara kapasitas di tab Packages (key plts-*), via rumus — BUKAN angka
+ *   statis lama (25jt/45jt/... yang sudah tidak relevan setelah BOM 740 Wp).
+ *   sewa bulanan (rentHppMonthly*) = rentBuyHpp ÷ 36,
+ *   dibulatkan KE ATAS ke kelipatan Rp 50.000:
+ *     =CEILING($B{buyRow}/36, 50000)
+ *   sewa tahunan otomatis = bulanan final × 12 × (1 - diskon tahunan).
+ *
+ * Pemetaan tier sewa -> paket cash (terkecil dengan kapasitas >= tier):
+ *   Starter(1)   -> plts-1.3   | Premium(4)  -> plts-5.2
+ *   Home(2)      -> plts-2.6   | Business(5) -> plts-5.2
+ *   Family(3)    -> plts-3.25  | Estate(6), Villa(7) -> plts-7.15
+ *   Commercial(8), Industrial(9), Enterprise(10) -> plts-10.4
+ *
+ * Setelah dijalankan, alur harga sewa admin sepenuhnya otomatis:
+ *   harga paket cash (BOM komponen / Harga Manual plts-*) ->
+ *   rentBuyHpp* (rumus) -> rentHppMonthly* (rumus /36) ->
+ *   Packages (harga final) -> situs.
+ * Mengubah harga paket cash OTOMATIS mengubah seluruh harga sewa.
+ *
+ * Fungsi ini juga MEMBERSIHKAN "Harga Manual" (kolom K) pada baris
+ * rental-*-buy, rental-*-monthly & rental-*-annual di tab Packages bila
+ * terisi, agar harga final mengikuti aturan baru (bukan nilai manual lama).
+ *
+ * Cara pakai: buka Extensions -> Apps Script -> pilih fungsi
+ * "applyRentalMonthlyRule36" -> Run -> authorize. Lalu:
+ * Deploy -> Manage deployments -> (pensil) -> New version -> Deploy
+ * (URL TETAP — jangan buat deployment baru). Situs memperbarui harga
+ * ± 1 menit setelah deploy (cache ISR 60 detik).
+ *
+ * CATATAN: halaman /kalibrasi-harga yang menulis key rentBuyHpp* /
+ * rentHppMonthly* via POST akan mengubah rumus ini menjadi angka statis —
+ * jalankan ulang fungsi ini bila Anda ingin rumus otomatis dipasang kembali.
+ */
+var RENTAL_CASH_MAP = {
+  'Starter':    'plts-1.3',
+  'Home':       'plts-2.6',
+  'Family':     'plts-3.25',
+  'Premium':    'plts-5.2',
+  'Business':   'plts-5.2',
+  'Estate':     'plts-7.15',
+  'Villa':      'plts-7.15',
+  'Commercial': 'plts-10.4',
+  'Industrial': 'plts-10.4',
+  'Enterprise': 'plts-10.4'
+};
+
+function applyRentalMonthlyRule36() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = getSheet('Pricing');
+  var values = sheet.getDataRange().getValues();
+  var rowOf = {};
+  for (var i = 1; i < values.length; i++) {
+    var k = String(values[i][0]).trim();
+    if (k) rowOf[k] = i + 1;
+  }
+
+  // Baris paket cash (kolom L = harga final) di tab Packages.
+  var pkgs = ss.getSheetByName('Packages');
+  var cashRowOf = {};
+  if (pkgs) {
+    var pv = pkgs.getDataRange().getValues();
+    var headerRow = -1;
+    for (var h = 0; h < Math.min(pv.length, 10); h++) {
+      if (String(pv[h][0]).trim().toLowerCase() === 'key') { headerRow = h; break; }
+    }
+    if (headerRow >= 0) {
+      for (var r = headerRow + 1; r < pv.length; r++) {
+        var rk = String(pv[r][0]).trim();
+        if (rk.indexOf('plts-') === 0) cashRowOf[rk] = r + 1;
+      }
+    }
+  }
+
+  var tiers = ['Starter', 'Home', 'Family', 'Premium', 'Business',
+               'Estate', 'Villa', 'Commercial', 'Industrial', 'Enterprise'];
+  var notes = [];
+  for (var t = 0; t < tiers.length; t++) {
+    var tier = tiers[t];
+    var buyRow = rowOf['rentBuyHpp' + tier];
+    var monthlyRow = rowOf['rentHppMonthly' + tier];
+    var cashKey = RENTAL_CASH_MAP[tier];
+    var cashRow = cashRowOf[cashKey];
+    if (!buyRow || !monthlyRow) {
+      notes.push('LEWATI ' + tier + ' (key ' + (!buyRow ? 'rentBuyHpp' : 'rentHppMonthly') + tier + ' tidak ditemukan).');
+      continue;
+    }
+    // 1) rentBuyHpp{Tier} = harga final paket cash setara (rumus, bukan statis).
+    if (pkgs && cashRow) {
+      sheet.getRange(buyRow, 2).setFormula('=Packages!$L$' + cashRow);
+      sheet.getRange(buyRow, 3).setValue(
+        'HPP paket sewa ' + tier + ' (mengikuti harga final paket cash ' + cashKey + ' — aturan owner 2026-12-17');
+      notes.push(tier + ': rentBuyHpp = Packages!L' + cashRow + ' (' + cashKey + ').');
+    } else {
+      notes.push(tier + ': baris paket cash ' + cashKey + ' tidak ditemukan — rentBuyHpp dibiarkan.');
+    }
+    // 2) rentHppMonthly{Tier} = rentBuyHpp ÷ 36, bulat ke atas Rp50rb.
+    sheet.getRange(monthlyRow, 2).setFormula('=CEILING($B' + buyRow + '/36,50000)');
+    sheet.getRange(monthlyRow, 3).setValue(
+      'Biaya bulanan paket sewa ' + tier + ' (= harga paket cash ÷ 36, dibulatkan ke atas ke Rp50.000');
+  }
+
+  // Bersihkan Harga Manual (kolom K) baris sewa di tab Packages.
+  if (pkgs) {
+    var pv2 = pkgs.getDataRange().getValues();
+    var headerRow2 = -1;
+    for (var h2 = 0; h2 < Math.min(pv2.length, 10); h2++) {
+      if (String(pv2[h2][0]).trim().toLowerCase() === 'key') { headerRow2 = h2; break; }
+    }
+    var cleared = 0;
+    if (headerRow2 >= 0) {
+      for (var r2 = headerRow2 + 1; r2 < pv2.length; r2++) {
+        var key2 = String(pv2[r2][0]).trim();
+        if (key2.indexOf('rental-') === 0 &&
+            (key2.indexOf('-buy') > 0 || key2.indexOf('-monthly') > 0 || key2.indexOf('-annual') > 0) &&
+            pv2[r2][10] !== '' && pv2[r2][10] !== null) {
+          pkgs.getRange(r2 + 1, 11).clearContent();
+          cleared++;
+        }
+      }
+    }
+    notes.push('Tab Packages: ' + cleared + ' Harga Manual (kolom K) baris sewa dibersihkan.');
+  } else {
+    notes.push('Tab Packages tidak ditemukan — hanya tab Pricing yang diperbarui.');
+  }
+
+  Logger.log('applyRentalMonthlyRule36 SELESAI:\n- ' + notes.join('\n- ') +
+    '\n\nSelanjutnya: Deploy -> Manage deployments -> New version -> Deploy (URL tetap). ' +
+    'Situs memperbarui harga ± 1 menit setelah deploy.');
+}
+
+/**
+ * PERBAIKAN CEPAT untuk error setupPackages v2.2:
+ *   "Maaf, Anda tidak dapat membekukan kolom yang berisi hanya sebagian
+ *    dari sel gabungan..." (buildPackagesSheet gagal di setFrozenColumns
+ *    terakhir — semua data sebenarnya sudah terbentuk dengan baik).
+ * Penyebab: baris judul/instruksi/ringkasan v2.2 dibuat sebagai sel
+ * gabungan selebar A–Q; kolom A–C lalu dibekukan sehingga terpotong.
+ * Jalankan fungsi ini SATU KALI dari editor Apps Script (dropdown
+ * "fixFreeze" -> Run) untuk memperbaiki tab Packages yang sudah ada —
+ * TANPA menimpa data/harga apa pun:
+ *   1. lepas semua sel gabungan di tab Packages;
+ *   2. nonaktifkan wrap teks judul/instruksi agar tumpah penuh ke kanan;
+ *   3. bekukan 3 baris teratas + 3 kolom kiri (key/segmen/nama paket).
+ * (Code.gs v2.2.1 sudah bebas sel gabungan, jadi setupPackages() di
+ * masa depan tidak akan mengulang error ini.)
+ */
+function fixFreeze() {
+  var sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Packages');
+  if (!sh) {
+    throw new Error('Tab "Packages" tidak ditemukan — jalankan setupPackages() dulu.');
+  }
+  var maxR = sh.getMaxRows();
+  var maxC = sh.getMaxColumns();
+
+  // 1) lepas seluruh sel gabungan (nilai & format sel TIDAK hilang)
+  sh.getRange(1, 1, maxR, maxC).breakApart();
+
+  // 2) cari baris ringkasan "SUMBER HARGA" di bawah tabel, lalu rapikan
+  //    wrap agar teks panjang tumpah ke kanan, bukan terpotong
+  var colA = sh.getRange(1, 1, maxR, 1).getValues();
+  var infoRow = 0;
+  for (var i = 0; i < colA.length; i++) {
+    if (String(colA[i][0]).toUpperCase().indexOf('SUMBER HARGA') >= 0) {
+      infoRow = i + 1;
+      break;
+    }
+  }
+  sh.getRange(1, 1, 1, maxC).setWrap(false);
+  sh.getRange(2, 1, 1, maxC).setWrap(false);
+  if (infoRow > 0) sh.getRange(infoRow, 1, 1, maxC).setWrap(false);
+
+  // 3) bekukan header (3 baris) + kolom identitas paket (A–C)
+  sh.setFrozenRows(3);
+  sh.setFrozenColumns(3);
+
+  Logger.log('fixFreeze SELESAI: sel gabungan dilepas, 3 baris + 3 kolom dibekukan. ' +
+            'Teks judul/instruksi tetap terbaca (tumpah ke kanan). Data & harga tidak tersentuh.');
+}
+
+/**
+ * UPGRADE AMAN v2.1 -> v2.2 — jalankan dari editor Apps Script bila Anda
+ * SUDAH pernah menjalankan setupPackages versi 2.1 (tab Packages & BOM
+ * sudah ada dan mungkin sudah Anda edit). Tidak menimpa edit manual:
+ * - menambah key baru di tab Pricing yang belum ada (pumpHybridInverter,
+ *   pumpHybridInstallDelta, dst.);
+ * - MENAMBAH (bukan menimpa) baris BOM 4 paket pompa Hybrid;
+ * - MENAMBAH baris paket Hybrid di tab Packages + kolom kapasitas O/P/Q
+ *   (bila belum ada) — nilai manual & rumus lama tidak disentuh;
+ * - menandai nama paket pompa DC dengan "— Non-Hybrid" (kosmetik).
+ * Bila tab Packages/BOM BELUM ada, jalankan setupPackages() saja.
+ * Setelah selesai: Deploy -> Manage deployments -> New version -> Deploy.
+ */
+function upgradeV22() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var notes = [];
+
+  // ---- 1) Key Pricing baru ----
+  ensurePricingKeys();
+  notes.push('Tab Pricing: key baru dicek/ditambahkan (pumpHybridInverter, pumpHybridInstallDelta, dst.).');
+
+  // ---- 2) BOM: tambah baris pompa Hybrid yang belum ada ----
+  var bom = ss.getSheetByName('BOM');
+  if (bom) {
+    var bv = bom.getDataRange().getValues();
+    var existingBom = {};
+    var bomLastRow = 0;
+    for (var i = 0; i < bv.length; i++) {
+      var pk = String(bv[i][0]).trim();
+      var ik = String(bv[i][1]).trim();
+      if (pk && ik) existingBom[pk + '|' + ik] = true;
+      if (pk) bomLastRow = i + 1;
+    }
+    var addedBom = 0;
+    for (var b = 0; b < BOM_DATA.length; b++) {
+      var d = BOM_DATA[b];
+      if (String(d[0]).indexOf('hybrid') < 0) continue; // hanya baris Hybrid baru
+      if (existingBom[d[0] + '|' + d[1]]) continue;
+      var row = bomLastRow + 1 + addedBom;
+      bom.getRange(row, 1).setValue(d[0]);
+      bom.getRange(row, 2).setValue(d[1]);
+      bom.getRange(row, 3).setFormula(
+        '=IFERROR(VLOOKUP($B' + row + ',Pricing!$A:$C,3,0),$B' + row + ')');
+      bom.getRange(row, 4).setValue(d[2]);
+      bom.getRange(row, 5).setValue(d[3]);
+      bom.getRange(row, 6).setFormula(
+        '=IFERROR(VLOOKUP($B' + row + ',Pricing!$A:$B,2,0),0)');
+      bom.getRange(row, 7).setFormula('=ROUND($D' + row + '*$F' + row + ',0)');
+      bom.getRange(row, 6, 1, 2).setNumberFormat('#,##0');
+      bom.getRange(row, 1, 1, 8).setBorder(true, true, true, true, true, true);
+      addedBom++;
+    }
+    notes.push('Tab BOM: ' + addedBom + ' baris pompa Hybrid ditambahkan.');
+  } else {
+    notes.push('Tab BOM tidak ditemukan — jalankan setupPackages() sekali (bukan upgradeV22).');
+  }
+
+  // ---- 3) Packages: tambah baris Hybrid + kolom kapasitas ----
+  var sh = ss.getSheetByName('Packages');
+  if (!sh) {
+    notes.push('Tab Packages tidak ditemukan — jalankan setupPackages() sekali (bukan upgradeV22).');
+  } else {
+    var sv = sh.getDataRange().getValues();
+    var headerRow = -1;
+    for (var h = 0; h < Math.min(sv.length, 10); h++) {
+      if (String(sv[h][0]).trim().toLowerCase() === 'key') { headerRow = h; break; }
+    }
+    if (headerRow < 0) {
+      notes.push('Header tab Packages tidak ditemukan — jalankan setupPackages().');
+    } else {
+      // kumpulkan key yang sudah ada + baris data terakhir
+      var existingKeys = {};
+      var lastPkgRow = 0;
+      for (var r = headerRow + 1; r < sv.length; r++) {
+        var k = String(sv[r][0]).trim();
+        if (k && k.indexOf(' ') < 0 && k.toUpperCase().indexOf('SUMBER') < 0) {
+          existingKeys[k] = true;
+          lastPkgRow = r + 1; // baris sheet (1-based)
+        }
+      }
+
+      // hapus blok ringkasan lama di bawah tabel agar baris baru tidak bertabrakan
+      var infoRowIdx = -1;
+      for (var r2 = lastPkgRow + 1; r2 <= sv.length; r2++) {
+        if (String(sv[r2 - 1][0]).toUpperCase().indexOf('SUMBER HARGA') >= 0) { infoRowIdx = r2; break; }
+      }
+      if (infoRowIdx > 0) {
+        try { sh.getRange(infoRowIdx, 1, 1, 20).breakApart(); } catch (e1) {}
+        sh.deleteRow(infoRowIdx);
+      }
+
+      // tambah baris paket Hybrid yang belum ada
+      var addedPkg = 0;
+      for (var p = 0; p < PACKAGES.length; p++) {
+        var pkg = PACKAGES[p];
+        if (String(pkg[0]).indexOf('hybrid') < 0) continue;
+        if (existingKeys[pkg[0]]) continue;
+        writePackageRow(sh, lastPkgRow + 1 + addedPkg, pkg);
+        addedPkg++;
+      }
+      if (addedPkg > 0) {
+        var fStart = lastPkgRow + 1;
+        var fEnd = lastPkgRow + addedPkg;
+        sh.getRange(fStart, 5, fEnd - fStart + 1, 13).setBorder(true, true, true, true, true, true);
+        var mc = [5, 7, 9, 10, 11, 12];
+        for (var m = 0; m < mc.length; m++) {
+          sh.getRange(fStart, mc[m], fEnd - fStart + 1, 1).setNumberFormat('#,##0');
+        }
+        sh.getRange(fStart, 6, fEnd - fStart + 1, 1).setNumberFormat('0.##');
+        sh.getRange(fStart, 8, fEnd - fStart + 1, 1).setNumberFormat('0.##');
+        sh.getRange(fStart, 15, fEnd - fStart + 1, 1).setHorizontalAlignment('center');
+        sh.getRange(fStart, 16, fEnd - fStart + 1, 2).setNumberFormat('0.##');
+        sh.getRange(fStart, 11, fEnd - fStart + 1, 1).setBackground('#FEF3C7').setFontWeight('bold');
+        sh.getRange(fStart, 12, fEnd - fStart + 1, 1).setBackground('#DCFCE7').setFontWeight('bold');
+        sh.getRange(fStart, 17, fEnd - fStart + 1, 1).setBackground('#FEF3C7').setFontWeight('bold');
+        sh.getRange(fStart, 16, fEnd - fStart + 1, 1).setBackground('#DCFCE7').setFontWeight('bold');
+      }
+      notes.push('Tab Packages: ' + addedPkg + ' paket pompa Hybrid ditambahkan.');
+
+      // kolom kapasitas (O/P/Q) bila belum ada
+      var hasCapacity = false;
+      var hdr = sv[headerRow];
+      for (var c = 0; c < hdr.length; c++) {
+        var hd = String(hdr[c]).trim().toLowerCase();
+        if (hd.indexOf('kapasitas') >= 0 && hd.indexOf('kwp') >= 0 && hd.indexOf('manual') < 0) {
+          hasCapacity = true; break;
+        }
+      }
+      if (!hasCapacity) {
+        var capEnd = lastPkgRow + addedPkg;
+        sh.getRange(headerRow + 1, 15).setValue('Jumlah Panel (auto)');
+        sh.getRange(headerRow + 1, 16).setValue('KAPASITAS (kWp) — KE SITUS');
+        sh.getRange(headerRow + 1, 17).setValue('Kapasitas Manual (kWp) — opsional');
+        sh.getRange(headerRow + 1, 15, 1, 3)
+          .setFontWeight('bold').setBackground('#4285f4').setFontColor('#ffffff').setWrap(true);
+        for (var rr = headerRow + 2; rr <= capEnd; rr++) {
+          writeCapacityCells(sh, rr);
+        }
+        sh.getRange(headerRow + 2, 15, capEnd - headerRow - 1, 1).setHorizontalAlignment('center');
+        sh.getRange(headerRow + 2, 16, capEnd - headerRow - 1, 2).setNumberFormat('0.##');
+        sh.getRange(headerRow + 2, 17, capEnd - headerRow - 1, 1).setBackground('#FEF3C7').setFontWeight('bold');
+        sh.getRange(headerRow + 2, 16, capEnd - headerRow - 1, 1).setBackground('#DCFCE7').setFontWeight('bold');
+        sh.setColumnWidth(15, 110); sh.setColumnWidth(16, 150); sh.setColumnWidth(17, 170);
+        notes.push('Kolom kapasitas O/P/Q ditambahkan (kapasitas = jumlah panel BOM x wattase panel).');
+      } else {
+        notes.push('Kolom kapasitas sudah ada — dilewati.');
+      }
+
+      // tandai nama paket pompa DC dengan "— Non-Hybrid" (kosmetik, hanya
+      // bila nama masih polos agar edit manual tidak tertimpa)
+      var renamed = 0;
+      for (var r3 = headerRow + 2; r3 <= lastPkgRow + addedPkg; r3++) {
+        var kk = String(sh.getRange(r3, 1).getValue()).trim();
+        var nm = String(sh.getRange(r3, 3).getValue()).trim();
+        if (kk.indexOf('pump-') === 0 && kk.indexOf('hybrid') < 0 &&
+            nm.indexOf('Solar Pump') === 0 && nm.indexOf('—') < 0) {
+          sh.getRange(r3, 3).setValue(nm + ' — Non-Hybrid');
+          renamed++;
+        }
+      }
+      if (renamed > 0) notes.push(renamed + ' nama paket pompa ditandai "— Non-Hybrid".');
+
+      // pasang kembali blok ringkasan di bawah tabel (v2.2.1 — tanpa
+      // merge: sel gabungan A–Q terpotong freeze kolom A–C)
+      var newInfo = lastPkgRow + addedPkg + 2;
+      sh.getRange(newInfo, 1).setValue(
+        'SUMBER HARGA: MANUAL = kolom K diisi | AUTO (komponen) = dihitung dari tab BOM x margin x PPN | ' +
+        'STATIK = harga situs saat ini (pakai BOM bila ingin otomatis). ' +
+        'SUMBER KAPASITAS: kolom P = otomatis (jumlah panel di BOM x "Wattase Panel" di tab Pricing) ' +
+        'atau kolom Q bila diisi manual. Harga & kapasitas final dipakai situs via Apps Script.');
+      sh.getRange(newInfo, 1, 1, 17).setBackground('#E2E8F0')
+        .setWrap(false).setFontStyle('italic');
+    }
+  }
+
+  Logger.log('upgradeV22 SELESAI:\n- ' + notes.join('\n- ') +
+    '\n\nJangan lupa: Deploy -> Manage deployments -> New version -> Deploy (URL tetap).');
+}
+
+function buildBomSheet() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = ss.getSheetByName('BOM');
+  if (sheet) ss.deleteSheet(sheet);
+  sheet = ss.insertSheet('BOM');
+
+  sheet.getRange(1, 1).setValue(
+    'RINCIAN KOMPONEN PER PAKET (BOM) — qty boleh diubah; baris baru: isi paket_key sama + item (key Pricing) + qty. Harga satuan otomatis dari tab Pricing.');
+  sheet.getRange(1, 1, 1, 8).merge()
+    .setFontWeight('bold').setBackground('#0F766E').setFontColor('#ffffff')
+    .setWrap(true).setVerticalAlignment('middle');
+  sheet.setRowHeight(1, 34);
+
+  var headers = ['paket_key', 'item (kode di tab Pricing)', 'Nama Item', 'qty',
+                 'Satuan', 'Harga Satuan (Rp)', 'Subtotal (Rp)', 'Catatan'];
+  for (var c = 0; c < headers.length; c++) {
+    sheet.getRange(2, c + 1).setValue(headers[c]);
+  }
+  sheet.getRange(2, 1, 1, headers.length)
+    .setFontWeight('bold').setBackground('#4285f4').setFontColor('#ffffff');
+
+  var start = 3;
+  for (var i = 0; i < BOM_DATA.length; i++) {
+    var r = start + i;
+    var d = BOM_DATA[i];
+    sheet.getRange(r, 1).setValue(d[0]);
+    sheet.getRange(r, 2).setValue(d[1]);
+    sheet.getRange(r, 3).setFormula(
+      '=IFERROR(VLOOKUP($B' + r + ',Pricing!$A:$C,3,0),$B' + r + ')');
+    sheet.getRange(r, 4).setValue(d[2]);
+    sheet.getRange(r, 5).setValue(d[3]);
+    sheet.getRange(r, 6).setFormula(
+      '=IFERROR(VLOOKUP($B' + r + ',Pricing!$A:$B,2,0),0)');
+    sheet.getRange(r, 7).setFormula('=ROUND($D' + r + '*$F' + r + ',0)');
+  }
+  var last = start + BOM_DATA.length - 1;
+  sheet.getRange(start, 1, last - start + 1, 8).setBorder(true, true, true, true, true, true);
+  sheet.getRange(start, 6, last - start + 1, 2).setNumberFormat('#,##0');
+  sheet.getRange(start, 4, last - start + 1, 1).setHorizontalAlignment('center');
+  // selang-seling agar mudah dibaca
+  for (var rr = start; rr <= last; rr++) {
+    if ((rr - start) % 2 === 1) sheet.getRange(rr, 1, 1, 8).setBackground('#F8FAFC');
+  }
+  sheet.setFrozenRows(2);
+  sheet.setColumnWidth(1, 140); sheet.setColumnWidth(2, 200); sheet.setColumnWidth(3, 260);
+  sheet.setColumnWidth(4, 60); sheet.setColumnWidth(5, 80);
+  sheet.setColumnWidth(6, 140); sheet.setColumnWidth(7, 140); sheet.setColumnWidth(8, 220);
+}
+
+function buildPackagesSheet() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = ss.getSheetByName('Packages');
+  if (sheet) ss.deleteSheet(sheet);
+  sheet = ss.insertSheet('Packages');
+
+  // Baris 1: judul — baris 2: cara pakai.
+  // PENTING: jangan buat sel gabungan (merge) selebar A–Q di sheet ini —
+  // sel gabungan yang terpotong batas freeze membuat setFrozenColumns()
+  // di bawah melempar error. Teks panjang cukup ditulis di kolom A
+  // (otomatis "tumpah" ke kanan selama sel sebelahnya kosong); warna
+  // latar tetap diberikan ke seluruh lebar baris, jadi tampilannya
+  // tetap seperti banner tanpa sel gabungan.
+  sheet.getRange(1, 1).setValue(
+    'DAFTAR HARGA & KAPASITAS PER PAKET — situs membaca kolom "HARGA FINAL" (L) dan "KAPASITAS" (P); update ± 1 menit.');
+  sheet.getRange(1, 1, 1, 17)
+    .setFontWeight('bold').setFontSize(12).setBackground('#0F766E')
+    .setFontColor('#ffffff').setVerticalAlignment('middle').setWrap(false);
+  sheet.getRange(2, 1).setValue(
+    'CARA PAKAI — HARGA: isi kolom KUNING "Harga Manual" bila ingin harga final khusus (tanpa rumus); ' +
+    'kosongkan agar dihitung otomatis: HPP BOM (tab BOM) x margin x PPN, dibulatkan Rp100rb. ' +
+    'KAPASITAS: ubah "Wattase Panel (Wp)" (key panelWattage) di tab Pricing — seluruh kolom KAPASITAS (kWp) ' +
+    'otomatis ikut (jumlah panel BOM x wattase; contoh: panel 740 Wp -> Paket 1.48 kWp). ' +
+    'Isi kolom "Kapasitas Manual" hanya bila perlu angka khusus. Jangan mengubah kolom key & formula.');
+  sheet.getRange(2, 1, 1, 17)
+    .setBackground('#FEF9C3').setWrap(false).setVerticalAlignment('middle');
+  sheet.setRowHeight(1, 30); sheet.setRowHeight(2, 34);
+
+  var headers = ['key', 'Segmen', 'Nama Paket', 'Satuan', 'HPP BOM (Rp)',
+                 'Margin (%)', 'Subtotal+Margin (Rp)', 'PPN (%)', 'Harga Auto (Rp)',
+                 'Harga Situs Saat Ini (Rp)', 'Harga Manual — ISI (Rp)',
+                 'HARGA FINAL KE SITUS (Rp)', 'Sumber', 'Catatan',
+                 'Jumlah Panel (auto)', 'KAPASITAS (kWp) — KE SITUS',
+                 'Kapasitas Manual (kWp) — opsional'];
+  for (var c = 0; c < headers.length; c++) {
+    sheet.getRange(3, c + 1).setValue(headers[c]);
+  }
+  sheet.getRange(3, 1, 1, headers.length)
+    .setFontWeight('bold').setBackground('#4285f4').setFontColor('#ffffff')
+    .setWrap(true).setVerticalAlignment('middle');
+  sheet.setRowHeight(3, 54);
+
+  var start = 4;
+  for (var i = 0; i < PACKAGES.length; i++) {
+    writePackageRow(sheet, start + i, PACKAGES[i]);
+  }
+  var last = start + PACKAGES.length - 1;
+
+  // format angka + border + selang-seling
+  sheet.getRange(start, 5, last - start + 1, 13).setBorder(true, true, true, true, true, true);
+  var moneyCols = [5, 7, 9, 10, 11, 12];
+  for (var m = 0; m < moneyCols.length; m++) {
+    sheet.getRange(start, moneyCols[m], last - start + 1, 1).setNumberFormat('#,##0');
+  }
+  sheet.getRange(start, 6, last - start + 1, 1).setNumberFormat('0.##');
+  sheet.getRange(start, 8, last - start + 1, 1).setNumberFormat('0.##');
+  sheet.getRange(start, 15, last - start + 1, 1).setHorizontalAlignment('center');
+  sheet.getRange(start, 16, last - start + 1, 2).setNumberFormat('0.##');
+  for (var rr = start; rr <= last; rr++) {
+    if ((rr - start) % 2 === 1) {
+      sheet.getRange(rr, 1, 1, 17).setBackground('#F8FAFC');
+    }
+  }
+
+  // kolom input (K, Q) kuning; kolom FINAL (L) & KAPASITAS (P) hijau
+  sheet.getRange(start, 11, last - start + 1, 1)
+    .setBackground('#FEF3C7').setFontWeight('bold');
+  sheet.getRange(start, 12, last - start + 1, 1)
+    .setBackground('#DCFCE7').setFontWeight('bold');
+  sheet.getRange(start, 17, last - start + 1, 1)
+    .setBackground('#FEF3C7').setFontWeight('bold');
+  sheet.getRange(start, 16, last - start + 1, 1)
+    .setBackground('#DCFCE7').setFontWeight('bold');
+
+  // validasi input harga manual: angka >= 0
+  var rule = SpreadsheetApp.newDataValidation()
+    .requireNumberGreaterThanOrEqualTo(0)
+    .setAllowInvalid(true)
+    .setHelpText('Isi angka Rupiah tanpa titik, mis. 35000000. Kosongkan agar dihitung otomatis.')
+    .build();
+  sheet.getRange(start, 11, last - start + 1, 1).setDataValidation(rule);
+
+  // validasi input kapasitas manual: angka >= 0 (kWp)
+  var ruleCap = SpreadsheetApp.newDataValidation()
+    .requireNumberGreaterThanOrEqualTo(0)
+    .setAllowInvalid(true)
+    .setHelpText('Isi angka kWp, mis. 1.48. Kosongkan agar dihitung otomatis dari jumlah panel x wattase panel.')
+    .build();
+  sheet.getRange(start, 17, last - start + 1, 1).setDataValidation(ruleCap);
+
+  // blok ringkasan segmen di bawah tabel (tanpa merge — lihat catatan
+  // freeze di atas: sel gabungan A–Q terpotong freeze kolom A–C)
+  var infoRow = last + 2;
+  sheet.getRange(infoRow, 1).setValue(
+    'SUMBER HARGA: MANUAL = kolom K diisi | AUTO (komponen) = dihitung dari tab BOM x margin x PPN | ' +
+    'STATIK = harga situs saat ini (pakai BOM bila ingin otomatis). ' +
+    'SUMBER KAPASITAS: kolom P = otomatis (jumlah panel di BOM x "Wattase Panel" di tab Pricing) ' +
+    'atau kolom Q bila diisi manual. Harga & kapasitas final dipakai situs via Apps Script.');
+  sheet.getRange(infoRow, 1, 1, 17).setBackground('#E2E8F0')
+    .setWrap(false).setFontStyle('italic');
+
+  // Aman: sheet ini kini bebas sel gabungan, sehingga freeze baris 1–3
+  // + kolom A–C tidak lagi memotong sel gabungan (penyebab error di v2.2).
+  sheet.setFrozenRows(3);
+  sheet.setFrozenColumns(3);
+  sheet.setColumnWidth(1, 150); sheet.setColumnWidth(2, 170); sheet.setColumnWidth(3, 230);
+  sheet.setColumnWidth(4, 130); sheet.setColumnWidth(5, 120); sheet.setColumnWidth(6, 90);
+  sheet.setColumnWidth(7, 140); sheet.setColumnWidth(8, 80); sheet.setColumnWidth(9, 140);
+  sheet.setColumnWidth(10, 150); sheet.setColumnWidth(11, 150); sheet.setColumnWidth(12, 160);
+  sheet.setColumnWidth(13, 140); sheet.setColumnWidth(14, 300);
+  sheet.setColumnWidth(15, 110); sheet.setColumnWidth(16, 150); sheet.setColumnWidth(17, 170);
+}
+
+/**
+ * Tulis satu baris paket + seluruh formula (dipakai buildPackagesSheet &
+ * upgradeV22 agar strukturnya identik).
+ */
+function writePackageRow(sheet, r, p) {
+  sheet.getRange(r, 1).setValue(p[0]);   // key
+  sheet.getRange(r, 2).setValue(p[1]);   // segmen
+  sheet.getRange(r, 3).setValue(p[2]);   // nama
+  sheet.getRange(r, 4).setValue(p[3]);   // satuan
+  sheet.getRange(r, 5).setFormula(       // E: HPP BOM
+    '=SUMIF(BOM!$A:$A,$A' + r + ',BOM!$G:$G)');
+  // margin/PPN: paket jasa & sewa bulanan memakai key jasa (default 0 = final = penjumlahan item)
+  var mKey = (p[5] === 'jasa' || p[5] === 'rental-monthly') ? 'jasaMarginPct' : 'marginPct';
+  var pKey = (p[5] === 'jasa' || p[5] === 'rental-monthly') ? 'jasaPpnPct' : 'ppnPct';
+  sheet.getRange(r, 6).setFormula(       // F: margin %
+    '=IFERROR(VLOOKUP("' + mKey + '",Pricing!$A:$B,2,0),0)');
+  sheet.getRange(r, 7).setFormula(       // G: subtotal + margin
+    '=IF($E' + r + '>0,ROUND($E' + r + '*(1+$F' + r + '/100)),"")');
+  sheet.getRange(r, 8).setFormula(       // H: PPN %
+    '=IFERROR(VLOOKUP("' + pKey + '",Pricing!$A:$B,2,0),0)');
+
+  // I: Harga Auto
+  if (p[5] === 'rental-annual') {
+    // sewa tahunan = bulanan final x 12 x (1 - diskon tahunan)
+    sheet.getRange(r, 9).setFormula(
+      '=IF($E' + r + '>0,ROUND($G' + r + '*(1+$H' + r + '/100)/100000)*100000,' +
+      'IFERROR(ROUND($L' + (r - 1) + '*12*(1-VLOOKUP("rentalAnnualDiscountPct",Pricing!$A:$B,2,0)/100),0),$J' + r + '))');
+  } else if (p[5] === 'rental-monthly') {
+    // sewa bulanan: pembulatan Rp5.000
+    sheet.getRange(r, 9).setFormula(
+      '=IF($E' + r + '>0,ROUND($G' + r + '*(1+$H' + r + '/100)/5000)*5000,$J' + r + ')');
+  } else {
+    sheet.getRange(r, 9).setFormula(
+      '=IF($E' + r + '>0,ROUND($G' + r + '*(1+$H' + r + '/100)/100000)*100000,$J' + r + ')');
+  }
+  sheet.getRange(r, 10).setValue(p[4]);   // J: harga situs saat ini (statik)
+  // K: Harga Manual — diisi bila baris paket menentukan harga final manual
+  // (elemen ke-8 opsional, mis. paket pompa). Dibiarkan kosong bila tidak.
+  if (p.length > 7 && typeof p[7] === 'number' && p[7] > 0) {
+    sheet.getRange(r, 11).setValue(p[7]);
+  }
+  sheet.getRange(r, 12).setFormula(      // L: FINAL
+    '=IF($K' + r + '<>"",$K' + r + ',$I' + r + ')');
+  // M: sumber harga — label statis per jenis paket
+  var statikLabel = (p[5] === 'rental-annual')
+    ? '"TURUNAN (bulanan x 12 x diskon)"' : '"STATIK"';
+  sheet.getRange(r, 13).setFormula(
+    '=IF($K' + r + '<>"","MANUAL",IF($E' + r + '>0,"AUTO (komponen)",' + statikLabel + '))');
+  sheet.getRange(r, 14).setValue(p[6]);  // N: catatan
+  writeCapacityCells(sheet, r);
+}
+
+/**
+ * Tulis kolom kapasitas (O jumlah panel, P kWp ke situs) untuk satu
+ * baris paket. Kolom Q (Kapasitas Manual) dibiarkan kosong sebagai input.
+ * Kapasitas = jumlah panel (item "panelPerUnit" di tab BOM) x wattase
+ * panel (key "panelWattage" di tab Pricing), dibulatkan 2 desimal.
+ */
+function writeCapacityCells(sheet, r) {
+  sheet.getRange(r, 15).setFormula(       // O: jumlah panel (auto)
+    '=SUMIFS(BOM!$D:$D,BOM!$A:$A,$A' + r + ',BOM!$B:$B,"panelPerUnit")');
+  sheet.getRange(r, 16).setFormula(       // P: KAPASITAS (kWp) KE SITUS
+    '=IF($Q' + r + '<>"",$Q' + r +
+    ',IF(AND($O' + r + '>0,ISNUMBER(VLOOKUP("panelWattage",Pricing!$A:$B,2,0))),' +
+    'ROUND($O' + r + '*VLOOKUP("panelWattage",Pricing!$A:$B,2,0)/1000,2),""))');
+}
+
+// ==================== API HANDLERS ====================
+
+/**
+ * GET handler — membaca harga komponen (tab Pricing), harga final per paket
+ * (tab Packages kolom L), dan kapasitas kWp per paket (kolom P). Response:
+ * { success: true, data: { panelWattage: 650, ... },
+ *   packages: { "plts-1.3": 35900000, ... },
+ *   capacities: { "plts-1.3": 1.3, ... },
+ *   updatedAt: "..." }
+ */
+function doGet(e) {
+  try {
+    var keyError = checkApiKey(e);
+    if (keyError) return keyError;
+
+    var sheet = getSheet('Pricing');
+    var data = sheet.getDataRange().getValues();
+    var pricing = {};
+    for (var i = 1; i < data.length; i++) {
+      var k = String(data[i][0]).trim();
+      if (k && !k.startsWith('_')) {
+        var v = data[i][1];
+        if (typeof v === 'number' && isFinite(v)) {
+          // Angka valid — nilai 0 yang sah tetap dikirim sebagai 0
+          // (konsumen membedakan "0 sah" vs "hilang" via metadata field).
+          pricing[k] = v;
+        } else if (typeof v === 'string' && v.trim() !== '') {
+          var n = Number(v.trim());
+          if (isFinite(n)) {
+            // String numerik (hasil paste manual di Sheets) dikonversi.
+            pricing[k] = n;
+          }
+          // String non-numerik TIDAK diteruskan.
+        }
+        // Sel KOSONG / null / error formula TIDAK diteruskan — dulu
+        // diam-diam menjadi 0 (Number('') || 0) sehingga komponen wajib
+        // yang belum diisi dianggap gratis. Konsumen fail-closed
+        // (katalog PDF) kini menolak field hilang; halaman publik
+        // memakai fallback default statis.
+      }
+    }
+
+    return jsonResponse({
+      success: true,
+      data: pricing,
+      packages: readPackagePrices(),
+      capacities: readPackageCapacities(),
+      updatedAt: new Date().toISOString()
+    });
+
+  } catch (err) {
+    return jsonResponse({ error: err.toString() });
+  }
+}
+
+/**
+ * Baca harga final per paket dari tab Packages.
+ * - cari baris header (kolom A == 'key', scan 10 baris pertama)
+ * - cari kolom yang mengandung kata 'final'
+ * - baris valid = key terisi + harga final berupa angka > 0
+ * Robust: bila tab belum ada / format berubah, kembalikan {} (situs
+ * otomatis fallback ke perhitungan komponen).
+ */
+function readPackagePrices() {
+  try {
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    var sheet = ss.getSheetByName('Packages');
+    if (!sheet) return {};
+
+    var values = sheet.getDataRange().getValues();
+    var headerRow = -1;
+    for (var i = 0; i < Math.min(values.length, 10); i++) {
+      if (String(values[i][0]).trim().toLowerCase() === 'key') { headerRow = i; break; }
+    }
+    if (headerRow < 0) return {};
+
+    var finalCol = -1;
+    var headers = values[headerRow];
+    for (var j = 0; j < headers.length; j++) {
+      var h = String(headers[j]).trim().toLowerCase();
+      if (h.indexOf('final') >= 0) { finalCol = j; break; }
+    }
+    if (finalCol < 0) return {};
+
+    var out = {};
+    for (var r = headerRow + 1; r < values.length; r++) {
+      var k = String(values[r][0]).trim();
+      if (!k || k.indexOf(' ') >= 0 || k.indexOf('SUMBER') >= 0) continue;
+      var v = values[r][finalCol];
+      var num = (typeof v === 'number') ? v : Number(String(v).replace(/[^\d.-]/g, ''));
+      if (k && isFinite(num) && num > 0) out[k] = Math.round(num);
+    }
+    return out;
+  } catch (err2) {
+    return {};
+  }
+}
+
+/**
+ * Baca kapasitas (kWp) per paket dari tab Packages (kolom "KAPASITAS (kWp)
+ * — KE SITUS"). Kapasitas dihitung rumus kolom P: jumlah panel di BOM ×
+ * panelWattage (atau "Kapasitas Manual" bila diisi).
+ * Robust: bila tab belum ada / kolom belum ada / nilai bukan angka
+ * 0–100 kWp yang wajar -> kembalikan {} (situs otomatis fallback
+ * ke hitungan kode: jumlah panel kode × panelWattage).
+ */
+function readPackageCapacities() {
+  try {
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    var sheet = ss.getSheetByName('Packages');
+    if (!sheet) return {};
+
+    var values = sheet.getDataRange().getValues();
+    var headerRow = -1;
+    for (var i = 0; i < Math.min(values.length, 10); i++) {
+      if (String(values[i][0]).trim().toLowerCase() === 'key') { headerRow = i; break; }
+    }
+    if (headerRow < 0) return {};
+
+    var capCol = -1;
+    var headers = values[headerRow];
+    for (var j = 0; j < headers.length; j++) {
+      var h = String(headers[j]).trim().toLowerCase();
+      if (h.indexOf('kapasitas') >= 0 && h.indexOf('kwp') >= 0 && h.indexOf('manual') < 0) {
+        capCol = j; break;
+      }
+    }
+    if (capCol < 0) return {};
+
+    var out = {};
+    for (var r = headerRow + 1; r < values.length; r++) {
+      var k = String(values[r][0]).trim();
+      if (!k || k.indexOf(' ') >= 0 || k.toUpperCase().indexOf('SUMBER') >= 0) continue;
+      var v = values[r][capCol];
+      var num = (typeof v === 'number') ? v : Number(String(v).replace(',', '.'));
+      if (k && isFinite(num) && num > 0 && num < 100) {
+        out[k] = Math.round(num * 100) / 100;
+      }
+    }
+    return out;
+  } catch (err2) {
+    return {};
+  }
+}
+
+/*
+ * Batas validasi sisi TULIS (doPost) — kewajaran per kelas field.
+ * Konsumen baca (Next.js) memvalidasi ulang dengan semantik min di
+ * src/lib/pricing-fields.ts; batas di sini MELINDUNGI SPREADSHEET
+ * dari nilai tak masuk akal sebelum sempat tertulis.
+ */
+var WRITE_RULES = {
+  // Persentase: 0..100 (margin 0 = jual seharga HPP, sah).
+  marginPct: { min: 0, max: 100 },
+  ppnPct: { min: 0, max: 100 },
+  rentalAnnualDiscountPct: { min: 0, max: 100 },
+  jasaMarginPct: { min: 0, max: 100 },
+  jasaPpnPct: { min: 0, max: 100 },
+  // Fraksi efisiensi: 0..1.
+  efficiency: { min: 0, max: 1 },
+  // Peak sun hours: 0..12 jam.
+  pshHours: { min: 0, max: 12 },
+  // Wattase panel: 1..2000 Wp.
+  panelWattage: { min: 1, max: 2000 }
+};
+
+/** Semua field tanpa aturan khusus = harga rupiah: 0..Rp50 miliar. */
+var DEFAULT_PRICE_RULE = { min: 0, max: 50e9 };
+
+function writeRuleFor(key) {
+  return WRITE_RULES[key] || DEFAULT_PRICE_RULE;
+}
+
+/** Nama tab jejak audit (awalan _ -> otomatis dilewati doGet). */
+var AUDIT_SHEET_NAME = '_AuditLog';
+
+/**
+ * Tambah satu baris jejak audit. Mengembalikan true bila berhasil,
+ * false bila gagal — kegagalan TIDAK membatalkan penulisan harga
+ * (ketersediaan tetap diutamakan), tetapi dicatat sebagai peringatan
+ * yang dapat ditelusuri (console.error -> log eksekusi Apps Script /
+ * Cloud Logging, bukan hanya editor) dan dilaporkan ke pemanggil
+ * agar ikut dalam respons (field `warnings`).
+ * Baris: [Waktu ISO, Aktor, Sumber, Perubahan JSON, Jumlah field]
+ */
+function appendAuditLog(changes, actor, source) {
+  try {
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    var sheet = ss.getSheetByName(AUDIT_SHEET_NAME);
+    if (!sheet) {
+      sheet = ss.insertSheet(AUDIT_SHEET_NAME);
+      sheet.getRange(1, 1, 1, 5).setValues([
+        ['Waktu (ISO)', 'Aktor', 'Sumber', 'Perubahan (key, dari, ke)', 'Jumlah field']
+      ]);
+      sheet.hideSheet();
+    }
+    sheet.appendRow([
+      new Date().toISOString(),
+      actor,
+      source,
+      JSON.stringify(changes),
+      changes.length
+    ]);
+    return true;
+  } catch (err) {
+    // Traceable: console.error masuk ke log eksekusi (Cloud Logging),
+    // bukan hanya sesi editor. Sertakan konteks lengkap.
+    console.error('PERINGATAN AUDIT LOG: jejak perubahan harga GAGAL dicatat ke ' +
+      AUDIT_SHEET_NAME + ' — ' + err + '. Aktor=' + actor + ', sumber=' + source +
+      ', perubahan=' + JSON.stringify(changes));
+    Logger.log('Audit log gagal dicatat: ' + err);
+    return false;
+  }
+}
+
+/** Metadata non-harga yang boleh menyertai body { data: {...} }. */
+var BODY_METADATA_KEYS = { actor: true, source: true };
+
+/**
+ * POST handler — menyimpan harga KOMPONEN ke tab Pricing
+ * (dipakai halaman /kalibrasi-harga; tidak menyentuh tab Packages).
+ *
+ * Body: { data: { key: angka, ... }, actor?: string, source?: string }
+ * (bentuk flat { key: angka } tetang diterima demi kompatibilitas;
+ * metadata aktor hanya dibaca dari level atas body).
+ *
+ * BATASAN METADATA AKTOR (penting untuk membaca jejak audit):
+ * - `actor`/`source` datang via JSON body — Apps Script TIDAK BISA
+ *   memverifikasi identitas pengirim. Yang diautentikasi hanyalah
+ *   API key (rahasia bersama admin), jadi aktor adalah IDENTITAS
+ *   YANG DIKLAIM, bukan identitas terverifikasi: siapa pun yang
+ *   memegang API key dapat menuliskan nama aktor apa pun.
+ * - Di sisi Next.js, aktor diambil dari username Basic Auth — itu
+ *   pun hanya membuktikan penguasaan password admin bersama
+ *   (ADMIN_PASSWORD), bukan identitas individu.
+ *
+ * Jaminan v2.4:
+ * - Validasi seluruh payload SEBELUM menulis; payload invalid ditolak
+ *   utuh ({ success: false, error, invalid }) — tidak ada tulis parsial.
+ * - LockService skrip (timeout 30 dtk) mencegah dua permintaan tulis
+ *   bersamaan saling menimpa (race condition).
+ * - Setiap penulisan tercatat di tab _AuditLog (waktu, aktor yang
+ *   diklaim, sumber, nilai lama -> baru). Bila pencatatan audit GAGAL,
+ *   penulisan tetap sukses tetapi respons menyertakan field `warnings`
+ *   (peringatan yang dapat ditelusuri di log eksekusi Apps Script dan
+ *   diteruskan ke log Vercel oleh /api/pricing).
+ */
+function doPost(e) {
+  var lock = LockService.getScriptLock();
+  try {
+    var keyError = checkApiKey(e);
+    if (keyError) return keyError;
+
+    if (!e.postData || !e.postData.contents) {
+      return jsonResponse({ success: false, error: 'Body permintaan kosong.' });
+    }
+    var body;
+    try {
+      body = JSON.parse(e.postData.contents);
+    } catch (parseErr) {
+      return jsonResponse({ success: false, error: 'Body bukan JSON valid: ' + parseErr });
+    }
+    if (!body || typeof body !== 'object') {
+      return jsonResponse({ success: false, error: 'Body harus objek JSON.' });
+    }
+
+    var actor = String(body.actor || 'tidak diketahui').slice(0, 100);
+    var source = String(body.source || '').slice(0, 100);
+
+    var pricingData = (body.data && typeof body.data === 'object')
+      ? body.data
+      : body;
+
+    // --- Validasi penuh SEBELUM menulis (atomic: tolak utuh) ---
+    var keys = [];
+    for (var kk in pricingData) {
+      if (Object.prototype.hasOwnProperty.call(pricingData, kk)) keys.push(kk);
+    }
+    if (keys.length === 0) {
+      return jsonResponse({ success: false, error: 'Tidak ada field harga pada payload.' });
+    }
+
+    var invalid = [];
+    for (var vI = 0; vI < keys.length; vI++) {
+      var kCheck = keys[vI];
+      if (kCheck.startsWith('_') || BODY_METADATA_KEYS[kCheck]) continue; // metadata level atas body flat
+      if (typeof kCheck !== 'string' || kCheck.trim() === '' || kCheck.indexOf(' ') >= 0) {
+        invalid.push(kCheck + ' (key)');
+        continue;
+      }
+      var raw = pricingData[kCheck];
+      var num;
+      if (typeof raw === 'number') {
+        num = raw;
+      } else if (typeof raw === 'string' && raw.trim() !== '') {
+        num = Number(raw.trim());
+      } else {
+        num = NaN; // null / boolean / objek / undefined / string kosong
+      }
+      if (!isFinite(num)) {
+        invalid.push(kCheck + ' (bukan angka berhingga)');
+        continue;
+      }
+      var rule = writeRuleFor(kCheck);
+      if (num < rule.min || num > rule.max) {
+        invalid.push(kCheck + ' (' + num + ' di luar batas ' + rule.min + '..' + rule.max + ')');
+      }
+    }
+    if (invalid.length > 0) {
+      return jsonResponse({
+        success: false,
+        error: 'Payload ditolak — ' + invalid.length + ' field tidak valid. Tidak ada nilai yang ditulis.',
+        invalid: invalid
+      });
+    }
+
+    // --- Tulis dalam lock (anti race condition) ---
+    lock.waitLock(30000);
+    try {
+      var sheet = getSheet('Pricing');
+      var existing = sheet.getDataRange().getValues();
+      var keyToRow = {};
+      for (var i = 1; i < existing.length; i++) {
+        var k = String(existing[i][0]).trim();
+        if (k) keyToRow[k] = i + 1;
+      }
+
+      var changes = [];
+      var nextRow = existing.length + 1;
+      for (var j = 0; j < keys.length; j++) {
+        var k2 = keys[j];
+        if (k2.startsWith('_') || BODY_METADATA_KEYS[k2]) continue;
+        var val = Number(pricingData[k2]);
+        if (keyToRow[k2]) {
+          var rowIdx = keyToRow[k2];
+          var oldVal = existing[rowIdx - 1][1];
+          if (oldVal !== val) {
+            changes.push({ k: k2, from: oldVal, to: val });
+          }
+          sheet.getRange(rowIdx, 2).setValue(val);
+        } else {
+          sheet.getRange(nextRow, 1).setValue(k2);
+          sheet.getRange(nextRow, 2).setValue(val);
+          sheet.getRange(nextRow, 3).setValue(LABELS[k2] || k2);
+          sheet.getRange(nextRow, 4).setValue(CATEGORIES[k2] || 'Lainnya');
+          changes.push({ k: k2, from: null, to: val });
+          nextRow++;
+        }
+      }
+
+      // Jejak audit hanya bila benar-benar ada perubahan nilai.
+      // Kegagalan pencatatan TIDAK membatalkan penulisan, tetapi
+      // dilaporkan via field `warnings` (additif — kontrak respons
+      // lama tetap utuh) agar dapat ditelusuri & dilaporkan.
+      var warnings = [];
+      if (changes.length > 0) {
+        if (!appendAuditLog(changes, actor, source)) {
+          warnings.push('audit_log_write_failed: jejak perubahan GAGAL dicatat ke tab ' +
+            AUDIT_SHEET_NAME + ' — periksa log eksekusi Apps Script (console.error) ' +
+            'dan verifikasi tab ' + AUDIT_SHEET_NAME + ' secara manual.');
+        }
+      }
+
+      var response = {
+        success: true,
+        changes: changes.length,
+        updatedAt: new Date().toISOString()
+      };
+      if (warnings.length > 0) response.warnings = warnings;
+      return jsonResponse(response);
+    } finally {
+      lock.releaseLock();
+    }
+  } catch (err) {
+    try { lock.releaseLock(); } catch (ignore) {}
+    return jsonResponse({ error: err.toString() });
+  }
+}
+
+/** Test manual: jalankan dari editor untuk melihat respons GET. */
+function testGet() {
+  var key = getApiKey();
+  if (!key) {
+    Logger.log('PRASYARAT: jalankan setupApiKey(key) dulu.');
+    return;
+  }
+  var result = doGet({ parameter: { key: key } });
+  Logger.log('GET response: ' + result.getContent());
+}
+
+/** Test manual: jalankan dari editor untuk melihat peta harga paket. */
+function testGetPackages() {
+  var pkgs = readPackagePrices();
+  Logger.log('Jumlah paket terbaca: ' + Object.keys(pkgs).length);
+  Logger.log(JSON.stringify(pkgs, null, 2));
+}
