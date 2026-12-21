@@ -2,6 +2,14 @@
    PRICING MODULE v4 — PT. Jaya Mandiri Smart Energy
    Shared pricing logic for ProductSection & Kalibrasi Harga
 
+   Update: 20 Des 2026 (revisi harga owner — Competitive Pricing)
+   - Margin default: 25% (dari 35%) | PPN 11% tetap
+   - Panel LONGi 650 Wp: Rp2.300.000 (dari 2.600.000)
+   - Baterai LiFePO4: Rp2.500.000/kWh (dari 1.300.000) — add-on
+   - Default di file ini = snapshot fallback; Google Sheets tetap
+     sumber tunggal saat online (sama rumus BOM x margin x PPN,
+     pembulatan Rp100rb — terverifikasi identik 8/8 paket).
+
    Update: 18 Mei 2026
    - Komponen: Inverter Hybrid | Panel Surya 650Wp | Baterai LiFePO4 48V 100Ah
    - Package naming: Paket kWp (replaces Silver/Gold/Platinum tier names)
@@ -9,8 +17,7 @@
    - Battery sizing: kWp × PSH, rounded to nearest 4.8 kWh
    - Package structure: 1.3,2.6,3.25,5.2 / 7.15,10.4 / 11.7,20.8 kWp
    - Add-on support (Carport, Smart Monitoring, Battery)
-   - PSH Jambi: 3.75 jam | Efficiency: 80%
-   - Margin: 35% | PPN: 11%
+   - PSH Jambi: 3.75 jam | Efficiency: 80% (default offline; live 98%)
 
    Battery Logic:
    - Unit size: 4.8 kWh LiFePO4 Battery Pack (48V 100Ah)
@@ -123,40 +130,46 @@ export interface CalculatedPackage extends PackageSpec {
 
 export const BATTERY_UNIT_KWH = 4.8;
 
-// --- Default Values (Acuan 2026) ---
+// --- Default Values (snapshot revisi harga owner, Des 2026) ---
+// Sumber: workbook Competitive Pricing (revisi owner) + nilai live produksi
+// Google Sheets per 2026-12-20. Hanya fallback saat Sheets tidak terjangkau —
+// Google Sheets tetap SATU-SATUNYA sumber harga saat online (lihat
+// getServerPricing / useLivePackagePrices / fetchFreshPricing).
+// Perubahan revisi: panelPerUnit 2,6jt -> 2,3jt; batteryPerKwh 1,3jt -> 2,5jt;
+// marginPct 35 -> 25. PPN 11% tetap (tidak diubah tanpa persetujuan owner).
 
 export const defaultComponentPrices: ComponentPrices = {
   panelWattage: 650,
-  panelPerUnit: 2_500_000,
-  mountingPerPanel: 400_000,
-  carportPerKwp: 5_000_000,
-  bosPerPanel: 500_000,
-  spdGroundingPerSystem: 1_500_000,
-  laborPerPanel: 600_000,
-  laborInverterPerUnit: 1_500_000,
+  panelPerUnit: 2_300_000, // revisi owner Des 2026 (LONGi 650 Wp)
+  mountingPerPanel: 150_000,
+  carportPerKwp: 9_000_000,
+  bosPerPanel: 100_000,
+  spdGroundingPerSystem: 1_200_000,
+  laborPerPanel: 300_000,
+  laborInverterPerUnit: 500_000,
   laborBatteryPerKwh: 250_000,
-  batteryPerKwh: 2_000_000,
+  batteryPerKwh: 2_500_000, // revisi owner Des 2026 (LiFePO4)
   bosBatteryPerKwh: 350_000,
   surveyDesignFee: 1_500_000,
   commissioningFee: 1_000_000,
   logisticsPerPanel: 200_000,
-  monitoringBasic: 3_000_000,
-  monitoringStandard: 8_000_000,
-  monitoringIndustrial: 25_000_000,
+  monitoringBasic: 1_500_000,
+  monitoringStandard: 4_000_000,
+  monitoringIndustrial: 8_000_000,
 };
 
 export const defaultInverterPrices: InverterPrices = {
-  inv3k6: 7_000_000,
-  inv6k: 12_000_000,
-  inv8k: 16_000_000,
-  inv10k: 18_000_000,
+  inv3k6: 4_920_000,
+  inv6k: 6_600_000,
+  inv8k: 10_373_000,
+  inv10k: 19_361_000,
   inv3p10k: 26_000_000,
   inv3p15k: 38_000_000,
   inv3p20k: 52_000_000,
 };
 
 export const defaultSettings: PricingSettings = {
-  marginPct: 35,
+  marginPct: 25, // revisi owner Des 2026 (sebelumnya 35)
   ppnPct: 11,
   // Single executable source: src/lib/methodology.ts (DESIGN_PARAMS)
   pshHours: DESIGN_PARAMS.pshJambi,
@@ -830,51 +843,45 @@ import {
   pushRemotePricing,
   type RemotePricingData,
 } from "./pricing-api";
+import {
+  COMPONENT_FIELD_RULES,
+  INVERTER_FIELD_RULES,
+  SETTING_FIELD_RULES,
+  buildFallbackRecord,
+} from "./pricing-fields";
 
-/** Convert remote flat data to typed ComponentPrices */
+/**
+ * Convert remote flat data to typed ComponentPrices.
+ * Validitas field = src/lib/pricing-fields.ts (satu sumber bersama
+ * katalog PDF & Server Component). Dua perbaikan vs `Number(v) || default`:
+ * - nilai 0 yang sah (min: 0) tidak lagi diganti default;
+ * - nilai NEGATIF tidak lagi lolos begitu saja (dulu -5 "truthy" ikut
+ *   dipakai; kini jatuh ke default).
+ */
 function remoteToComponentPrices(d: RemotePricingData): ComponentPrices {
-  return {
-    panelWattage: Number(d.panelWattage) || defaultComponentPrices.panelWattage,
-    panelPerUnit: Number(d.panelPerUnit) || defaultComponentPrices.panelPerUnit,
-    mountingPerPanel: Number(d.mountingPerPanel) || defaultComponentPrices.mountingPerPanel,
-    carportPerKwp: Number(d.carportPerKwp) || defaultComponentPrices.carportPerKwp,
-    bosPerPanel: Number(d.bosPerPanel) || defaultComponentPrices.bosPerPanel,
-    spdGroundingPerSystem: Number(d.spdGroundingPerSystem) || defaultComponentPrices.spdGroundingPerSystem,
-    laborPerPanel: Number(d.laborPerPanel) || defaultComponentPrices.laborPerPanel,
-    laborInverterPerUnit: Number(d.laborInverterPerUnit) || defaultComponentPrices.laborInverterPerUnit,
-    laborBatteryPerKwh: Number(d.laborBatteryPerKwh) || defaultComponentPrices.laborBatteryPerKwh,
-    batteryPerKwh: Number(d.batteryPerKwh) || defaultComponentPrices.batteryPerKwh,
-    bosBatteryPerKwh: Number(d.bosBatteryPerKwh) || defaultComponentPrices.bosBatteryPerKwh,
-    surveyDesignFee: Number(d.surveyDesignFee) || defaultComponentPrices.surveyDesignFee,
-    commissioningFee: Number(d.commissioningFee) || defaultComponentPrices.commissioningFee,
-    logisticsPerPanel: Number(d.logisticsPerPanel) || defaultComponentPrices.logisticsPerPanel,
-    monitoringBasic: Number(d.monitoringBasic) || defaultComponentPrices.monitoringBasic,
-    monitoringStandard: Number(d.monitoringStandard) || defaultComponentPrices.monitoringStandard,
-    monitoringIndustrial: Number(d.monitoringIndustrial) || defaultComponentPrices.monitoringIndustrial,
-  };
+  return buildFallbackRecord(
+    d as unknown as Record<string, unknown>,
+    COMPONENT_FIELD_RULES,
+    defaultComponentPrices
+  );
 }
 
 /** Convert remote flat data to typed InverterPrices */
 function remoteToInverterPrices(d: RemotePricingData): InverterPrices {
-  return {
-    inv3k6: Number(d.inv3k6) || defaultInverterPrices.inv3k6,
-    inv6k: Number(d.inv6k) || defaultInverterPrices.inv6k,
-    inv8k: Number(d.inv8k) || defaultInverterPrices.inv8k,
-    inv10k: Number(d.inv10k) || defaultInverterPrices.inv10k,
-    inv3p10k: Number(d.inv3p10k) || defaultInverterPrices.inv3p10k,
-    inv3p15k: Number(d.inv3p15k) || defaultInverterPrices.inv3p15k,
-    inv3p20k: Number(d.inv3p20k) || defaultInverterPrices.inv3p20k,
-  };
+  return buildFallbackRecord(
+    d as unknown as Record<string, unknown>,
+    INVERTER_FIELD_RULES,
+    defaultInverterPrices
+  );
 }
 
 /** Convert remote flat data to typed PricingSettings */
 function remoteToSettings(d: RemotePricingData): PricingSettings {
-  return {
-    marginPct: Number(d.marginPct) || defaultSettings.marginPct,
-    ppnPct: Number(d.ppnPct) || defaultSettings.ppnPct,
-    pshHours: Number(d.pshHours) || defaultSettings.pshHours,
-    efficiency: Number(d.efficiency) || defaultSettings.efficiency,
-  };
+  return buildFallbackRecord(
+    d as unknown as Record<string, unknown>,
+    SETTING_FIELD_RULES,
+    defaultSettings
+  );
 }
 
 /**
