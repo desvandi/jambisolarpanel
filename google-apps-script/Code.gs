@@ -1041,7 +1041,7 @@ function applyRentalMonthlyRule36() {
     if (pkgs && cashRow) {
       sheet.getRange(buyRow, 2).setFormula('=Packages!$L$' + cashRow);
       sheet.getRange(buyRow, 3).setValue(
-        'HPP paket sewa ' + tier + ' (mengikuti harga final paket cash ' + cashKey + ' — aturan owner 2026-12-17');
+        'HPP paket sewa ' + tier + ' (mengikuti harga final paket cash ' + cashKey + ' — aturan owner 2026-12-17)');
       notes.push(tier + ': rentBuyHpp = Packages!L' + cashRow + ' (' + cashKey + ').');
     } else {
       notes.push(tier + ': baris paket cash ' + cashKey + ' tidak ditemukan — rentBuyHpp dibiarkan.');
@@ -1486,11 +1486,11 @@ function writePackageRow(sheet, r, p) {
   var mKey = (p[5] === 'jasa' || p[5] === 'rental-monthly') ? 'jasaMarginPct' : 'marginPct';
   var pKey = (p[5] === 'jasa' || p[5] === 'rental-monthly') ? 'jasaPpnPct' : 'ppnPct';
   sheet.getRange(r, 6).setFormula(       // F: margin %
-    '=IFERROR(VLOOKUP("' + mKey + '",Pricing!$A:$B,2,0))');
+    '=IFERROR(VLOOKUP("' + mKey + '",Pricing!$A:$B,2,0),0)');
   sheet.getRange(r, 7).setFormula(       // G: subtotal + margin
     '=IF($E' + r + '>0,ROUND($E' + r + '*(1+$F' + r + '/100)),"")');
   sheet.getRange(r, 8).setFormula(       // H: PPN %
-    '=IFERROR(VLOOKUP("' + pKey + '",Pricing!$A:$B,2,0))');
+    '=IFERROR(VLOOKUP("' + pKey + '",Pricing!$A:$B,2,0),0)');
 
   // I: Harga Auto
   if (p[5] === 'rental-annual') {
