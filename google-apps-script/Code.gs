@@ -1,7 +1,40 @@
 /**
  * ================================================================
- *   JMSE PRICING API v2.3.1 — Google Apps Script Backend
+ *   JMSE PRICING API v2.4.0 — Google Apps Script Backend
  *   PT. Jaya Mandiri Smart Energy — jambisolarpanel.vercel.app
+ *
+ *   APA BARU DI v2.4 (sinkronisasi revisi harga + keandalan tulis):
+ *   - API KEY TIDAK LAGI DI-HARDCODE DI SOURCE. Key dibaca dari
+ *     Script Properties (nama: PRICING_API_KEY). Jalankan SEKALI
+ *     dari editor: setupApiKey('key-anda') SEBELUM deploy versi ini.
+ *     Alasan: repositori bersifat publik — key default lama yang
+ *     tertanam di source terhitung terekspos dan wajib dirotasi.
+ *   - doGet: sel KOSONG / non-numerik di tab Pricing TIDAK lagi
+ *     diteruskan sebagai 0 (dulu Number(v) || 0). Nilai 0 yang sah
+ *     tetap dikirim sebagai 0; sel kosong dihilangkan sehingga
+ *     konsumen fail-closed (katalog PDF) MENOLAK generasi, bukan
+ *     diam-diam menghitung dengan komponen gratis.
+ *   - doPost: validasi penuh sebelum menulis (tipe angka berhingga
+ *     + batas kewajaran per kelas field), LockService untuk
+ *     mencegah race condition tulis bersamaan, dan JEJAK AUDIT ke
+ *     tab tersembunyi _AuditLog (waktu, aktor, sumber, old -> new).
+ *     Payload invalid ditolak UTUH (tidak ada tulis parsial).
+ *   - doPost menerima metadata aktor via JSON body (field `actor`
+ *     dan `source`) — Apps Script tidak bisa membaca header kustom;
+ *     Next.js /api/pricing menyematkannya secara otomatis.
+ *   - DEFAULT_PRICING diperbarui ke snapshot revisi harga owner
+ *     Des 2026 (panel 650 Wp Rp2,3jt; baterai Rp2,5jt/kWh; margin
+ *     25%; PPN 11%) — hanya untuk pembuatan sheet BARU.
+ *
+ *   MIGRASI v2.3.x -> v2.4 (wajib berurutan, lihat docs/deployment):
+ *   1. Backup Code.gs produksi lama (salin dari editor).
+ *   2. Jalankan setupApiKey('<key>') di editor (simpan ke Script
+ *      Properties). Rotasi key karena nilai default lama pernah
+ *      tertanam di repo publik.
+ *   3. Perbarui GOOGLE_SCRIPT_API_KEY di Vercel dengan key baru.
+ *   4. Paste Code.gs v2.4 -> Deploy -> Manage deployments -> Edit
+ *      -> Version: New version (URL Web App TIDAK berubah).
+ *   5. Smoke test GET (key benar & key salah).
  *
  *   APA BARU DI v2.3 (aturan harga sewa + sinkron BOM pompa):
  *   - ATURAN HARGA SEWA BARU (keputusan owner, 17 Des 2026):
@@ -68,10 +101,15 @@
  *
  *   CARA UPGRADE DARI VERSI LAMA (penting, ± 5 menit):
  *   1. Buka Spreadsheet -> Extensions -> Apps Script.
- *   2. DI FILE LAMA, catat nilai API_KEY Anda (const API_KEY = '...').
+ *   2. DI FILE LAMA, catat nilai API key Anda (mulai v2.4 key tidak
+ *      lagi berada di source; bila file lama masih memakai const
+ *      API_KEY = '...', catat nilainya — ATAU putuskan rotasi key
+ *      baru karena nilai default lama pernah tertanam di repo publik).
  *   3. Hapus semua isi Code.gs, paste file ini.
- *   4. GANTI baris const API_KEY di bawah dengan key LAMA Anda
- *      (harus sama dengan GOOGLE_SCRIPT_API_KEY di Vercel).
+ *   4. Jalankan SEKALI dari editor: setupApiKey('<key Anda — lama
+ *      atau hasil rotasi>') -> key tersimpan di Script Properties.
+ *      Pastikan nilai yang sama dipakai sebagai env
+ *      GOOGLE_SCRIPT_API_KEY di Vercel (update + redeploy bila rotasi).
  *   5. Simpan (Ctrl+S). Jalankan fungsi setup di bawah (pilih di
  *      dropdown fungsi -> klik Run -> authorize):
  *      - BELUM pernah setup sebelumnya -> jalankan "setupPackages"
@@ -119,38 +157,83 @@
 
 // ==================== CONFIG ====================
 
-// GANTI dengan key lama Anda! Harus sama dengan GOOGLE_SCRIPT_API_KEY di Vercel.
-const API_KEY = 'jmse-2026-solar-change-this-key';
+// API key disimpan di Script Properties (BUKAN di source code — repo
+// publik). Nama property: PRICING_API_KEY. Set SEKALI via editor:
+//   setupApiKey('key-rahasia-minimal-8-karakter')
+// Nilai HARUS sama dengan env GOOGLE_SCRIPT_API_KEY di Vercel.
+var API_KEY_PROPERTY = 'PRICING_API_KEY';
+
+/** Baca API key dari Script Properties (null bila belum diset). */
+function getApiKey() {
+  try {
+    return PropertiesService.getScriptProperties().getProperty(API_KEY_PROPERTY);
+  } catch (err) {
+    Logger.log('Gagal membaca Script Properties: ' + err);
+    return null;
+  }
+}
+
+/**
+ * Set API key ke Script Properties. Jalankan SEKALI dari editor Apps
+ * Script sebelum deploy v2.4. Setelah itu key tidak pernah muncul di
+ * source code / log. Ganti key = jalankan ulang fungsi ini + update
+ * env GOOGLE_SCRIPT_API_KEY di Vercel + redeploy.
+ */
+function setupApiKey(newKey) {
+  if (!newKey || typeof newKey !== 'string' || newKey.trim().length < 8) {
+    throw new Error('API key wajib string minimal 8 karakter.');
+  }
+  PropertiesService.getScriptProperties().setProperty(API_KEY_PROPERTY, newKey.trim());
+  Logger.log('API key tersimpan di Script Properties: ' + API_KEY_PROPERTY);
+}
+
+/** Validasi key request; kembalikan response error bila gagal. */
+function checkApiKey(e) {
+  var apiKey = getApiKey();
+  if (!apiKey) {
+    return jsonResponse({
+      error: 'API key belum dikonfigurasi. Jalankan setupApiKey(key) sekali dari editor Apps Script (lihat docs/deployment di repo).',
+      code: 'api_key_not_configured'
+    });
+  }
+  if (e.parameter.key !== apiKey) {
+    return jsonResponse({ error: 'API key tidak valid' });
+  }
+  return null; // lolos
+}
 
 // Default pricing data (hanya dipakai initializeSheet untuk sheet baru)
 const DEFAULT_PRICING = {
-  // Snapshot harga produksi 2026-12-09 (dipakai untuk sheet BARU;
-  // sheet lama TIDAK tersentuh — ensurePricingKeys hanya menambah key baru).
-  panelWattage: 710,
-  panelPerUnit: 3500000,
-  mountingPerPanel: 520000,
+  // Snapshot REVISED pricing (revisi harga owner Des 2026 — workbook
+  // Competitive Pricing): panel LONGi 650 Wp Rp2,3jt/unit, baterai
+  // LiFePO4 Rp2,5jt/kWh, margin 25%, PPN 11%. Komponen lain = nilai
+  // live produksi per 2026-12-20. Sheet produksi LAMA TIDAK tersentuh
+  // (ensurePricingKeys hanya menambah key baru, tidak menimpa nilai).
+  panelWattage: 650,
+  panelPerUnit: 2300000,
+  mountingPerPanel: 150000,
   carportPerKwp: 9000000,
-  bosPerPanel: 900000,
-  spdGroundingPerSystem: 1500000,
-  laborPerPanel: 600000,
-  laborInverterPerUnit: 1500000,
+  bosPerPanel: 100000,
+  spdGroundingPerSystem: 1200000,
+  laborPerPanel: 300000,
+  laborInverterPerUnit: 500000,
   laborBatteryPerKwh: 250000,
   batteryPerKwh: 2500000,
   bosBatteryPerKwh: 350000,
   surveyDesignFee: 1500000,
   commissioningFee: 1000000,
   logisticsPerPanel: 200000,
-  monitoringBasic: 3000000,
-  monitoringStandard: 8000000,
-  monitoringIndustrial: 25000000,
-  inv3k6: 7000000,
-  inv6k: 12000000,
-  inv8k: 16000000,
-  inv10k: 18000000,
+  monitoringBasic: 1500000,
+  monitoringStandard: 4000000,
+  monitoringIndustrial: 8000000,
+  inv3k6: 4920000,
+  inv6k: 6600000,
+  inv8k: 10373000,
+  inv10k: 19361000,
   inv3p10k: 26000000,
   inv3p15k: 38000000,
   inv3p20k: 52000000,
-  marginPct: 35,
+  marginPct: 25,
   ppnPct: 11,
   pshHours: 3.75,
   efficiency: 0.98,
@@ -958,7 +1041,7 @@ function applyRentalMonthlyRule36() {
     if (pkgs && cashRow) {
       sheet.getRange(buyRow, 2).setFormula('=Packages!$L$' + cashRow);
       sheet.getRange(buyRow, 3).setValue(
-        'HPP paket sewa ' + tier + ' (mengikuti harga final paket cash ' + cashKey + ' — aturan owner 2026-12-17)');
+        'HPP paket sewa ' + tier + ' (mengikuti harga final paket cash ' + cashKey + ' — aturan owner 2026-12-17');
       notes.push(tier + ': rentBuyHpp = Packages!L' + cashRow + ' (' + cashKey + ').');
     } else {
       notes.push(tier + ': baris paket cash ' + cashKey + ' tidak ditemukan — rentBuyHpp dibiarkan.');
@@ -1403,11 +1486,11 @@ function writePackageRow(sheet, r, p) {
   var mKey = (p[5] === 'jasa' || p[5] === 'rental-monthly') ? 'jasaMarginPct' : 'marginPct';
   var pKey = (p[5] === 'jasa' || p[5] === 'rental-monthly') ? 'jasaPpnPct' : 'ppnPct';
   sheet.getRange(r, 6).setFormula(       // F: margin %
-    '=IFERROR(VLOOKUP("' + mKey + '",Pricing!$A:$B,2,0),0)');
+    '=IFERROR(VLOOKUP("' + mKey + '",Pricing!$A:$B,2,0))');
   sheet.getRange(r, 7).setFormula(       // G: subtotal + margin
     '=IF($E' + r + '>0,ROUND($E' + r + '*(1+$F' + r + '/100)),"")');
   sheet.getRange(r, 8).setFormula(       // H: PPN %
-    '=IFERROR(VLOOKUP("' + pKey + '",Pricing!$A:$B,2,0),0)');
+    '=IFERROR(VLOOKUP("' + pKey + '",Pricing!$A:$B,2,0))');
 
   // I: Harga Auto
   if (p[5] === 'rental-annual') {
@@ -1467,10 +1550,8 @@ function writeCapacityCells(sheet, r) {
  */
 function doGet(e) {
   try {
-    var key = e.parameter.key;
-    if (key !== API_KEY) {
-      return jsonResponse({ error: 'API key tidak valid' });
-    }
+    var keyError = checkApiKey(e);
+    if (keyError) return keyError;
 
     var sheet = getSheet('Pricing');
     var data = sheet.getDataRange().getValues();
@@ -1479,7 +1560,23 @@ function doGet(e) {
       var k = String(data[i][0]).trim();
       if (k && !k.startsWith('_')) {
         var v = data[i][1];
-        pricing[k] = (typeof v === 'number') ? v : (Number(v) || 0);
+        if (typeof v === 'number' && isFinite(v)) {
+          // Angka valid — nilai 0 yang sah tetap dikirim sebagai 0
+          // (konsumen membedakan "0 sah" vs "hilang" via metadata field).
+          pricing[k] = v;
+        } else if (typeof v === 'string' && v.trim() !== '') {
+          var n = Number(v.trim());
+          if (isFinite(n)) {
+            // String numerik (hasil paste manual di Sheets) dikonversi.
+            pricing[k] = n;
+          }
+          // String non-numerik TIDAK diteruskan.
+        }
+        // Sel KOSONG / null / error formula TIDAK diteruskan — dulu
+        // diam-diam menjadi 0 (Number('') || 0) sehingga komponen wajib
+        // yang belum diisi dianggap gratis. Konsumen fail-closed
+        // (katalog PDF) kini menolak field hilang; halaman publik
+        // memakai fallback default statis.
       }
     }
 
@@ -1586,54 +1683,214 @@ function readPackageCapacities() {
   }
 }
 
+/*
+ * Batas validasi sisi TULIS (doPost) — kewajaran per kelas field.
+ * Konsumen baca (Next.js) memvalidasi ulang dengan semantik min di
+ * src/lib/pricing-fields.ts; batas di sini MELINDUNGI SPREADSHEET
+ * dari nilai tak masuk akal sebelum sempat tertulis.
+ */
+var WRITE_RULES = {
+  // Persentase: 0..100 (margin 0 = jual seharga HPP, sah).
+  marginPct: { min: 0, max: 100 },
+  ppnPct: { min: 0, max: 100 },
+  rentalAnnualDiscountPct: { min: 0, max: 100 },
+  jasaMarginPct: { min: 0, max: 100 },
+  jasaPpnPct: { min: 0, max: 100 },
+  // Fraksi efisiensi: 0..1.
+  efficiency: { min: 0, max: 1 },
+  // Peak sun hours: 0..12 jam.
+  pshHours: { min: 0, max: 12 },
+  // Wattase panel: 1..2000 Wp.
+  panelWattage: { min: 1, max: 2000 }
+};
+
+/** Semua field tanpa aturan khusus = harga rupiah: 0..Rp50 miliar. */
+var DEFAULT_PRICE_RULE = { min: 0, max: 50e9 };
+
+function writeRuleFor(key) {
+  return WRITE_RULES[key] || DEFAULT_PRICE_RULE;
+}
+
+/** Nama tab jejak audit (awalan _ -> otomatis dilewati doGet). */
+var AUDIT_SHEET_NAME = '_AuditLog';
+
+/**
+ * Tambah satu baris jejak audit. Gagal mencatat TIDAK membatalkan
+ * penulisan harga (log di Logger saja) — ketersediaan tetap diutamakan.
+ * Baris: [Waktu ISO, Aktor, Sumber, Perubahan JSON, Jumlah field]
+ */
+function appendAuditLog(changes, actor, source) {
+  try {
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    var sheet = ss.getSheetByName(AUDIT_SHEET_NAME);
+    if (!sheet) {
+      sheet = ss.insertSheet(AUDIT_SHEET_NAME);
+      sheet.getRange(1, 1, 1, 5).setValues([
+        ['Waktu (ISO)', 'Aktor', 'Sumber', 'Perubahan (key, dari, ke)', 'Jumlah field']
+      ]);
+      sheet.hideSheet();
+    }
+    sheet.appendRow([
+      new Date().toISOString(),
+      actor,
+      source,
+      JSON.stringify(changes),
+      changes.length
+    ]);
+  } catch (err) {
+    Logger.log('Audit log gagal dicatat: ' + err);
+  }
+}
+
+/** Metadata non-harga yang boleh menyertai body { data: {...} }. */
+var BODY_METADATA_KEYS = { actor: true, source: true };
+
 /**
  * POST handler — menyimpan harga KOMPONEN ke tab Pricing
  * (dipakai halaman /kalibrasi-harga; tidak menyentuh tab Packages).
+ *
+ * Body: { data: { key: angka, ... }, actor?: string, source?: string }
+ * (bentuk flat { key: angka } tetang diterima demi kompatibilitas;
+ * metadata aktor hanya dibaca dari level atas body).
+ *
+ * Jaminan v2.4:
+ * - Validasi seluruh payload SEBELUM menulis; payload invalid ditolak
+ *   utuh ({ success: false, error, invalid }) — tidak ada tulis parsial.
+ * - LockService skrip (timeout 30 dtk) mencegah dua permintaan tulis
+ *   bersamaan saling menimpa (race condition).
+ * - Setiap penulisan tercatat di tab _AuditLog (waktu, aktor, sumber,
+ *   nilai lama -> baru).
  */
 function doPost(e) {
+  var lock = LockService.getScriptLock();
   try {
-    var key = e.parameter.key;
-    if (key !== API_KEY) {
-      return jsonResponse({ error: 'API key tidak valid' });
+    var keyError = checkApiKey(e);
+    if (keyError) return keyError;
+
+    if (!e.postData || !e.postData.contents) {
+      return jsonResponse({ success: false, error: 'Body permintaan kosong.' });
+    }
+    var body;
+    try {
+      body = JSON.parse(e.postData.contents);
+    } catch (parseErr) {
+      return jsonResponse({ success: false, error: 'Body bukan JSON valid: ' + parseErr });
+    }
+    if (!body || typeof body !== 'object') {
+      return jsonResponse({ success: false, error: 'Body harus objek JSON.' });
     }
 
-    var body = JSON.parse(e.postData.contents);
-    var pricingData = body.data || body;
+    var actor = String(body.actor || 'tidak diketahui').slice(0, 100);
+    var source = String(body.source || '').slice(0, 100);
 
-    var sheet = getSheet('Pricing');
-    var existing = sheet.getDataRange().getValues();
-    var keyToRow = {};
-    for (var i = 1; i < existing.length; i++) {
-      var k = String(existing[i][0]).trim();
-      if (k) keyToRow[k] = i + 1;
+    var pricingData = (body.data && typeof body.data === 'object')
+      ? body.data
+      : body;
+
+    // --- Validasi penuh SEBELUM menulis (atomic: tolak utuh) ---
+    var keys = [];
+    for (var kk in pricingData) {
+      if (Object.prototype.hasOwnProperty.call(pricingData, kk)) keys.push(kk);
+    }
+    if (keys.length === 0) {
+      return jsonResponse({ success: false, error: 'Tidak ada field harga pada payload.' });
     }
 
-    var keys = Object.keys(pricingData);
-    for (var j = 0; j < keys.length; j++) {
-      var k2 = keys[j];
-      if (k2.startsWith('_')) continue;
-      var val = pricingData[k2];
-      if (keyToRow[k2]) {
-        sheet.getRange(keyToRow[k2], 2).setValue(val);
+    var invalid = [];
+    for (var vI = 0; vI < keys.length; vI++) {
+      var kCheck = keys[vI];
+      if (kCheck.startsWith('_') || BODY_METADATA_KEYS[kCheck]) continue; // metadata level atas body flat
+      if (typeof kCheck !== 'string' || kCheck.trim() === '' || kCheck.indexOf(' ') >= 0) {
+        invalid.push(kCheck + ' (key)');
+        continue;
+      }
+      var raw = pricingData[kCheck];
+      var num;
+      if (typeof raw === 'number') {
+        num = raw;
+      } else if (typeof raw === 'string' && raw.trim() !== '') {
+        num = Number(raw.trim());
       } else {
-        var nextRow = existing.length + 1;
-        sheet.getRange(nextRow, 1).setValue(k2);
-        sheet.getRange(nextRow, 2).setValue(val);
-        sheet.getRange(nextRow, 3).setValue(LABELS[k2] || k2);
-        sheet.getRange(nextRow, 4).setValue(CATEGORIES[k2] || 'Lainnya');
-        existing.push([k2, val]);
+        num = NaN; // null / boolean / objek / undefined / string kosong
+      }
+      if (!isFinite(num)) {
+        invalid.push(kCheck + ' (bukan angka berhingga)');
+        continue;
+      }
+      var rule = writeRuleFor(kCheck);
+      if (num < rule.min || num > rule.max) {
+        invalid.push(kCheck + ' (' + num + ' di luar batas ' + rule.min + '..' + rule.max + ')');
       }
     }
+    if (invalid.length > 0) {
+      return jsonResponse({
+        success: false,
+        error: 'Payload ditolak — ' + invalid.length + ' field tidak valid. Tidak ada nilai yang ditulis.',
+        invalid: invalid
+      });
+    }
 
-    return jsonResponse({ success: true, updatedAt: new Date().toISOString() });
+    // --- Tulis dalam lock (anti race condition) ---
+    lock.waitLock(30000);
+    try {
+      var sheet = getSheet('Pricing');
+      var existing = sheet.getDataRange().getValues();
+      var keyToRow = {};
+      for (var i = 1; i < existing.length; i++) {
+        var k = String(existing[i][0]).trim();
+        if (k) keyToRow[k] = i + 1;
+      }
+
+      var changes = [];
+      var nextRow = existing.length + 1;
+      for (var j = 0; j < keys.length; j++) {
+        var k2 = keys[j];
+        if (k2.startsWith('_') || BODY_METADATA_KEYS[k2]) continue;
+        var val = Number(pricingData[k2]);
+        if (keyToRow[k2]) {
+          var rowIdx = keyToRow[k2];
+          var oldVal = existing[rowIdx - 1][1];
+          if (oldVal !== val) {
+            changes.push({ k: k2, from: oldVal, to: val });
+          }
+          sheet.getRange(rowIdx, 2).setValue(val);
+        } else {
+          sheet.getRange(nextRow, 1).setValue(k2);
+          sheet.getRange(nextRow, 2).setValue(val);
+          sheet.getRange(nextRow, 3).setValue(LABELS[k2] || k2);
+          sheet.getRange(nextRow, 4).setValue(CATEGORIES[k2] || 'Lainnya');
+          changes.push({ k: k2, from: null, to: val });
+          nextRow++;
+        }
+      }
+
+      // Jejak audit hanya bila benar-benar ada perubahan nilai.
+      if (changes.length > 0) {
+        appendAuditLog(changes, actor, source);
+      }
+
+      return jsonResponse({
+        success: true,
+        changes: changes.length,
+        updatedAt: new Date().toISOString()
+      });
+    } finally {
+      lock.releaseLock();
+    }
   } catch (err) {
+    try { lock.releaseLock(); } catch (ignore) {}
     return jsonResponse({ error: err.toString() });
   }
 }
 
 /** Test manual: jalankan dari editor untuk melihat respons GET. */
 function testGet() {
-  var result = doGet({ parameter: { key: API_KEY } });
+  var key = getApiKey();
+  if (!key) {
+    Logger.log('PRASYARAT: jalankan setupApiKey(key) dulu.');
+    return;
+  }
+  var result = doGet({ parameter: { key: key } });
   Logger.log('GET response: ' + result.getContent());
 }
 
