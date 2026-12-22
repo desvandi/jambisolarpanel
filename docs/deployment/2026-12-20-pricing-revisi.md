@@ -107,8 +107,11 @@ berbeda (mis. karena Harga Manual diisi / BOM diubah).
 Salah satu dari:
 - **Opsi A (disarankan):** paste tab Pricing/BOM/Packages dari workbook
   revisi "Competitive Pricing" ke spreadsheet master (nilai workbook final).
-- **Opsi B:** buka `/kalibrasi-harga`, ubah `panelPerUnit` → 2.300.000,
-  `batteryPerKwh` → 2.500.000, `marginPct` → 25, simpan (PPN biarkan 11).
+- **Opsi B (CLI):** POST ke `/api/pricing` dengan Basic Auth (halaman
+  `/kalibrasi-harga` sudah dihapus Des 2026):
+  `curl -u admin:$ADMIN_PASSWORD -H "Content-Type: application/json" \
+     -d '{"data":{"panelPerUnit":2300000,"batteryPerKwh":2500000,"marginPct":25}}' \
+     https://jambisolarpanel.vercel.app/api/pricing`
   Rumus tab Packages menghitung ulang harga final otomatis.
 - Verifikasi tab Packages: kolom HARGA FINAL sesuai tabel referensi di atas.
 
@@ -158,7 +161,9 @@ KOMPROMI, bukan "cadangan aman".
    masih v2.3.1); key lama = kredensial terekspos. Setelah kembali ke v2.4,
    pulihkan env ke key baru (Script Properties tetap menyimpan key baru —
    rotasi ulang hanya perlu bila key baru ikut tercuri).
-3. **Spreadsheet** — nilai Pricing dapat dikembalikan via `/kalibrasi-harga`;
-   nilai lama tercatat di `_AuditLog` (selama v2.4 aktif saat penulisan).
+3. **Spreadsheet** — nilai Pricing dapat dikembalikan dengan menyalin ulang
+   nilai lama dari `_AuditLog` / backup workbook, atau via POST `/api/pricing`
+   (Basic Auth); nilai lama tercatat di `_AuditLog` (selama v2.4 aktif saat
+   penulisan).
 4. Setelah episode rollback apa pun: verifikasi ulang tab Pricing vs
    workbook revisi sebelum menyatakan pulih.
