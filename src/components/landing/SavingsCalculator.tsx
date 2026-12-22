@@ -14,7 +14,6 @@ import {
   ChevronUp,
 } from "lucide-react";
 import { useEffect } from "react";
-import { clearAllPricing } from "@/lib/pricing";
 import { SavingsProjection } from "@/components/landing/SavingsProjection";
 import {
   SELF_CONSUMPTION_PROFILES,
@@ -34,7 +33,6 @@ import {
   defaultInverterPrices,
   defaultSettings,
   loadRemotePricing,
-  saveRemotePricing,
   saveComponentPrices,
   saveInverterPrices,
   saveSettings,
@@ -197,7 +195,8 @@ export function SavingsCalculator() {
         console.warn("[SavingsCalculator] Remote pricing unavailable:", err);
       }
 
-      // Priority 2: localStorage (kalibrasi-harga data on this device)
+      // Priority 2: localStorage (cache offline harga di perangkat ini —
+      // ditulis sinkronisasi remote, bukan UI admin yang sudah dihapus)
       try {
         const allPkgs = applyCorePriceOverrides(
           calculatePackages(), // reads from localStorage
@@ -238,28 +237,6 @@ export function SavingsCalculator() {
       setAnalysis(computeWithPackages(bill, rec, pkgs, selfRate));
     }
   }, [bill, selfRate]);
-
-  // Recompute when pricing settings change (from kalibrasi-harga "Simpan")
-  useEffect(() => {
-    const handler = () => {
-      try {
-        const allPkgs = applyCorePriceOverrides(
-          calculatePackages(), // reads from localStorage
-          loadPackagePricesCache()
-        );
-        if (!allPkgs || allPkgs.length === 0) return;
-        const rec = recommendPackage(billRef.current, allPkgs) || allPkgs[0];
-        if (!rec || !isFinite(rec.kWp) || rec.kWp <= 0) return;
-        packagesRef.current = allPkgs;
-        setAnalysis(computeWithPackages(billRef.current, rec, allPkgs, selfRateRef.current));
-        setPricingSource("local");
-      } catch (err) {
-        console.error("[SavingsCalculator] Pricing update failed:", err);
-      }
-    };
-    window.addEventListener("jmse-pricing-updated", handler);
-    return () => window.removeEventListener("jmse-pricing-updated", handler);
-  }, []);
 
   // Recompute when bill changes
   const handleBillChange = useCallback((value: number) => {
@@ -334,7 +311,7 @@ export function SavingsCalculator() {
             {pricingSource === "local" && (
               <div className="mb-4 p-3 rounded-xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800/30">
                 <p className="text-xs text-amber-700 dark:text-amber-300 text-center">
-                  Menggunakan harga custom dari Kalibrasi Harga (device ini)
+                  Menggunakan cache harga offline (perangkat ini)
                 </p>
               </div>
             )}
