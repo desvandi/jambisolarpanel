@@ -1,6 +1,6 @@
 /* ============================================================
    PRICING MODULE v4 — PT. Jaya Mandiri Smart Energy
-   Shared pricing logic for ProductSection & Kalibrasi Harga
+   Shared pricing logic for ProductSection & kalkulator publik
 
    Update: 20 Des 2026 (revisi harga owner — Competitive Pricing)
    - Margin default: 25% (dari 35%) | PPN 11% tetap
@@ -186,17 +186,6 @@ export const inverterDisplayNames: Record<keyof InverterPrices, string> = {
   inv3p10k: "Inverter Hybrid 10.000W 3-Fase",
   inv3p15k: "Inverter Hybrid 15.000W 3-Fase",
   inv3p20k: "Inverter Hybrid 20.000W 3-Fase",
-};
-
-// Inverter metadata for kalibrasi detail
-export const inverterMeta: Record<keyof InverterPrices, { capacity: number; phase: string; type: string; brand: string }> = {
-  inv3k6: { capacity: 3.6, phase: "1-Fase", type: "Hybrid", brand: "Hybrid 1-Fase" },
-  inv6k: { capacity: 6.0, phase: "1-Fase", type: "Hybrid", brand: "Hybrid 1-Fase" },
-  inv8k: { capacity: 8.0, phase: "1-Fase", type: "Hybrid", brand: "Hybrid 1-Fase" },
-  inv10k: { capacity: 10.0, phase: "1-Fase", type: "Hybrid", brand: "Hybrid 1-Fase" },
-  inv3p10k: { capacity: 10.0, phase: "3-Fase", type: "Hybrid", brand: "Hybrid 3-Fase" },
-  inv3p15k: { capacity: 15.0, phase: "3-Fase", type: "Hybrid", brand: "Hybrid 3-Fase" },
-  inv3p20k: { capacity: 20.0, phase: "3-Fase", type: "Hybrid", brand: "Hybrid 3-Fase" },
 };
 
 // --- Package Definitions (no bundled batteries) ---
@@ -459,18 +448,6 @@ export function loadSettings(): PricingSettings {
     return { ...defaultSettings, ...parsed };
   } catch {
     return { ...defaultSettings };
-  }
-}
-
-export function clearAllPricing(): void {
-  if (typeof window !== "undefined") {
-    localStorage.removeItem(LS_COMPONENT);
-    localStorage.removeItem(LS_INVERTER);
-    localStorage.removeItem(LS_SETTINGS);
-    // Also clear v1 keys for cleanup
-    localStorage.removeItem("jmse_component_prices");
-    localStorage.removeItem("jmse_inverter_prices");
-    localStorage.removeItem("jmse_pricing_settings");
   }
 }
 
@@ -832,15 +809,10 @@ export function formatRpShort(num: number): string {
   return `Rp ${Math.round(num / 1000)}rb`;
 }
 
-export function parseRpToNumber(str: string): number {
-  return parseInt(str.replace(/\D/g, ""), 10) || 0;
-}
-
 // --- Remote Pricing (Google Sheets sync) ---
 
 import {
   fetchRemotePricingPayload,
-  pushRemotePricing,
   type RemotePricingData,
 } from "./pricing-api";
 import {
@@ -930,25 +902,4 @@ export async function loadRemotePricing(): Promise<{
   } catch {
     return null;
   }
-}
-
-/**
- * Push pricing to Google Sheets via API.
- * Client-side only — call from kalibrasi-harga "Simpan" handler.
- * Returns true on success.
- */
-export async function saveRemotePricing(
-  components: ComponentPrices,
-  inverters: InverterPrices,
-  settings: PricingSettings
-): Promise<boolean> {
-  const flat: Record<string, number> = {
-    ...components,
-    ...inverters,
-    marginPct: settings.marginPct,
-    ppnPct: settings.ppnPct,
-    pshHours: settings.pshHours,
-    efficiency: settings.efficiency,
-  };
-  return pushRemotePricing(flat);
 }
