@@ -74,7 +74,7 @@ export class PricingSourceError extends Error {
 // toNumber & semantik min (0 sah / tanpa min wajib > 0) kini menjadi
 // SATU SUMBER di src/lib/pricing-fields.ts — dipakai bersama oleh
 // pricing-source (katalog, fail-closed), server-pricing (halaman publik,
-// fallback default) dan pricing.ts (client kalibrasi).
+// fallback default) dan pricing.ts (client publik).
 
 /**
  * Ambil snapshot harga TERBARU langsung dari Apps Script (Google Sheets).

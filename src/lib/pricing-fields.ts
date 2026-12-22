@@ -6,7 +6,7 @@
    (terutama nilai 0 yang sah) TIDAK berbeda antar konsumen:
    - src/lib/server/pricing-source.ts (katalog PDF — fail-closed)
    - src/lib/server-pricing.ts (Server Component — fallback default)
-   - src/lib/pricing.ts (client /kalibrasi-harga — fallback default)
+   - src/lib/pricing.ts (fallback default client)
 
    Semantik minimum (mengikuti metadata field, bukan hardcode per file):
    - `min: 0`  -> nilai 0 SAH (mis. marginPct = 0, komisi = 0);

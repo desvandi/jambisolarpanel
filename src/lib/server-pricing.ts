@@ -103,7 +103,7 @@ export async function getServerPricing(): Promise<ServerPricing> {
     }
 
     // Validitas field = src/lib/pricing-fields.ts (satu sumber bersama
-    // katalog PDF & client kalibrasi); fallback = default statis pricing.ts.
+    // katalog PDF); fallback = default statis pricing.ts.
     const components = buildFallbackRecord(
       d,
       COMPONENT_FIELD_RULES,
