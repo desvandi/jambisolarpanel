@@ -1,4 +1,3 @@
-import { createHash } from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 
 const SCRIPT_URL = process.env.GOOGLE_SCRIPT_URL;
@@ -174,26 +173,25 @@ export async function GET() {
 }
 
 /**
- * Verifikasi bahwa request POST datang dari admin yang sudah
- * melewati Basic Auth /kalibrasi-harga. Dua jalur diterima:
- * 1. Cookie `admin_session` (httpOnly) yang diset proxy.ts saat
- *    Basic Auth halaman admin berhasil.
- * 2. Header Authorization: Basic dengan password = ADMIN_PASSWORD
- *    (untuk pemakaian CLI/integrasi manual).
+ * Verifikasi bahwa request POST datang dari admin: header
+ * Authorization: Basic dengan password = ADMIN_PASSWORD (untuk
+ * pemakaian CLI/integrasi manual).
  *
- * Tanpa ADMIN_PASSWORD di production, penulisan ditolak mentah —
- * konsisten dengan proteksi halaman /kalibrasi-harga di proxy.ts.
+ * Catatan (Des 2026): jalur cookie sesi admin (`admin_session`, dulunya
+ * diset proxy.ts saat login Basic Auth halaman /kalibrasi-harga) DIHAPUS
+ * bersama halaman tersebut (keputusan owner). Otorisasi tulis kini hanya
+ * via header Basic Auth.
+ *
+ * Tanpa ADMIN_PASSWORD di production, penulisan ditolak mentah.
  */
 function isAdminWriteRequest(request: NextRequest): boolean {
   const adminPassword = process.env.ADMIN_PASSWORD;
 
   if (!adminPassword) {
-    // Dev tanpa password: izinkan (paralel dengan perilaku proxy.ts).
-    // Production tanpa password: tolak.
+    // Dev tanpa password: izinkan. Production tanpa password: tolak.
     return process.env.NODE_ENV !== "production";
   }
 
-  // Jalur 1: Basic Auth header
   const authHeader = request.headers.get("authorization");
   if (authHeader?.startsWith("Basic ")) {
     try {
@@ -204,16 +202,11 @@ function isAdminWriteRequest(request: NextRequest): boolean {
         if (password === adminPassword) return true;
       }
     } catch {
-      // lanjut ke pengecekan cookie
+      // header rusak -> tidak otentik
     }
   }
 
-  // Jalur 2: cookie sesi admin dari /kalibrasi-harga
-  const expectedToken = createHash("sha256")
-    .update(adminPassword)
-    .digest("hex");
-  const sessionCookie = request.cookies.get("admin_session")?.value;
-  return sessionCookie === expectedToken;
+  return false;
 }
 
 /**
@@ -245,8 +238,8 @@ function basicAuthUsername(request: NextRequest): string | null {
 /**
  * Validasi bentuk body penulisan harga SEBELUM diteruskan ke Apps Script
  * (pertahanan lapis pertama; Apps Script memvalidasi batas kewajaran
- * lengkap di sisi tulis). Menerima bentuk "{ data: {...angka} }" (dipakai
- * halaman /kalibrasi-harga) maupun flat "{ key: angka }".
+ * lengkap di sisi tulis). Menerima bentuk "{ data: {...angka} }" maupun
+ * flat "{ key: angka }".
  */
 function validatePricingBody(
   body: unknown
@@ -287,7 +280,7 @@ export async function POST(request: NextRequest) {
   if (!isAdminWriteRequest(request)) {
     return NextResponse.json(
       {
-        error: "Tidak diizinkan. Penyimpanan harga hanya untuk admin — buka /kalibrasi-harga dan login terlebih dahulu.",
+        error: "Tidak diizinkan. Penyimpanan harga hanya untuk admin — kirim kredensial Basic Auth (ADMIN_PASSWORD).",
       },
       { status: 401, headers: noStore }
     );
@@ -329,7 +322,7 @@ export async function POST(request: NextRequest) {
   // pada bentuk { data: {...} } agar Code.gs versi lama (yang membaca
   // body flat apa adanya) tidak ikut menulis baris "actor" ke Sheets.
   const basicUser = basicAuthUsername(request);
-  const actor = basicUser ?? "admin-kalibrasi-harga";
+  const actor = basicUser ?? "admin-api";
   const outboundBody =
     body && typeof body === "object" && "data" in (body as Record<string, unknown>)
       ? { ...(body as Record<string, unknown>), actor, source: "jambisolarpanel/api/pricing" }
