@@ -96,26 +96,3 @@ export async function fetchRemotePricing(): Promise<RemotePricingData | null> {
     return null;
   }
 }
-
-/**
- * Push pricing data to Google Sheets via /api/pricing proxy.
- * Returns true on success, false on failure.
- */
-export async function pushRemotePricing(
-  data: Record<string, number>
-): Promise<boolean> {
-  try {
-    const res = await fetch(API_BASE, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ data }),
-      signal: AbortSignal.timeout(10000),
-    });
-    if (!res.ok) return false;
-
-    const json = await res.json();
-    return json.success === true;
-  } catch {
-    return false;
-  }
-}
