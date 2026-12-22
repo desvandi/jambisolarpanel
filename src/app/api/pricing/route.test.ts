@@ -8,7 +8,8 @@
    - POST: body tervalidasi (400 utk nilai non-numerik), metadata
      aktor (identitas yang DIKLAIM, via JSON body) diteruskan, error
      Apps Script -> bukan 200 (anti "sukses palsu"), auth admin tetap
-     ketat.
+     ketat (Basic Auth; jalur cookie sesi admin lama dihapus Des 2026
+     bersama halaman /kalibrasi-harga).
    - POST: SYARAT KEBERHASILAN = isAppsScriptSuccess(data). Seluruh
      kegagalan upstream — HTTP non-2xx, body null/primitive/JSON
      kosong/HTML/`{}`/`{success:false}`/`{error}`/array, network
@@ -18,7 +19,6 @@
 
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
-import { adminSessionToken } from "@/proxy";
 
 let GET: (typeof import("./route"))["GET"];
 let POST: (typeof import("./route"))["POST"];
@@ -168,13 +168,18 @@ describe("POST /api/pricing — auth & validasi", () => {
     expect(forwarded.data.panelPerUnit).toBe(2_300_000);
   });
 
-  it("Cookie sesi admin (httpOnly) juga diterima", async () => {
-    mockAppsScript(() => new Response(JSON.stringify({ success: true, changes: 0, updatedAt: "x" }), { status: 200 }));
-    const token = adminSessionToken("admin-pass-kuat");
+  it("Cookie sesi admin lama (mekanisme /kalibrasi-harga) TIDAK lagi diterima -> 401", async () => {
+    // Des 2026: halaman /kalibrasi-harga dihapus; cookie admin_session
+    // tidak lagi diset siapa pun. Token berformat benar pun (sha256
+    // ADMIN_PASSWORD) wajib ditolak — hanya Basic Auth yang berlaku.
+    const { createHash } = await import("node:crypto");
+    const legacyToken = createHash("sha256").update("admin-pass-kuat").digest("hex");
+    const fetchMock = mockAppsScript(() => new Response(JSON.stringify({ success: true, changes: 0, updatedAt: "x" }), { status: 200 }));
     const res = await POST(
-      postRequest({ data: { marginPct: 25 } }, { cookie: `admin_session=${token}` })
+      postRequest({ data: { marginPct: 25 } }, { cookie: `admin_session=${legacyToken}` })
     );
-    expect(res.status).toBe(200);
+    expect(res.status).toBe(401);
+    expect(fetchMock).not.toHaveBeenCalled(); // ditolak sebelum menyentuh Apps Script
   });
 
   it("Body dengan nilai non-numerik -> 400 + daftar field invalid (tidak diteruskan)", async () => {
@@ -229,7 +234,7 @@ describe("POST /api/pricing — auth & validasi", () => {
     expect((await res.json()).detail).toContain("API key");
   });
 
-  it("Sukses penulisan: response berisi success:true (kontrak kalibrasi-harga terjaga)", async () => {
+  it("Sukses penulisan: response berisi success:true (kontrak pemanggil POST terjaga)", async () => {
     mockAppsScript(() => new Response(JSON.stringify({ success: true, changes: 3, updatedAt: "x" }), { status: 200 }));
     const res = await POST(
       postRequest(
