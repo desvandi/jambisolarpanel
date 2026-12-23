@@ -20,6 +20,12 @@ import {
   type PackageCapacityOverrides,
 } from "./pricing";
 import type { PackagePriceOverrides } from "./package-prices";
+import {
+  COMPONENT_FIELD_RULES,
+  INVERTER_FIELD_RULES,
+  SETTING_FIELD_RULES,
+  buildFallbackRecord,
+} from "./pricing-fields";
 
 /** Seluruh data harga dari Spreadsheet (komponen + harga per paket). */
 export interface ServerPricing {
@@ -34,10 +40,15 @@ export interface ServerPricing {
 /** Cache ISR untuk fetch Apps Script (detik). */
 export const PRICING_REVALIDATE_SECONDS = 60;
 
-function num(v: unknown, fallback: number): number {
-  const n = Number(v);
-  return isFinite(n) && n > 0 ? n : fallback;
-}
+// Perubahan penting (revisi pricing Des 2026): pengganti num() lama yang
+// menolak nilai 0 (`n > 0`). Semantik kini SATU SUMBER di pricing-fields:
+// - field `min: 0` (marginPct, ppnPct, seluruh harga komponen) -> nilai 0
+//   SAH dan dipakai apa adanya (margin 0 = kontrak sistem yang sah);
+// - field tanpa min (panelWattage, inverter, pshHours, efficiency) -> wajib
+//   > 0, nilai 0/negatif/kosong jatuh ke default;
+// - sel kosong / non-numerik -> default (resilien, halaman tetap render).
+// Sebelumnya marginPct = 0 di Sheets diam-diam menjadi 35 di halaman
+// publik (katalog PDF sudah benar memakai 0) — inkonsistensi itu ditutup.
 
 /**
  * Ambil pricing dari Google Sheets untuk Server Component.
@@ -91,41 +102,28 @@ export async function getServerPricing(): Promise<ServerPricing> {
       }
     }
 
+    // Validitas field = src/lib/pricing-fields.ts (satu sumber bersama
+    // katalog PDF); fallback = default statis pricing.ts.
+    const components = buildFallbackRecord(
+      d,
+      COMPONENT_FIELD_RULES,
+      defaultComponentPrices
+    );
+    const inverters = buildFallbackRecord(
+      d,
+      INVERTER_FIELD_RULES,
+      defaultInverterPrices
+    );
+    const settings = buildFallbackRecord(
+      d,
+      SETTING_FIELD_RULES,
+      defaultSettings
+    );
+
     return {
-      components: {
-        panelWattage: num(d.panelWattage, defaultComponentPrices.panelWattage),
-        panelPerUnit: num(d.panelPerUnit, defaultComponentPrices.panelPerUnit),
-        mountingPerPanel: num(d.mountingPerPanel, defaultComponentPrices.mountingPerPanel),
-        carportPerKwp: num(d.carportPerKwp, defaultComponentPrices.carportPerKwp),
-        bosPerPanel: num(d.bosPerPanel, defaultComponentPrices.bosPerPanel),
-        spdGroundingPerSystem: num(d.spdGroundingPerSystem, defaultComponentPrices.spdGroundingPerSystem),
-        laborPerPanel: num(d.laborPerPanel, defaultComponentPrices.laborPerPanel),
-        laborInverterPerUnit: num(d.laborInverterPerUnit, defaultComponentPrices.laborInverterPerUnit),
-        laborBatteryPerKwh: num(d.laborBatteryPerKwh, defaultComponentPrices.laborBatteryPerKwh),
-        batteryPerKwh: num(d.batteryPerKwh, defaultComponentPrices.batteryPerKwh),
-        bosBatteryPerKwh: num(d.bosBatteryPerKwh, defaultComponentPrices.bosBatteryPerKwh),
-        surveyDesignFee: num(d.surveyDesignFee, defaultComponentPrices.surveyDesignFee),
-        commissioningFee: num(d.commissioningFee, defaultComponentPrices.commissioningFee),
-        logisticsPerPanel: num(d.logisticsPerPanel, defaultComponentPrices.logisticsPerPanel),
-        monitoringBasic: num(d.monitoringBasic, defaultComponentPrices.monitoringBasic),
-        monitoringStandard: num(d.monitoringStandard, defaultComponentPrices.monitoringStandard),
-        monitoringIndustrial: num(d.monitoringIndustrial, defaultComponentPrices.monitoringIndustrial),
-      },
-      inverters: {
-        inv3k6: num(d.inv3k6, defaultInverterPrices.inv3k6),
-        inv6k: num(d.inv6k, defaultInverterPrices.inv6k),
-        inv8k: num(d.inv8k, defaultInverterPrices.inv8k),
-        inv10k: num(d.inv10k, defaultInverterPrices.inv10k),
-        inv3p10k: num(d.inv3p10k, defaultInverterPrices.inv3p10k),
-        inv3p15k: num(d.inv3p15k, defaultInverterPrices.inv3p15k),
-        inv3p20k: num(d.inv3p20k, defaultInverterPrices.inv3p20k),
-      },
-      settings: {
-        marginPct: num(d.marginPct, defaultSettings.marginPct),
-        ppnPct: num(d.ppnPct, defaultSettings.ppnPct),
-        pshHours: num(d.pshHours, defaultSettings.pshHours),
-        efficiency: num(d.efficiency, defaultSettings.efficiency),
-      },
+      components,
+      inverters,
+      settings,
       packages,
       capacities,
     };

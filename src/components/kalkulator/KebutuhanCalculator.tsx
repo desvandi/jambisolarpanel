@@ -128,22 +128,6 @@ export function KebutuhanCalculator() {
     };
   }, []);
 
-  useEffect(() => {
-    const handler = () => {
-      try {
-        const local = applyCorePriceOverrides(
-          calculatePackages(),
-          loadPackagePricesCache()
-        );
-        if (local.length > 0) setPackages(local);
-      } catch {
-        /* pertahankan paket saat ini */
-      }
-    };
-    window.addEventListener("jmse-pricing-updated", handler);
-    return () => window.removeEventListener("jmse-pricing-updated", handler);
-  }, []);
-
   const { dailyWh, simultaneousW } = useMemo(() => {
     let wh = 0;
     let w = 0;

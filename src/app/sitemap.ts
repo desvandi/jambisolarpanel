@@ -10,7 +10,8 @@ import { caseStudies } from "@/content/caseStudies";
  * (Google menggunakan lastmod sebagai sinyal scheduling crawl).
  * priority & changeFrequency dihilangkan karena tidak digunakan Google.
  *
- * Halaman admin/internal (/kalibrasi-harga, /api) TIDAK dimasukkan.
+ * Endpoint internal (/api) TIDAK dimasukkan. (Halaman admin
+ * /kalibrasi-harga dihapus Des 2026.)
  */
 
 /**

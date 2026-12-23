@@ -20,6 +20,13 @@
 import type { ComponentPrices, InverterPrices, PricingSettings } from "../pricing";
 import type { PackagePriceOverrides } from "../package-prices";
 import type { PackageCapacityOverrides } from "../pricing";
+import {
+  COMPONENT_FIELD_RULES,
+  INVERTER_FIELD_RULES,
+  SETTING_FIELD_RULES,
+  parseFieldsByRules,
+  toNumber,
+} from "../pricing-fields";
 
 /** Bentuk respons Apps Script ( doGet / Code.gs v2.3+ ). */
 interface AppsScriptPayload {
@@ -64,72 +71,10 @@ export class PricingSourceError extends Error {
   }
 }
 
-function toNumber(v: unknown): number | undefined {
-  // Eksplisit per brief Bagian B:
-  // - null/undefined, boolean, object/array, dan tipe lainnya -> ditolak.
-  // - String kosong / spasi saja -> ditolak (bukan dianggap "bernilai 0").
-  // - NaN dan (±)Infinity -> ditolak (wajib berhingga).
-  // - String numerik (mis. "0", "12.5") tetap diterima — Apps Script dapat
-  //   mengirim angka sebagai string.
-  if (v === null || v === undefined) return undefined;
-  if (typeof v === "number") return Number.isFinite(v) ? v : undefined;
-  if (typeof v === "string") {
-    const s = v.trim();
-    if (s === "") return undefined;
-    const n = Number(s);
-    return Number.isFinite(n) ? n : undefined;
-  }
-  return undefined;
-}
-
-/**
- * Semantik minimum mengikuti metadata field (bukan hardcoded):
- * - `min` eksplisit (mis. 0): nilai SAMA dengan min DITERIMA
- *   (marginPct = 0 / ppnPct = 0 valid), di bawah min ditolak.
- * - tanpa `min`: field wajib positif (> 0) — nilai 0 ditolak.
- * Angka tidak berhingga selalu ditolak (toNumber sudah menyaring,
- * pemeriksaan di sini menjaga eksplisit jika dipakai ulang).
- */
-function isInvalidNumber(n: number | undefined, min: number | undefined): boolean {
-  if (n === undefined || !Number.isFinite(n)) return true;
-  return min === undefined ? n <= 0 : n < min;
-}
-
-/**
- * Field harga komponen wajib.
- * `min` opsional: tanpa `min` = wajib > 0; `min: 0` = nilai 0 sah.
- */
-const COMPONENT_FIELDS: Array<{ key: keyof ComponentPrices; min?: number }> = [
-  { key: "panelWattage" },
-  { key: "panelPerUnit", min: 0 },
-  { key: "mountingPerPanel", min: 0 },
-  { key: "carportPerKwp", min: 0 },
-  { key: "bosPerPanel", min: 0 },
-  { key: "spdGroundingPerSystem", min: 0 },
-  { key: "laborPerPanel", min: 0 },
-  { key: "laborInverterPerUnit", min: 0 },
-  { key: "laborBatteryPerKwh", min: 0 },
-  { key: "batteryPerKwh", min: 0 },
-  { key: "bosBatteryPerKwh", min: 0 },
-  { key: "surveyDesignFee", min: 0 },
-  { key: "commissioningFee", min: 0 },
-  { key: "logisticsPerPanel", min: 0 },
-  { key: "monitoringBasic", min: 0 },
-  { key: "monitoringStandard", min: 0 },
-  { key: "monitoringIndustrial", min: 0 },
-];
-
-const INVERTER_FIELDS: Array<keyof InverterPrices> = [
-  "inv3k6", "inv6k", "inv8k", "inv10k", "inv3p10k", "inv3p15k", "inv3p20k",
-];
-
-/** Field pengaturan wajib. margin/pajak BOLEH 0 (kontrak sistem). */
-const SETTING_FIELDS: Array<{ key: keyof PricingSettings; min?: number }> = [
-  { key: "marginPct", min: 0 },
-  { key: "ppnPct", min: 0 },
-  { key: "pshHours" },
-  { key: "efficiency" },
-];
+// toNumber & semantik min (0 sah / tanpa min wajib > 0) kini menjadi
+// SATU SUMBER di src/lib/pricing-fields.ts — dipakai bersama oleh
+// pricing-source (katalog, fail-closed), server-pricing (halaman publik,
+// fallback default) dan pricing.ts (client publik).
 
 /**
  * Ambil snapshot harga TERBARU langsung dari Apps Script (Google Sheets).
@@ -190,37 +135,19 @@ export async function fetchFreshPricing(): Promise<FreshPricingSnapshot> {
   }
 
   // --- Validasi field wajib (komponen / inverter / pengaturan) ---
-  const missing: string[] = [];
+  // Aturan & konversi angka: src/lib/pricing-fields.ts (satu sumber).
+  const componentsParsed = parseFieldsByRules(data, COMPONENT_FIELD_RULES);
+  const invertersParsed = parseFieldsByRules(data, INVERTER_FIELD_RULES);
+  const settingsParsed = parseFieldsByRules(data, SETTING_FIELD_RULES);
+  const missing = [
+    ...componentsParsed.missing,
+    ...invertersParsed.missing,
+    ...settingsParsed.missing,
+  ];
 
-  const components = {} as ComponentPrices;
-  for (const f of COMPONENT_FIELDS) {
-    const n = toNumber(data[f.key]);
-    if (n !== undefined && !isInvalidNumber(n, f.min)) {
-      components[f.key] = n;
-    } else {
-      missing.push(String(f.key));
-    }
-  }
-
-  const inverters = {} as InverterPrices;
-  for (const k of INVERTER_FIELDS) {
-    const n = toNumber(data[k]);
-    if (n !== undefined && !isInvalidNumber(n, undefined)) {
-      inverters[k] = n;
-    } else {
-      missing.push(k);
-    }
-  }
-
-  const settings = {} as PricingSettings;
-  for (const f of SETTING_FIELDS) {
-    const n = toNumber(data[f.key]);
-    if (n !== undefined && !isInvalidNumber(n, f.min)) {
-      settings[f.key] = n;
-    } else {
-      missing.push(String(f.key));
-    }
-  }
+  const components = componentsParsed.values as unknown as ComponentPrices;
+  const inverters = invertersParsed.values as unknown as InverterPrices;
+  const settings = settingsParsed.values as unknown as PricingSettings;
 
   if (missing.length > 0) {
     throw new PricingSourceError(
