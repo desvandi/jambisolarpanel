@@ -19,7 +19,7 @@ export const RENTAL_WA_NUMBER = "6281328190707";
 /** Pesan default yang terisi otomatis ketika user klik tombol WhatsApp. */
 export const RENTAL_DEFAULT_WA_MESSAGE =
   "Halo Jambi Solar Panel.\n\n" +
-  "Saya tertarik dengan program Sewa PLTS.\n" +
+  "Saya tertarik dengan program Sewa PLTS.\n\n" +
   "Mohon konsultasi mengenai paket yang cocok untuk rumah saya.\n\n" +
   "Terima kasih.";
 
@@ -329,9 +329,9 @@ export const rentalPackages: RentalPackage[] = [
     name: "Starter",
     kWp: 1,
     storageKwh: 5.12,
-    monthlyPrice: 600_000, // = harga paket cash plts-1.3 (Rp 21_100_000) ÷ 36, bulat ke atas ke Rp50rb — snapshot pasca-revisi harga Des 2026 (runtime selalu turunkan ulang dari Sheets)
-    annualPrice: 6_840_000,
-    buyPrice: 21_100_000,
+    monthlyPrice: 700_000, // = harga paket cash plts-1.3 (Rp 23_700_000) ÷ 36, bulat ke atas ke Rp50rb — snapshot live produksi 2026-12-20 (runtime selalu turunkan ulang dari Sheets)
+    annualPrice: 7_980_000,
+    buyPrice: 23_700_000,
     category: "rumah",
     targetUser: "Rumah kecil / studio 1-2 penghuni",
     canPower: [
@@ -361,9 +361,9 @@ export const rentalPackages: RentalPackage[] = [
     name: "Home",
     kWp: 2,
     storageKwh: 10.24,
-    monthlyPrice: 850_000, // = harga paket cash plts-2.6 (Rp 29_600_000) ÷ 36, bulat ke atas ke Rp50rb — snapshot pasca-revisi harga Des 2026 (runtime selalu turunkan ulang dari Sheets)
-    annualPrice: 9_690_000,
-    buyPrice: 29_600_000,
+    monthlyPrice: 950_000, // = harga paket cash plts-2.6 (Rp 33_700_000) ÷ 36, bulat ke atas ke Rp50rb — snapshot live produksi 2026-12-20 (runtime selalu turunkan ulang dari Sheets)
+    annualPrice: 10_830_000,
+    buyPrice: 33_700_000,
     category: "rumah",
     targetUser: "Rumah keluarga 2-4 penghuni",
     canPower: [
@@ -396,9 +396,9 @@ export const rentalPackages: RentalPackage[] = [
     name: "Family",
     kWp: 3,
     storageKwh: 15.36,
-    monthlyPrice: 950_000, // = harga paket cash plts-3.25 (Rp 33_800_000) ÷ 36, bulat ke atas ke Rp50rb — snapshot pasca-revisi harga Des 2026 (runtime selalu turunkan ulang dari Sheets)
-    annualPrice: 10_830_000,
-    buyPrice: 33_800_000,
+    monthlyPrice: 1_100_000, // = harga paket cash plts-3.25 (Rp 38_800_000) ÷ 36, bulat ke atas ke Rp50rb — snapshot live produksi 2026-12-20 (runtime selalu turunkan ulang dari Sheets)
+    annualPrice: 12_540_000,
+    buyPrice: 38_800_000,
     category: "rumah",
     targetUser: "Rumah keluarga besar 4-6 penghuni",
     canPower: [
@@ -432,9 +432,9 @@ export const rentalPackages: RentalPackage[] = [
     name: "Premium",
     kWp: 4,
     storageKwh: 20.48,
-    monthlyPrice: 1_400_000, // = harga paket cash plts-5.2 (Rp 48_800_000) ÷ 36, bulat ke atas ke Rp50rb — snapshot pasca-revisi harga Des 2026 (runtime selalu turunkan ulang dari Sheets)
-    annualPrice: 15_960_000,
-    buyPrice: 48_800_000,
+    monthlyPrice: 1_600_000, // = harga paket cash plts-5.2 (Rp 56_300_000) ÷ 36, bulat ke atas ke Rp50rb — snapshot live produksi 2026-12-20 (runtime selalu turunkan ulang dari Sheets)
+    annualPrice: 18_240_000,
+    buyPrice: 56_300_000,
     category: "rumah",
     targetUser: "Rumah besar 5-8 penghuni / smart home",
     canPower: [
@@ -469,9 +469,9 @@ export const rentalPackages: RentalPackage[] = [
     name: "Business",
     kWp: 5,
     storageKwh: 25.6,
-    monthlyPrice: 1_400_000, // = harga paket cash plts-5.2 (Rp 48_800_000) ÷ 36, bulat ke atas ke Rp50rb — snapshot pasca-revisi harga Des 2026 (runtime selalu turunkan ulang dari Sheets)
-    annualPrice: 15_960_000,
-    buyPrice: 48_800_000,
+    monthlyPrice: 1_600_000, // = harga paket cash plts-5.2 (Rp 56_300_000) ÷ 36, bulat ke atas ke Rp50rb — snapshot live produksi 2026-12-20 (runtime selalu turunkan ulang dari Sheets)
+    annualPrice: 18_240_000,
+    buyPrice: 56_300_000,
     category: "bisnis",
     targetUser: "Kos-kosan / rumah besar / bisnis kecil",
     canPower: [
@@ -506,9 +506,9 @@ export const rentalPackages: RentalPackage[] = [
     name: "Estate",
     kWp: 6,
     storageKwh: 30.72,
-    monthlyPrice: 1_900_000, // = harga paket cash plts-7.15 (Rp 66_800_000) ÷ 36, bulat ke atas ke Rp50rb — snapshot pasca-revisi harga Des 2026 (runtime selalu turunkan ulang dari Sheets)
-    annualPrice: 21_660_000,
-    buyPrice: 66_800_000,
+    monthlyPrice: 2_150_000, // = harga paket cash plts-7.15 (Rp 77_100_000) ÷ 36, bulat ke atas ke Rp50rb — snapshot live produksi 2026-12-20 (runtime selalu turunkan ulang dari Sheets)
+    annualPrice: 24_510_000,
+    buyPrice: 77_100_000,
     category: "bisnis",
     targetUser: "Rumah mewah / villa / guest house",
     canPower: [
@@ -544,9 +544,9 @@ export const rentalPackages: RentalPackage[] = [
     name: "Villa",
     kWp: 7,
     storageKwh: 35.84,
-    monthlyPrice: 1_900_000, // = harga paket cash plts-7.15 (Rp 66_800_000) ÷ 36, bulat ke atas ke Rp50rb — snapshot pasca-revisi harga Des 2026 (runtime selalu turunkan ulang dari Sheets)
-    annualPrice: 21_660_000,
-    buyPrice: 66_800_000,
+    monthlyPrice: 2_150_000, // = harga paket cash plts-7.15 (Rp 77_100_000) ÷ 36, bulat ke atas ke Rp50rb — snapshot live produksi 2026-12-20 (runtime selalu turunkan ulang dari Sheets)
+    annualPrice: 24_510_000,
+    buyPrice: 77_100_000,
     category: "bisnis",
     targetUser: "Villa / homestay / properti komersial menengah",
     canPower: [
@@ -583,9 +583,9 @@ export const rentalPackages: RentalPackage[] = [
     name: "Commercial",
     kWp: 8,
     storageKwh: 40.96,
-    monthlyPrice: 2_800_000, // = harga paket cash plts-10.4 (Rp 100_400_000) ÷ 36, bulat ke atas ke Rp50rb — snapshot pasca-revisi harga Des 2026 (runtime selalu turunkan ulang dari Sheets)
-    annualPrice: 31_920_000,
-    buyPrice: 100_400_000,
+    monthlyPrice: 3_250_000, // = harga paket cash plts-10.4 (Rp 115_600_000) ÷ 36, bulat ke atas ke Rp50rb — snapshot live produksi 2026-12-20 (runtime selalu turunkan ulang dari Sheets)
+    annualPrice: 37_050_000,
+    buyPrice: 115_600_000,
     category: "industri",
     targetUser: "Ruko / restoran / kantor kecil",
     canPower: [
@@ -622,9 +622,9 @@ export const rentalPackages: RentalPackage[] = [
     name: "Industrial",
     kWp: 9,
     storageKwh: 46.08,
-    monthlyPrice: 2_800_000, // = harga paket cash plts-10.4 (Rp 100_400_000) ÷ 36, bulat ke atas ke Rp50rb — snapshot pasca-revisi harga Des 2026 (runtime selalu turunkan ulang dari Sheets)
-    annualPrice: 31_920_000,
-    buyPrice: 100_400_000,
+    monthlyPrice: 3_250_000, // = harga paket cash plts-10.4 (Rp 115_600_000) ÷ 36, bulat ke atas ke Rp50rb — snapshot live produksi 2026-12-20 (runtime selalu turunkan ulang dari Sheets)
+    annualPrice: 37_050_000,
+    buyPrice: 115_600_000,
     category: "industri",
     targetUser: "Bengkel / workshop / pabrik kecil",
     canPower: [
@@ -662,9 +662,9 @@ export const rentalPackages: RentalPackage[] = [
     name: "Enterprise",
     kWp: 10,
     storageKwh: 51.2,
-    monthlyPrice: 2_800_000, // = harga paket cash plts-10.4 (Rp 100_400_000) ÷ 36, bulat ke atas ke Rp50rb — snapshot pasca-revisi harga Des 2026 (runtime selalu turunkan ulang dari Sheets)
-    annualPrice: 31_920_000,
-    buyPrice: 100_400_000,
+    monthlyPrice: 3_250_000, // = harga paket cash plts-10.4 (Rp 115_600_000) ÷ 36, bulat ke atas ke Rp50rb — snapshot live produksi 2026-12-20 (runtime selalu turunkan ulang dari Sheets)
+    annualPrice: 37_050_000,
+    buyPrice: 115_600_000,
     category: "industri",
     targetUser: "Pabrik menengah / hotel / fasilitas besar 24/7",
     canPower: [
