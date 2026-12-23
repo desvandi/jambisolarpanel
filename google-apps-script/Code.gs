@@ -1092,7 +1092,7 @@ function applyRentalMonthlyRule36() {
     if (pkgs && cashRow) {
       sheet.getRange(buyRow, 2).setFormula('=Packages!$L$' + cashRow);
       sheet.getRange(buyRow, 3).setValue(
-        'HPP paket sewa ' + tier + ' (mengikuti harga final paket cash ' + cashKey + ' — aturan owner 2026-12-17');
+        'HPP paket sewa ' + tier + ' (mengikuti harga final paket cash ' + cashKey + ' — aturan owner 2026-12-17)');
       notes.push(tier + ': rentBuyHpp = Packages!L' + cashRow + ' (' + cashKey + ').');
     } else {
       notes.push(tier + ': baris paket cash ' + cashKey + ' tidak ditemukan — rentBuyHpp dibiarkan.');
@@ -1100,7 +1100,7 @@ function applyRentalMonthlyRule36() {
     // 2) rentHppMonthly{Tier} = rentBuyHpp ÷ 36, bulat ke atas Rp50rb.
     sheet.getRange(monthlyRow, 2).setFormula('=CEILING($B' + buyRow + '/36,50000)');
     sheet.getRange(monthlyRow, 3).setValue(
-      'Biaya bulanan paket sewa ' + tier + ' (= harga paket cash ÷ 36, dibulatkan ke atas ke Rp50.000');
+      'Biaya bulanan paket sewa ' + tier + ' (= harga paket cash ÷ 36, dibulatkan ke atas ke Rp50.000)');
   }
 
   // Bersihkan Harga Manual (kolom K) baris sewa di tab Packages.
