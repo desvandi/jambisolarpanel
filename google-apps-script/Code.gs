@@ -22,9 +22,10 @@
  *   - doPost menerima metadata aktor via JSON body (field `actor`
  *     dan `source`) — Apps Script tidak bisa membaca header kustom;
  *     Next.js /api/pricing menyematkannya secara otomatis.
- *   - DEFAULT_PRICING diperbarui ke snapshot revisi harga owner
- *     Des 2026 (panel 650 Wp Rp2,3jt; baterai Rp2,5jt/kWh; margin
- *     25%; PPN 11%) — hanya untuk pembuatan sheet BARU.
+ *   - DEFAULT_PRICING = snapshot LIVE produksi 2026-12-20 (panel 650 Wp
+ *     Rp2,6jt; baterai Rp1,3jt/kWh; margin 35%; PPN 11%) — hanya untuk
+ *     pembuatan sheet BARU. Keputusan owner 23 Des 2026: revisi harga
+ *     (2,3jt / 2,5jt / 25) DITUNDA ke fase migrasi harga terpisah.
  *
  *   MIGRASI v2.3.x -> v2.4 (wajib berurutan, lihat docs/deployment).
  *   PENTING: setupApiKey() TIDAK ADA di v2.3.x — fungsi ini baru ada
@@ -252,13 +253,15 @@ function checkApiKey(e) {
 
 // Default pricing data (hanya dipakai initializeSheet untuk sheet baru)
 const DEFAULT_PRICING = {
-  // Snapshot REVISED pricing (revisi harga owner Des 2026 — workbook
-  // Competitive Pricing): panel LONGi 650 Wp Rp2,3jt/unit, baterai
-  // LiFePO4 Rp2,5jt/kWh, margin 25%, PPN 11%. Komponen lain = nilai
-  // live produksi per 2026-12-20. Sheet produksi LAMA TIDAK tersentuh
-  // (ensurePricingKeys hanya menambah key baru, tidak menimpa nilai).
+  // Snapshot LIVE produksi per 2026-12-20 (panel LONGi 650 Wp Rp2,6jt/unit,
+  // baterai LiFePO4 Rp1,3jt/kWh, margin 35%, PPN 11%). Keputusan owner
+  // 23 Des 2026: revisi harga (2,3jt / 2,5jt / 25) ditunda ke fase migrasi
+  // harga terpisah — nilai default tidak boleh memakai harga usulan baru
+  // selama sheet produksi masih memakai harga lama. Sheet produksi LAMA
+  // TIDAK tersentuh (ensurePricingKeys hanya menambah key baru, tidak
+  // menimpa nilai).
   panelWattage: 650,
-  panelPerUnit: 2300000,
+  panelPerUnit: 2600000,
   mountingPerPanel: 150000,
   carportPerKwp: 9000000,
   bosPerPanel: 100000,
@@ -266,7 +269,7 @@ const DEFAULT_PRICING = {
   laborPerPanel: 300000,
   laborInverterPerUnit: 500000,
   laborBatteryPerKwh: 250000,
-  batteryPerKwh: 2500000,
+  batteryPerKwh: 1300000,
   bosBatteryPerKwh: 350000,
   surveyDesignFee: 1500000,
   commissioningFee: 1000000,
@@ -281,7 +284,7 @@ const DEFAULT_PRICING = {
   inv3p10k: 26000000,
   inv3p15k: 38000000,
   inv3p20k: 52000000,
-  marginPct: 25,
+  marginPct: 35,
   ppnPct: 11,
   pshHours: 3.75,
   efficiency: 0.98,
@@ -1089,7 +1092,7 @@ function applyRentalMonthlyRule36() {
     if (pkgs && cashRow) {
       sheet.getRange(buyRow, 2).setFormula('=Packages!$L$' + cashRow);
       sheet.getRange(buyRow, 3).setValue(
-        'HPP paket sewa ' + tier + ' (mengikuti harga final paket cash ' + cashKey + ' — aturan owner 2026-12-17)');
+        'HPP paket sewa ' + tier + ' (mengikuti harga final paket cash ' + cashKey + ' — aturan owner 2026-12-17');
       notes.push(tier + ': rentBuyHpp = Packages!L' + cashRow + ' (' + cashKey + ').');
     } else {
       notes.push(tier + ': baris paket cash ' + cashKey + ' tidak ditemukan — rentBuyHpp dibiarkan.');
@@ -1097,7 +1100,7 @@ function applyRentalMonthlyRule36() {
     // 2) rentHppMonthly{Tier} = rentBuyHpp ÷ 36, bulat ke atas Rp50rb.
     sheet.getRange(monthlyRow, 2).setFormula('=CEILING($B' + buyRow + '/36,50000)');
     sheet.getRange(monthlyRow, 3).setValue(
-      'Biaya bulanan paket sewa ' + tier + ' (= harga paket cash ÷ 36, dibulatkan ke atas ke Rp50.000)');
+      'Biaya bulanan paket sewa ' + tier + ' (= harga paket cash ÷ 36, dibulatkan ke atas ke Rp50.000');
   }
 
   // Bersihkan Harga Manual (kolom K) baris sewa di tab Packages.
