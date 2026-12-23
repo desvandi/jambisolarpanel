@@ -48,8 +48,8 @@ function mockAppsScript(handler: (url: string, init?: RequestInit) => Response |
 
 const OK_PAYLOAD = {
   success: true,
-  data: { panelWattage: 650, marginPct: 25 },
-  packages: { "plts-1.3": 21_100_000 },
+  data: { panelWattage: 650, marginPct: 35 },
+  packages: { "plts-1.3": 23_700_000 },
   capacities: { "plts-1.3": 1.3 },
   updatedAt: "2026-12-20T10:00:00.000Z",
 };
@@ -93,7 +93,7 @@ describe("GET /api/pricing — translasi error Apps Script", () => {
     expect(res.headers.get("Cache-Control")).toContain("s-maxage=60");
     const json = await res.json();
     expect(json.success).toBe(true);
-    expect(json.data.marginPct).toBe(25);
+    expect(json.data.marginPct).toBe(35);
   });
 
   it("Apps Script 200 + {error} -> 502 (BUKAN 200), tanpa cache publik", async () => {
@@ -131,7 +131,7 @@ describe("GET /api/pricing — translasi error Apps Script", () => {
     const res2 = await GET();
     expect(res2.headers.get("X-Pricing-Fallback")).toBe("stale");
     const json = await res2.json();
-    expect(json.data.marginPct).toBe(25); // snapshot valid — bukan {error}
+    expect(json.data.marginPct).toBe(35); // snapshot valid — bukan {error}
   });
 
   it("Payload tanpa success:true ditolak (bentuk tidak dikenal)", async () => {
@@ -156,7 +156,7 @@ describe("POST /api/pricing — auth & validasi", () => {
       return new Response(JSON.stringify({ success: true, changes: 1, updatedAt: "x" }), { status: 200 });
     });
     const res = await POST(
-      postRequest({ data: { panelPerUnit: 2_300_000, marginPct: 25 } }, { Authorization: basicAuth("owner", "admin-pass-kuat") })
+      postRequest({ data: { panelPerUnit: 2_600_000, marginPct: 35 } }, { Authorization: basicAuth("owner", "admin-pass-kuat") })
     );
     expect(res.status).toBe(200);
     const json = await res.json();
@@ -165,7 +165,7 @@ describe("POST /api/pricing — auth & validasi", () => {
     const forwarded = JSON.parse(String(capturedInit!.body));
     expect(forwarded.actor).toBe("owner"); // metadata aktor via JSON body
     expect(forwarded.source).toBe("jambisolarpanel/api/pricing");
-    expect(forwarded.data.panelPerUnit).toBe(2_300_000);
+    expect(forwarded.data.panelPerUnit).toBe(2_600_000);
   });
 
   it("Cookie sesi admin lama (mekanisme /kalibrasi-harga) TIDAK lagi diterima -> 401", async () => {
@@ -238,7 +238,7 @@ describe("POST /api/pricing — auth & validasi", () => {
     mockAppsScript(() => new Response(JSON.stringify({ success: true, changes: 3, updatedAt: "x" }), { status: 200 }));
     const res = await POST(
       postRequest(
-        { data: { panelPerUnit: 2_300_000, batteryPerKwh: 2_500_000, marginPct: 25 } },
+        { data: { panelPerUnit: 2_600_000, batteryPerKwh: 1_300_000, marginPct: 35 } },
         { Authorization: basicAuth("owner", "admin-pass-kuat") }
       )
     );

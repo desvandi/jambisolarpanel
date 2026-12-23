@@ -270,7 +270,7 @@ function validatePricingBody(
 /**
  * POST /api/pricing — Save pricing data to Google Sheets.
  * Terproteksi admin (lihat isAdminWriteRequest).
- * Body: { "data": { "panelWattage": 650, "panelPerUnit": 2300000, ... },
+ * Body: { "data": { "panelWattage": 650, "panelPerUnit": 2600000, ... },
  *         "actor"?: string (diisi otomatis dari sesi/Basic Auth) }
  */
 export async function POST(request: NextRequest) {

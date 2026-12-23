@@ -1,5 +1,18 @@
 # Runbook Deployment — Revisi Harga & Code.gs v2.4 (20 Des 2026, pembaruan 21 Des 2026)
 
+> **STATUS 23 DES 2026 — KEPUTUSAN OWNER: PEMISAHAN PENYESUAIAN KODE DAN HARGA.**
+> Penyesuaian harga Google Sheets dilakukan SETELAH seluruh penyesuaian dan
+> pengujian kode selesai. Selama pengembangan: Google Sheets produksi DAN
+> harga produksi TIDAK diubah. Fallback harga di kode (pricing.ts,
+> Code.gs DEFAULT_PRICING, snapshot rentalPackages) = snapshot LIVE produksi
+> 2026-12-20 — BUKAN harga usulan revisi — agar tidak ada harga baru yang
+> tampil selama sumber produksi masih memakai harga lama. Langkah 7–8
+> (penerapan harga revisi) = FASE MIGRASI HARGA tersendiri: siapkan revisi
+> Sheets berdasarkan workbook Competitive Pricing, rekonsiliasi seluruh
+> harga, baru migrasi + deploy final (dengan persetujuan eksplisit owner).
+> Saat fase itu berjalan, fallback di kode diperbarui SEKALIGUS dengan
+> Sheets agar tidak ada jendela harga campuran.
+
 Pekerjaan: sinkronisasi revisi harga (workbook Competitive Pricing) + hardening
 pricing backend. Kode: PR `fix/pricing-sync-revisi-des`. **Seluruh langkah
 produksi di bawah memerlukan persetujuan owner sebelum dieksekusi.**
@@ -11,11 +24,11 @@ produksi di bawah memerlukan persetujuan owner sebelum dieksekusi.**
 | `google-apps-script/Code.gs` (v2.4.0) | API key pindah ke Script Properties (`setupApiKey`, min. 24 karakter; verifikasi via `verifyApiKeySetup()`); sel kosong tidak lagi dikirim sebagai 0; validasi tulis + LockService + jejak audit `_AuditLog`; kegagalan audit log tercatat di log eksekusi (Cloud Logging) + field `warnings` pada respons |
 | `src/app/api/pricing/route.ts` | Error Apps Script (HTTP 200 + body `error`) diterjemahkan → 502/400; payload error tidak di-cache & tidak masuk `lastGood`; POST: syarat sukses = `isAppsScriptSuccess(data)` — seluruh kegagalan upstream (HTTP non-2xx, body `null`/primitif/JSON kosong/HTML/`{}`/`{success:false}`/`{error}`) → **502 + `Cache-Control: no-store`**; POST memvalidasi body + menyematkan metadata aktor (identitas yang DIKLAIM) |
 | `src/lib/pricing-fields.ts` (baru) | SATU sumber semantik field harga (nilai 0 sah untuk field `min: 0`) untuk katalog PDF, Server Component, dan client kalibrasi |
-| `src/lib/pricing.ts` | Default fallback = snapshot revisi (panel Rp2,3jt; baterai Rp2,5jt/kWh; margin 25%; PPN 11%); parsing remote zero-aware |
+| `src/lib/pricing.ts` | Default fallback = snapshot LIVE produksi 2026-12-20 (panel Rp2,6jt; baterai Rp1,3jt/kWh; margin 35%; PPN 11%) — revisi harga ditunda ke fase migrasi terpisah; parsing remote zero-aware |
 | `src/lib/server-pricing.ts` | Nilai 0 yang sah tidak lagi diganti default (dulu `marginPct=0` diam-diam jadi 35 di halaman publik) |
-| `src/lib/rentalPackages.ts` | Snapshot statis sewa diperbarui mengikuti harga cash pasca-revisi (aturan ÷36, ceil Rp50rb) |
+| `src/lib/rentalPackages.ts` | Snapshot statis sewa = turunan harga cash live produksi 2026-12-20 (aturan ÷36, ceil Rp50rb) — ikut ditunda bersama revisi harga |
 
-## Harga pasca-revisi (referensi — verifikasi terhadap workbook owner)
+## Harga revisi (referensi FASE MIGRASI HARGA — ditunda; verifikasi terhadap workbook owner)
 
 > **STATUS VERIFIKASI WORKBOOK: BELUM TERVERIFIKASI.** Akses Google Drive
 > plugin saat ini kurang scope (perlu re-connect dengan semua permission)
