@@ -4,8 +4,9 @@
    1. PARITAS: calculatePackages(params live) == harga final tab
       Packages (fixture snapshot produksi 2026-12-20) — membuktikan
       HPP BOM -> margin -> PPN -> API -> website satu rantai konsisten.
-   2. Revisi Des 2026: parameter baru (panel 2,3jt | baterai 2,5jt |
-      margin 25% | PPN 11%) menghasilkan harga paket referensi.
+   2. Default statis = snapshot LIVE produksi 2026-12-20 (panel 2,6jt |
+      baterai 1,3jt | margin 35 | PPN 11) — revisi harga ditunda ke fase
+      migrasi terpisah (keputusan owner 23 Des 2026).
    3. Margin & PPN dipakai TEPAT SEKALI (anti margin/PPN ganda).
    4. Override harga paket MENGGANTIKAN hasil hitung (tidak di-margin
       ulang).
@@ -73,40 +74,40 @@ describe("1. Paritas formula kode vs tab Packages (snapshot live 2026-12-20)", (
   });
 });
 
-describe("2. Parameter revisi owner Des 2026 (default statis baru)", () => {
-  it("Default = snapshot revisi: panel 2,3jt | baterai 2,5jt | margin 25 | PPN 11", () => {
-    expect(defaultComponentPrices.panelPerUnit).toBe(2_300_000);
-    expect(defaultComponentPrices.batteryPerKwh).toBe(2_500_000);
-    expect(defaultSettings.marginPct).toBe(25);
+describe("2. Default statis = snapshot LIVE produksi 2026-12-20 (keputusan owner 23 Des 2026: revisi harga ditunda)", () => {
+  it("Default = snapshot live: panel 2,6jt | baterai 1,3jt | margin 35 | PPN 11", () => {
+    expect(defaultComponentPrices.panelPerUnit).toBe(2_600_000);
+    expect(defaultComponentPrices.batteryPerKwh).toBe(1_300_000);
+    expect(defaultSettings.marginPct).toBe(35);
     expect(defaultSettings.ppnPct).toBe(11); // PPN TIDAK berubah
     expect(defaultComponentPrices.panelWattage).toBe(650);
     // Inverter disinkronkan ke live produksi (bukan nilai lama)
     expect(defaultInverterPrices.inv3k6).toBe(4_920_000);
   });
 
-  it("Harga paket pasca-revisi = nilai referensi terverifikasi", () => {
-    const revised: ComponentPrices = {
+  it("Harga paket default = harga live produksi (fixture 2026-12-20)", () => {
+    const live: ComponentPrices = {
       ...defaultComponentPrices,
-      // nilai lain mengikuti live (default sudah snapshot revisi)
+      // seluruh komponen = snapshot live produksi (bukan harga usulan revisi)
     };
-    const revisedSettings: PricingSettings = { ...defaultSettings };
-    const pkgs = calculatePackages(revised, defaultInverterPrices, revisedSettings, {});
+    const liveSettings: PricingSettings = { ...defaultSettings };
+    const pkgs = calculatePackages(live, defaultInverterPrices, liveSettings, {});
     const byKey = Object.fromEntries(pkgs.map((p) => [p.pkgKey, p.price]));
-    expect(byKey["plts-1.3"]).toBe(21_100_000);
-    expect(byKey["plts-2.6"]).toBe(29_600_000);
-    expect(byKey["plts-3.25"]).toBe(33_800_000);
-    expect(byKey["plts-5.2"]).toBe(48_800_000);
-    expect(byKey["plts-7.15"]).toBe(66_800_000);
-    expect(byKey["plts-10.4"]).toBe(100_400_000);
-    expect(byKey["plts-11.7"]).toBe(118_100_000);
-    expect(byKey["plts-20.8"]).toBe(213_400_000);
+    expect(byKey["plts-1.3"]).toBe(23_700_000);
+    expect(byKey["plts-2.6"]).toBe(33_700_000);
+    expect(byKey["plts-3.25"]).toBe(38_800_000);
+    expect(byKey["plts-5.2"]).toBe(56_300_000);
+    expect(byKey["plts-7.15"]).toBe(77_100_000);
+    expect(byKey["plts-10.4"]).toBe(115_600_000);
+    expect(byKey["plts-11.7"]).toBe(135_600_000);
+    expect(byKey["plts-20.8"]).toBe(244_900_000);
   });
 
-  it("Add-on baterai 4,8 kWh pasca-revisi = Rp20.600.000", () => {
+  it("Add-on baterai 4,8 kWh = Rp13.700.000 (harga live produksi)", () => {
     const pkgs = calculatePackages(defaultComponentPrices, defaultInverterPrices, defaultSettings, {});
     const first = pkgs[0];
-    expect(first.batteryPricePerUnit).toBe(20_600_000);
-    expect(first.batteryOptions[0].price).toBe(20_600_000);
+    expect(first.batteryPricePerUnit).toBe(13_700_000);
+    expect(first.batteryOptions[0].price).toBe(13_700_000);
   });
 });
 

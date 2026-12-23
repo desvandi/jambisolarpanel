@@ -2,13 +2,15 @@
    PRICING MODULE v4 — PT. Jaya Mandiri Smart Energy
    Shared pricing logic for ProductSection & kalkulator publik
 
-   Update: 20 Des 2026 (revisi harga owner — Competitive Pricing)
-   - Margin default: 25% (dari 35%) | PPN 11% tetap
-   - Panel LONGi 650 Wp: Rp2.300.000 (dari 2.600.000)
-   - Baterai LiFePO4: Rp2.500.000/kWh (dari 1.300.000) — add-on
-   - Default di file ini = snapshot fallback; Google Sheets tetap
-     sumber tunggal saat online (sama rumus BOM x margin x PPN,
-     pembulatan Rp100rb — terverifikasi identik 8/8 paket).
+   Update: 23 Des 2026 (keputusan owner — PEMISAHAN penyesuaian kode & harga)
+   - Default file ini = snapshot LIVE produksi 2026-12-20:
+     panel Rp2.600.000 | baterai Rp1.300.000/kWh | margin 35% | PPN 11%.
+   - Revisi harga (panel 2,3jt; baterai 2,5jt; margin 25%) DITUNDA ke fase
+     migrasi Google Sheets terpisah SETELAH kode dinyatakan stabil —
+     fallback TIDAK BOLEH menampilkan harga usulan baru selama sumber
+     produksi masih memakai harga lama.
+   - Google Sheets tetap sumber tunggal saat online (sama rumus BOM x
+     margin x PPN, pembulatan Rp100rb — terverifikasi identik 8/8 paket).
 
    Update: 18 Mei 2026
    - Komponen: Inverter Hybrid | Panel Surya 650Wp | Baterai LiFePO4 48V 100Ah
@@ -130,17 +132,19 @@ export interface CalculatedPackage extends PackageSpec {
 
 export const BATTERY_UNIT_KWH = 4.8;
 
-// --- Default Values (snapshot revisi harga owner, Des 2026) ---
-// Sumber: workbook Competitive Pricing (revisi owner) + nilai live produksi
-// Google Sheets per 2026-12-20. Hanya fallback saat Sheets tidak terjangkau —
-// Google Sheets tetap SATU-SATUNYA sumber harga saat online (lihat
-// getServerPricing / useLivePackagePrices / fetchFreshPricing).
-// Perubahan revisi: panelPerUnit 2,6jt -> 2,3jt; batteryPerKwh 1,3jt -> 2,5jt;
-// marginPct 35 -> 25. PPN 11% tetap (tidak diubah tanpa persetujuan owner).
+// --- Default Values (snapshot LIVE produksi, 2026-12-20) ---
+// Sumber: respons GET /api/pricing produksi (fixture
+// __fixtures__/apps-script-live-2026-12-20.json). Hanya fallback saat
+// Sheets tidak terjangkau — Google Sheets tetap SATU-SATUNYA sumber harga
+// saat online (lihat getServerPricing / useLivePackagePrices /
+// fetchFreshPricing).
+// Keputusan owner 23 Des 2026: revisi harga (panel 2,3jt; baterai 2,5jt;
+// margin 25) ditunda ke fase migrasi harga terpisah — fallback wajib
+// mengikuti nilai produksi saat ini, bukan harga usulan. PPN 11% tetap.
 
 export const defaultComponentPrices: ComponentPrices = {
   panelWattage: 650,
-  panelPerUnit: 2_300_000, // revisi owner Des 2026 (LONGi 650 Wp)
+  panelPerUnit: 2_600_000, // snapshot live produksi 2026-12-20 (LONGi 650 Wp)
   mountingPerPanel: 150_000,
   carportPerKwp: 9_000_000,
   bosPerPanel: 100_000,
@@ -148,7 +152,7 @@ export const defaultComponentPrices: ComponentPrices = {
   laborPerPanel: 300_000,
   laborInverterPerUnit: 500_000,
   laborBatteryPerKwh: 250_000,
-  batteryPerKwh: 2_500_000, // revisi owner Des 2026 (LiFePO4)
+  batteryPerKwh: 1_300_000, // snapshot live produksi 2026-12-20 (LiFePO4)
   bosBatteryPerKwh: 350_000,
   surveyDesignFee: 1_500_000,
   commissioningFee: 1_000_000,
@@ -169,7 +173,7 @@ export const defaultInverterPrices: InverterPrices = {
 };
 
 export const defaultSettings: PricingSettings = {
-  marginPct: 25, // revisi owner Des 2026 (sebelumnya 35)
+  marginPct: 35, // snapshot live produksi 2026-12-20 (revisi 25 ditunda ke fase migrasi harga)
   ppnPct: 11,
   // Single executable source: src/lib/methodology.ts (DESIGN_PARAMS)
   pshHours: DESIGN_PARAMS.pshJambi,
