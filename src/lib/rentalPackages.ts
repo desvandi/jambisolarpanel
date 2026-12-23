@@ -19,7 +19,7 @@ export const RENTAL_WA_NUMBER = "6281328190707";
 /** Pesan default yang terisi otomatis ketika user klik tombol WhatsApp. */
 export const RENTAL_DEFAULT_WA_MESSAGE =
   "Halo Jambi Solar Panel.\n\n" +
-  "Saya tertarik dengan program Sewa PLTS.\n\n" +
+  "Saya tertarik dengan program Sewa PLTS.\n" +
   "Mohon konsultasi mengenai paket yang cocok untuk rumah saya.\n\n" +
   "Terima kasih.";
 
