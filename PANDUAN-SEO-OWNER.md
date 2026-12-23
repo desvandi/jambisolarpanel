@@ -103,7 +103,9 @@ finansial reproducible dari `methodology.ts` terpusat, tidak ada klaim palsu.
 ✅ **Halaman harga & kalkulator interaktif** — aset terkuat karena mayoritas pencari
 lokal mencari HARGA sebelum menghubungi.
 
-✅ **Dashboard admin terlindungi** (Basic Auth di `/kalibrasi-harga`).
+✅ **Harga tersinkron Google Sheets** — perubahan harga cukup dilakukan langsung di
+spreadsheet dan otomatis tampil di website (halaman admin `/kalibrasi-harga` dihapus
+Des 2026 — tidak ada lagi UI admin harga di situs).
 
 ✅ **Google Analytics 4 sudah terpasang** (measurement ID `G-5TLRNLS0KK`) — tapi owner
 **belum punya akses**. Lihat Tahap 1 bagaimana mendapatkannya.
@@ -587,8 +589,9 @@ masalah. Setelah beli, kirim konfirmasi + akses DNS ke developer untuk migrasi p
 
 ## 10. SETUP ENVIRONMENT VARIABLES VERCEL (10 MENIT, SEKALI SAJA)
 
-Tiga environment variable di Vercel yang hanya bisa diset owner (untuk dashboard
-kalibrasi harga internal `/kalibrasi-harga`):
+Tiga environment variable di Vercel yang hanya bisa diset owner (untuk sinkronisasi
+harga dari Google Sheets; halaman `/kalibrasi-harga` dihapus Des 2026 — penulisan
+harga kini hanya via jalur CLI/integrasi dengan Basic Auth):
 
 1. Login https://vercel.com → pilih project `jambisolarpanel` → **Settings →
    Environment Variables**.
@@ -596,13 +599,14 @@ kalibrasi harga internal `/kalibrasi-harga`):
 
    | Variable | Value | Catatan |
    |----------|-------|--------|
-   | `ADMIN_PASSWORD` | (buat kata sandi kuat 16+ karakter, simpan di password manager) | Untuk akses `/kalibrasi-harga` |
+   | `ADMIN_PASSWORD` | (buat kata sandi kuat 16+ karakter, simpan di password manager) | Otorisasi tulis `POST /api/pricing` (Basic Auth — jalur CLI/integrasi) |
    | `GOOGLE_SCRIPT_URL` | URL Apps Script untuk sinkronisasi harga | Buat di https://script.google.com — panduan terpisah dari developer |
    | `GOOGLE_SCRIPT_API_KEY` | (generate string acak 32 karakter) | Kunci rahasia untuk API di atas |
 
 3. Klik **Save** → otomatis ter-deploy ulang. Selesai.
-4. Test: buka `https://jambisolarpanel.vercel.app/kalibrasi-harga` → masukkan
-   `ADMIN_PASSWORD` → pastikan masuk dashboard.
+4. Test: buka `https://jambisolarpanel.vercel.app/api/pricing` → pastikan
+   mengembalikan data harga (JSON `success: true`). Pengubahan harga dilakukan
+   langsung di Google Sheets — tidak ada lagi halaman admin di website.
 
 ---
 
@@ -624,7 +628,7 @@ kalibrasi harga internal `/kalibrasi-harga`):
 | 12 | Install WhatsApp Business + setup katalog + greeting message | 30 mnt | ☐ |
 | 13 | Generate QR code review GBP + cetak | 10 mnt | ☐ |
 | 14 | **Putuskan custom domain** (beli / tetap vercel.app) → kabari developer | 10 mnt | ☐ |
-| 15 | Set `ADMIN_PASSWORD` (+ 2 var lain) di Vercel + test `/kalibrasi-harga` | 10 mnt | ☐ |
+| 15 | Set `ADMIN_PASSWORD` (+ 2 var lain) di Vercel + test `GET /api/pricing` | 10 mnt | ☐ |
 | 16 | Audit konsistensi N-A-P (Tahap 3.4) — pastikan identik semua platform | 15 mnt | ☐ |
 | 17 | Kumpulkan & kirim foto + data proyek terbaru ke developer | 30 mnt | ☐ |
 | 18 | Minta ulasan Google ke 3 pelanggan terakhir (link review GBP + QR) | 15 mnt | ☐ |
@@ -968,7 +972,7 @@ Minta developer buat halaman `/kebijakan-privasi` yang menjelaskan:
 
 - Data apa yang dikumpulkan (nama, telepon, email dari form survei; data analitik dari
   GA4; cookies)
-- Tujuan pengumpulan (untuk kontak, survei, analisis traffic)
+- Tujuan pengumpulan (untuk kontak, survei, analitik traffic)
 - Pihak ketiga yang akses data (Google Analytics, Google Search Console, WhatsApp)
 - Hak pengguna (akses, koreksi, hapus data — sesuai UU PDP)
 - Kontak DPO: hello@jambisolarpanel.com atau nomor WA
@@ -1286,7 +1290,7 @@ per kota** untuk tangkap traffic "solar panel [kota]".
 Buat halaman spesifik per kota/area (developer execute, owner approve konten):
 
 | URL | Target Keyword | Konten inti |
-|-----|----------------|--------------|
+|-----|----------------|-------------|
 | `/solar-panel-jambi` | "solar panel Jambi" | Kota Jambi — utama, link ke semua layanan |
 | `/solar-panel-muaro-jambi` | "solar panel Muaro Jambi" | Spesifik area Muaro Jambi + testimonial lokal |
 | `/solar-panel-batanghari` | "solar panel Batanghari" | Spesifik Batanghari |
@@ -1544,7 +1548,6 @@ Saat ada studi kasus / artikel baru, developer harus maximize dengan repurpose:
 | Press release media | Share link berita | Screenshot berita | Tips terkait | Reaksi video | Post formal | Update profil |
 
 ---
-
 
 # BAGIAN E — FASE 4: BULAN 7-12 (SKALA & OPTIMASI)
 
@@ -2079,7 +2082,8 @@ naik konsisten, bukan angka absolut per bulan.
 18. ❌ Menjanjikan "gratis" / angka ke pelanggan tanpa memperbarui website (klaim website
     sudah diaudit jujur — jangan dibuat tidak konsisten)
 19. ❌ Mengubah struktur URL tanpa redirect 301 (404 = bocor link equity)
-20. ❌ Login dashboard admin dari jaringan publik WiFi tanpa VPN
+20. ❌ Menjalankan penulisan harga (POST `/api/pricing` via CLI/integrasi) dari
+    jaringan publik WiFi tanpa VPN
 21. ❌ Share `ADMIN_PASSWORD` / `GOOGLE_SCRIPT_API_KEY` ke pihak di luar tim inti
 
 ### 30.4 Larangan Krisis
