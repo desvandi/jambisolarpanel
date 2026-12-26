@@ -20,6 +20,16 @@ export type ArticleBlock =
   | { type: "table"; caption?: string; headers: string[]; rows: string[][] }
   | { type: "note"; title?: string; text: string }
   | {
+      /** Foto dokumentasi — path publik di folder public/ (mis. "/foto.jpg"). */
+      type: "image";
+      src: string;
+      alt: string;
+      /** Dimensi asli (px) untuk next/image — jaga rasio & cegah layout shift. */
+      width: number;
+      height: number;
+      caption?: string;
+    }
+  | {
       type: "cta";
       text: string;
       href: string;
@@ -56,6 +66,8 @@ export interface Article {
   readingMinutes: number;
   /** 3-5 poin ringkasan untuk pembaca cepat. */
   keyTakeaways: string[];
+  /** Foto OG khusus artikel (path relatif, mis. "/foto.jpg") — fallback ke OG default situs. */
+  ogImage?: string;
   blocks: ArticleBlock[];
   /** Slug artikel terkait untuk internal linking. */
   relatedSlugs?: string[];
