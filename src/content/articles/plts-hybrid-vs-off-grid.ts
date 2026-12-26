@@ -226,6 +226,7 @@ export const article: Article = {
     },
   ],
   relatedSlugs: [
+    "instalasi-panel-surya-atap-rumah-dokumentasi",
     "berapa-kwp-panel-surya-untuk-rumah",
     "harga-panel-surya-jambi-faktor-biaya",
     "cara-menghitung-kebutuhan-baterai",

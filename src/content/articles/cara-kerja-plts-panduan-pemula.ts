@@ -146,6 +146,7 @@ export const article: Article = {
     },
   ],
   relatedSlugs: [
+    "instalasi-panel-surya-atap-rumah-dokumentasi",
     "plts-hybrid-vs-off-grid",
     "berapa-kwp-panel-surya-untuk-rumah",
     "cara-merawat-panel-surya",

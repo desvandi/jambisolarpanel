@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { ArrowRight, Info, BookMarked } from "lucide-react";
 import type { ArticleBlock } from "@/content/articles/types";
 import { buildTocHeadings } from "@/lib/anchor";
@@ -181,6 +182,33 @@ export function ArticleBlocks({ blocks }: { blocks: ArticleBlock[] }) {
                 </div>
               </div>
             );
+          case "image": {
+            // Foto portrait dibatasi lebarnya & dipusatkan agar tak memanjang
+            // tak terbaca di kolom konten; foto lanskap tampil penuh.
+            const portrait = block.height > block.width;
+            return (
+              <figure
+                key={i}
+                className={`space-y-2 ${portrait ? "max-w-md mx-auto" : ""}`}
+              >
+                <div className="overflow-hidden rounded-xl border border-border">
+                  <Image
+                    src={block.src}
+                    alt={block.alt}
+                    width={block.width}
+                    height={block.height}
+                    sizes="(min-width: 768px) 768px, 100vw"
+                    className="w-full h-auto"
+                  />
+                </div>
+                {block.caption ? (
+                  <figcaption className="text-xs text-muted-foreground text-center">
+                    {block.caption}
+                  </figcaption>
+                ) : null}
+              </figure>
+            );
+          }
           case "cta":
             return (
               <div

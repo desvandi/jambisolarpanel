@@ -73,7 +73,9 @@ const LAST_MODIFIED = {
   // 2026-09-24 (R8): footnote estimasi hemat memakai model pemanfaatan energi.
   // 2026-12-17: angka sewa mulai (blok sewa PLTS) mengikuti aturan baru.
   hargaPanelSurya: "2026-12-17",
-  artikelIndex: "2026-09-23",
+  // 2026-09-23: indeks artikel diluncurkan bersama 13 artikel awal.
+  // 2026-12-26: artikel dokumentasi lapangan baru (kartu baru muncul di indeks).
+  artikelIndex: "2026-12-26",
   // 2026-09-24: jawaban ROI & performa hujan ditulis ulang (metodologi).
   faq: "2026-09-24",
   kalkulatorPlts: "2026-09-24",
