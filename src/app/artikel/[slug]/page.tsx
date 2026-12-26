@@ -47,6 +47,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: `${article.title} | Jambi Solar Panel`,
     description: article.description,
     ogType: "article",
+    ogImage: article.ogImage,
     ogImageAlt: article.title,
   });
 }
@@ -85,6 +86,7 @@ export default async function ArticleDetailPage({ params }: Props) {
           path: `/artikel/${article.slug}`,
           datePublished: article.date,
           dateModified: article.updated,
+          image: article.ogImage,
         })}
       />
       <JsonLd
