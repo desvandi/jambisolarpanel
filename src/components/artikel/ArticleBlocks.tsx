@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { ArrowRight, Info, BookMarked } from "lucide-react";
 import type { ArticleBlock } from "@/content/articles/types";
 import { buildTocHeadings } from "@/lib/anchor";
@@ -164,6 +165,60 @@ export function ArticleBlocks({ blocks }: { blocks: ArticleBlock[] }) {
                 ) : null}
               </figure>
             );
+          case "image": {
+            // Foto portrait dibatasi lebarnya (max 400px) & dipusatkan agar tak
+            // memanjang tak terbaca di kolom konten; foto lanskap tampil penuh.
+            const portrait = block.height > block.width;
+            return (
+              <figure
+                key={i}
+                className={`space-y-2 ${portrait ? "max-w-[400px] mx-auto" : ""}`}
+              >
+                <div className="overflow-hidden rounded-xl border border-border">
+                  <Image
+                    src={block.src}
+                    alt={block.alt}
+                    width={block.width}
+                    height={block.height}
+                    sizes={portrait ? "(min-width: 768px) 400px, 100vw" : "(min-width: 768px) 768px, 100vw"}
+                    quality={85}
+                    className="w-full h-auto"
+                  />
+                </div>
+                {block.caption ? (
+                  <figcaption className="text-xs text-muted-foreground text-center">
+                    {block.caption}
+                  </figcaption>
+                ) : null}
+              </figure>
+            );
+          }
+          case "gallery": {
+            return (
+              <div key={i} className="grid grid-cols-2 gap-3 sm:gap-4">
+                {block.images.map((img, j) => (
+                  <figure key={j} className="space-y-1.5">
+                    <div className="overflow-hidden rounded-xl border border-border">
+                      <Image
+                        src={img.src}
+                        alt={img.alt}
+                        width={img.width}
+                        height={img.height}
+                        sizes="(min-width: 768px) 384px, 50vw"
+                        quality={85}
+                        className="w-full h-auto"
+                      />
+                    </div>
+                    {img.caption ? (
+                      <figcaption className="text-xs text-muted-foreground text-center">
+                        {img.caption}
+                      </figcaption>
+                    ) : null}
+                  </figure>
+                ))}
+              </div>
+            );
+          }
           case "note":
             return (
               <div
