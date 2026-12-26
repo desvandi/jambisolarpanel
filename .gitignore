@@ -86,3 +86,7 @@ claude.md
 # Sandbox QA artifacts (not part of the project)
 /tests/
 /tool-results/
+
+# Foto PLTS Muara Sabak — dimaterialisasi skrip sync saat build (Round 10, Task 31).
+# Sumber: blob/produksi + bootstrap; jalur migrasi foto biner asli di worklog R10.
+public/images/plts-muara-sabak/
