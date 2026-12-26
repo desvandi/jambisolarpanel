@@ -18,13 +18,17 @@ import { article as caraMenghitungKebutuhanBaterai } from "./cara-menghitung-keb
 import { article as berapaProduksi1Kwp } from "./berapa-produksi-1-kwp-panel-surya";
 import { article as caraMerawatPanelSurya } from "./cara-merawat-panel-surya";
 import { article as penyebabProduksiPltsTurun } from "./penyebab-produksi-plts-turun";
+import { article as instalasiPltsMuaraSabak } from "./instalasi-plts-2200-wp-camp-pemanen-sawit-muara-sabak";
 
 export type { Article, ArticleBlock, ArticleCategory } from "./types";
 
 /** Registry seluruh artikel Knowledge Center. Urutan = urutan tampil di /artikel.
  * 2026-12-10: 6 artikel baru ditambahkan (Task 35) — pemula di awal sebagai pintu
- * masuk, lalu kelompok biaya → regulasi → EV → kebun → panduan teknis lanjutan. */
+ * masuk, lalu kelompok biaya → regulasi → EV → kebun → panduan teknis lanjutan.
+ * 2026-12-26: +1 artikel dokumentasi lapangan (foto asli proyek) — posisi teratas
+ * (konten terbaru). */
 export const articles: Article[] = [
+  instalasiPltsMuaraSabak,
   caraKerjaPltsPanduanPemula,
   hargaPanelSuryaFaktorBiaya,
   biayaPasangPltsRumah,
