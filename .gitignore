@@ -1,4 +1,4 @@
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+# See https://help.github.com/articles/ignoring-files/ for more information about ignoring files.
 
 # dependencies
 node_modules
@@ -90,3 +90,7 @@ claude.md
 # Foto PLTS Muara Sabak — dimaterialisasi skrip sync saat build (Round 10, Task 31).
 # Sumber: blob/produksi + bootstrap; jalur migrasi foto biner asli di worklog R10.
 public/images/plts-muara-sabak/
+
+# Foto Solar Pump Tebo Ulu (Round 11) — dimaterialisasi skrip sync saat build,
+# pola sama dengan plts-muara-sabak (Round 10, Task 31).
+public/images/solar-pump-tebo-ulu/

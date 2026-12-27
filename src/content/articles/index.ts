@@ -19,6 +19,7 @@ import { article as berapaProduksi1Kwp } from "./berapa-produksi-1-kwp-panel-sur
 import { article as caraMerawatPanelSurya } from "./cara-merawat-panel-surya";
 import { article as penyebabProduksiPltsTurun } from "./penyebab-produksi-plts-turun";
 import { article as instalasiPltsMuaraSabak } from "./instalasi-plts-2200-wp-camp-pemanen-sawit-muara-sabak";
+import { article as instalasiPompaAirTeboUlu } from "./instalasi-pompa-air-tenaga-surya-tebo-ulu";
 
 export type { Article, ArticleBlock, ArticleCategory } from "./types";
 
@@ -26,8 +27,11 @@ export type { Article, ArticleBlock, ArticleCategory } from "./types";
  * 2026-12-10: 6 artikel baru ditambahkan (Task 35) — pemula di awal sebagai pintu
  * masuk, lalu kelompok biaya → regulasi → EV → kebun → panduan teknis lanjutan.
  * 2026-12-26: +1 artikel dokumentasi lapangan (foto asli proyek) — posisi teratas
- * (konten terbaru). */
+ * (konten terbaru).
+ * 2026-12-27: +1 artikel dokumentasi lapangan solar pump Tebo Ulu (Round 11)
+ * — posisi teratas (konten terbaru). */
 export const articles: Article[] = [
+  instalasiPompaAirTeboUlu,
   instalasiPltsMuaraSabak,
   caraKerjaPltsPanduanPemula,
   hargaPanelSuryaFaktorBiaya,
