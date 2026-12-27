@@ -20,6 +20,7 @@ import { article as caraMerawatPanelSurya } from "./cara-merawat-panel-surya";
 import { article as penyebabProduksiPltsTurun } from "./penyebab-produksi-plts-turun";
 import { article as instalasiPltsMuaraSabak } from "./instalasi-plts-2200-wp-camp-pemanen-sawit-muara-sabak";
 import { article as instalasiPompaAirTeboUlu } from "./instalasi-pompa-air-tenaga-surya-tebo-ulu";
+import { article as instalasiPltsHybridNomzKitchen } from "./instalasi-plts-hybrid-nomz-kitchen-kota-jambi";
 
 export type { Article, ArticleBlock, ArticleCategory } from "./types";
 
@@ -29,8 +30,11 @@ export type { Article, ArticleBlock, ArticleCategory } from "./types";
  * 2026-12-26: +1 artikel dokumentasi lapangan (foto asli proyek) — posisi teratas
  * (konten terbaru).
  * 2026-12-27: +1 artikel dokumentasi lapangan solar pump Tebo Ulu (Round 11)
- * — posisi teratas (konten terbaru). */
+ * — posisi teratas (konten terbaru).
+ * 2026-12-27: +1 artikel dokumentasi lapangan PLTS hybrid NOMZ KITCHEN Kota
+ * Jambi (Round 12) — posisi teratas (konten terbaru). */
 export const articles: Article[] = [
+  instalasiPltsHybridNomzKitchen,
   instalasiPompaAirTeboUlu,
   instalasiPltsMuaraSabak,
   caraKerjaPltsPanduanPemula,
