@@ -271,7 +271,7 @@ Work Log:
 Stage Summary:
 - Artefak: `PANDUAN-SEO-OWNER.md` di root repo (di-commit & ter-push) — panduan operasional lengkap owner untuk mencapai halaman 1: GSC (minggu 1), GBP + ulasan (minggu 1–3), bukti proyek nyata (bulan 1–2), keputusan domain (minggu 1–2), backlink lokal (bulan 2+), KPI monitoring (bulanan).
 - Nol perubahan kode sisi aplikasi — sesuai arahan auditor R8 bahwa prioritas berikutnya ada di sisi owner, bukan penambahan fitur SEO.
-- Status teknis saat penulisan: lint/tsc tidak berubah (tidak ada perubahan src/), dev server sehat (route utama 200), sitemap 33 URL, /api/pricing 503 by-design terdokumentasi.
+- Status teknis saat penulisan: lint/tsc tidak berubah (tidak ada perubahan src/), dev server sehat (route utama 200), sitemap 33 URL, /api/pricing 503 by-design terdokumentasikan.
 - Owner kini punya satu dokumen rujukan: langkah, urutan, waktu estimasi, checklist, dan pembagian tugas — target realistis halaman 1 niche lokal Jambi: long-tail bulan 3–6, keyword utama bulan 6–12 (indikatif, dengan syarat ulasan + bukti proyek + konsistensi).
 
 ---
@@ -308,10 +308,10 @@ Task: Server-ifikasi 8 halaman layanan lainnya (permintaan eksplisit user) — l
 Work Log:
 - **Audit pra-kerja:** 8 halaman target dikonfirmasi masih 'use client' penuh + framer-motion (SolarHomePage, SolarCommercialPage, SolarPumpPage, EVChargingPage, SmartIoTPage, MaintenancePage, TenderProcurementPage, PJUTSPage + 2 configurator). ServicePageLayout & MethodologyNote sudah server (R7). `calculatePackages()` server-safe (guard typeof window → fallback default). Preseden server-pricing: /harga-panel-surya-jambi memakai `calculatePackages(defaultComponentPrices, defaultInverterPrices, defaultSettings)` — diikuti. Kalibrasi-harga punya preview live sendiri (baris 691) → live-repriced di halaman publik tidak diperlukan (konsisten dengan halaman daftar harga).
 - **Konversi 8 shell → server component (10 file, +282/−347, neto −65 baris):**
-  - Semua "use client" + import framer-motion/useRef/useState/useEffect dihapus; motion.div → div + CSS entrance (.stagger-item untuk elemen tanpa hover-transform; .fade-in-item opacity-only untuk kartu harga/layanan ber-hover:-translate-y-1 — alasan transform fill-forwards terdokumentasi di globals.css) + inline animationDelay (pola delay framer asli dipertahankan: i*0.08 / i*0.1).
+  - Semua "use client" + import framer-motion/useRef/useState/useEffect dihapus; motion.div → div + CSS entrance (.stagger-item untuk elemen tanpa hover-transform; .fade-in-item opacity-only untuk kartu harga/layanan ber-hover:-translate-y-1 — alasan transform fill-forwards terdokumentasi di globals.css) + inline animationDelay (pola delay framer asli dipertahankan: i*0,08 / i*0,1).
   - solar-home & solar-commercial: harga paket kini dihitung DI SERVER dari harga terbit default (module-level const; pola /harga-panel-surya-jambi); event-listener localStorage 'jmse-pricing-updated' dihapus (admin preview = kalibrasi-harga; pengunjung publik selalu lihat harga terbit). SolarCommercial: IIFE calculatePackages() no-arg → const goldExample module-level.
   - ev-charging / smart-iot / maintenance / tender-procurement: halaman statis murni → server penuh tanpa island baru.
-  - solar-pump & pjuts: shell server; configurator tetap CLIENT ISLAND (interaktif) tapi di-de-framer: entrance .stagger-item (0s/0.15s), panel hasil & panel headBlocked .fade-in-quick (perilaku identik initial/animate framer — animasi saat pertama muncul, tidak re-animasi saat konten berubah), link bawah .fade-in-item 0.3s.
+  - solar-pump & pjuts: shell server; configurator tetap CLIENT ISLAND (interaktif) tapi di-de-framer: entrance .stagger-item (0s/0,15s), panel hasil & panel headBlocked .fade-in-quick (perilaku identik initial/animate framer — animasi saat pertama muncul, tidak re-animasi saat konten berubah), link bawah .fade-in-item 0,3s.
   - Perbaikan kecil tanpa sengaja: bug lama ref ganda di SolarHomePage (benefits grid + pricing section share satu ref) hilang bersama useRef.
 - **Disiplin konten:** NOL perubahan copy/klaim/angka/harga — diff murni mekanika rendering (verifikasi: harga Silver solar-home = Rp 31,3jt/43,9jt/50,2jt/76,6jt = identik /harga-panel-surya-jambi).
 - **QA:** lint 0 · tsc src 0 · **33/33 sitemap URL 200** · 8/8 route layanan 200 · 0 referensi framer di HTML yang disajikan · konten (paket/harga/heading) hadir di HTML awal (bukti server-render) · interaksi PASS: configurator solar-pump (Lahan 2–4 ha + 31–45 m → Solar Pump 2 HP Rp 32jt) & pjuts (Jalan desa + 200–500 m → PJUTS 60W Rp 7,5jt/titik, estimasi Rp 60–112,5jt) · animasi 27–34 elemen/halaman SEMUA mencapai opacity 1 (0 pending) · console 0 error (fresh; temuan awal "SewaPltsComparison parse error" terbukti artefak log HMR basi — file bersih di git, tsc 0, fresh load 0 error) · mobile 390px: 0 page-level overflow di 8 halaman (tabel komparasi solar-pump = scroll internal overflow-x-auto, by design sama dengan sewa-plts) · VLM PASS: pjuts mobile + solar-pump mobile + solar-home desktop.
@@ -476,7 +476,7 @@ Stage Summary:
 - Owner kini mengubah SEMUA harga paket (7 segmen, 66 paket) cukup dari Google Spreadsheet: kolom "Harga Manual" = harga final; dikosongkan = dihitung otomatis dari BOM komponen × margin × PPN; tanpa BOM = harga lama. Update tampil maks ± 1 menit (ISR 60 dtk + edge cache /api/pricing 60 dtk).
 - Semua komponen & jasa teritemisasi (tanpa ghost cost): BOM per paket + harga satuan otomatis dari tab Pricing; sewa tahunan = bulanan × 12 × (1 − diskon).
 - Patch ini SUPERSEDES jambisolarpanel-task35-v2.patch (jangan apply keduanya).
-- Langkah owner: (1) paste Code.gs baru ke Apps Script (JAGA API_KEY lama), (2) Run > setupPackages (SEKALI), (3) Deploy > Manage deployments > New version (URL tetap), (4) git am patch ini + push. Urutan bebas; situs tetap aman di setiap langkah (fallback bertingkat).
+- Langkah owner: (1) paste Code.gs baru ke Apps Script (JAGA API_KEY lama), (2) Run > setupPackages (SEKALI), (3) Deploy > Manage deployments > New version (URL tetap). Urutan bebas; situs tetap aman di setiap langkah (fallback bertingkat).
 
 ---
 
@@ -586,7 +586,7 @@ Work Log:
   - Skenario A (TANPA env Upstash = kondisi produksi): unduhan HTTP 200, PDF 15 halaman A4, catatan baterai 4,8 kWh tetap ada, margin/HPP 0 kemunculan.
   - Skenario B (env menunjuk store mati): fallback lokal — unduhan 200 (PDF 15 hal), log: "[rate-limit] store bersama gagal -> fallback counter lokal per-instance: store_error".
   - Skenario C (kuota): 6 permintaan beruntun IP sama -> 1-5 HTTP 200, ke-6 HTTP 429 + Retry-After 295 + body rate_limited; IP lain tidak terdampak (200).
-  - vitest 36/36; eslint 0 error; tsc --noEmit 0 error; next build sukses.
+  - vitest 36/36; eslint 0; tsc --noEmit 0; next build sukses.
 
 Stage Summary:
 - Tombol "Unduh Katalog PDF" HIDUP kembali di produksi TANPA menunggu env Upstash diset — 503 rate_limiter_not_configured tidak mungkin terjadi lagi (tidak ada jalur rate-limiter yang menolak unduhan).
@@ -625,3 +625,45 @@ Stage Summary:
 - Produksi live dari cc83d0c (dpl_DDV5BogmvnvLm8z8UnkQfTdchS2B READY): artikel + 6/6 foto terverifikasi byte-exact lintas Blob & produksi, sitemap 41 URL, nol perubahan harga.
 - Seluruh elemen Round 10 terdokumentasi di entri ini: artikel Muara Sabak, mekanisme materialization build-time, manifest 6 foto + SHA-256, Vercel Blob + hostname benar (8 foto diunggah owner), audit pasca-merge PR #28 (10 PASS / 0 FAIL), perbaikan hostname PR #29 + merge commit cc83d0c, deployment produksi + hasil verifikasi.
 - Pembersihan branch (fase berikutnya — MENUNGGU PERSETUJUAN owner, tidak dieksekusi): kandidat aman = test/binary-push (3 commit probe unik — bukti uji saluran teks, kini tergantikan entri ini), fix/blob-base-muara-sabak (merged via cc83d0c), content/instalasi-plts-2200-wp-muara-sabak (merged via 227b49b), ci/import-muara-sabak-task31 (nol commit unik); daftar lengkap seluruh branch sementara lain diverifikasi & dilaporkan setelah entri ini masuk main.
+
+---
+
+Task: 43 — ROUND 11: Artikel dokumentasi solar submersible 2 HP Tebo Ulu (PR #31) + finalisasi manifest verifikasi produksi (PR #32)
+
+Context: Round 11 = artikel dokumentasi lapangan kedua — pola penuh Round 10 (artikel TS + sync script build-time + manifest SHA-256 + eksklusi terdokumentasi). Sesi penulisan berjalan hingga push branch selesai; entri ini melunasi janji "entri worklog menyusul" pada commit docs PR #32, dengan fakta direkonstruksi dari rantai git main.
+
+Work Log:
+- Artikel "Instalasi Pompa Air Tenaga Surya 2 HP di Tebo Ulu" (slug instalasi-pompa-air-tenaga-surya-tebo-ulu; kategori Kebun & Perkebunan; posisi teratas registry; kini posisi kedua setelah Round 12). Sumber: laporan owner 27 Des 2026 — pompa submersible hybrid SOMY 2 HP, pembangkit LONGi 5×550 Wp = 2.750 Wp, sumur 50 m, bak penampungan beton 2×2×2 m, rangka besi hollow galvanis 2 mm, proteksi DC 25 A / AC 10 A + arrester DC/AC + grounding, 7 personel, penanggung jawab Desvandi, S.S. Kejujuran data dijaga: luas ±40 ha = luas lahan persawahan kelompok tani (bukan klaim seluruhnya diairi sistem); kedalaman 50 m = data sumur (bukan total dynamic head); tanpa klaim debit/jam operasi/penghematan; caption hanya menulis yang terlihat di foto.
+- 9 foto dokumentasi asli owner (WebP q82, sisi panjang maks 1200 px, sumber WhatsApp tanpa EXIF) + OG 1200×630 desain split (crop area bersih watermark (0,272,855,1088)). Eksklusi IMG-20261106-WA0053 (overexposure parah — langit putih total) terdokumentasi di manifest.
+- scripts/sync-tebo-ulu-images.mjs — pola terverifikasi Muara Sabak R10: kaskade lokal→Vercel Blob→produksi→bootstrap tmpfiles, fail-closed SHA-256. Perintah build menambahkan sync script ke-2 (package.json); .gitignore + public/images/solar-pump-tebo-ulu/; manifest 10 aset + 1 eksklusi.
+- Branch content/solar-pump-tebo-ulu head 1cf6eac (08:37 UTC) → PR #31 → CI hijau (test/lint/tsc/build; sync lokal 10/10 SHA-256 cocok; deployment branch Vercel sukses) → merged 08:53:58 UTC (merge commit fb96e1b).
+- Verifikasi produksi 08:57:35 UTC: artikel HTTP 200; title/canonical/og:image/JSON-LD (Article+BreadcrumbList) benar; 15 penanda konten kunci; 10/10 foto HTTP 200 + SHA-256 MATCH byte-exact; sitemap 42 URL; /api/pricing 69 paket 0 perbedaan; layout 390/768/1366px overflowX=0, 0 console error, header-h1 tidak overlap (header bottom 64px vs h1 top 172px).
+- PR #32 (branch docs/round11-manifest-verified, head 716ecf5, 09:07 UTC): manifest — uploadVerificationStatus 10 aset → "bootstrap + produksi terverifikasi" + blok productionVerified baru + perapian field processing (WebP konten vs OG JPEG) → merged 09:20:10 UTC (d9a1c96). Deploy produksi pasca-merge = bukti empiris rantai sumber mandiri: tmpfiles bootstrap sudah kedaluwarsa 404, foto Tebo Ulu ditarik dari URL produksi.
+
+Stage Summary:
+- Round 11 TUNTAS: artikel live di https://jambisolarpanel.vercel.app/artikel/instalasi-pompa-air-tenaga-surya-tebo-ulu — 10/10 aset terverifikasi byte-exact; manifest final berstatus verifikasi produksi; sitemap 42 URL.
+- Rantai sumber foto Tebo Ulu kini mandiri pasca-deploy pertama (lokal→Blob→produksi→tmpfiles; tmpfiles hanya sejarah rollout awal).
+- Kejujuran data dijaga penuh (foto asli owner, catatan bacaan-apa-adanya, nol klaim debit/penghematan).
+- Entri ini melunasi utang dokumentasi yang dijanjikan commit PR #32.
+
+---
+
+Task: 44 — ROUND 12: Artikel dokumentasi PLTS Hybrid 2.960 Wp untuk usaha kuliner NOMZ KITCHEN, Kota Jambi (PR #33) + verifikasi produksi penuh
+
+Context: Round 12 = artikel dokumentasi lapangan ketiga — pertama untuk sektor usaha kuliner (F&B) di dalam kota. Kendala infrastruktur sama dengan R10/R11 (push hanya jalur teks → foto dimaterialisasi skrip sync build-time). Dua peristiwa proses tercatat jujur di bawah (jendela tmpfiles terlewat sekali; ejaan merek baterai dinormalisasi mengikuti label perangkat).
+
+Work Log:
+- Audit data (laporan owner 27 Des 2026): PV 4× LONGi 740 Wp Bifacial seri = 2.960 Wp; baterai 3× 4,8 kWh = 14,4 kWh nominal + komunikasi RS485; inverter hybrid Zamdon HFP63248 6,3 kW; canopy mounting besi hollow galvanis 40×40 mm tebal 2 mm; kabel PV NYAF 4 mm² / baterai NYAF 25 mm² / AC NYA 4 mm²; beban (data perencanaan owner, ditulis apa adanya): kontinyu 800 Wh, peak harian 3.500 Wh maks 1 jam, terendah 400 Wh; lokasi Jl. Sri Rejeki, Kel. Sulanjana, Kec. Jambi Timur, Kota Jambi 36123; end user Wie Lie Mui (NOMZ KITCHEN).
+- 9 foto owner: 6 TimePhoto berstempel GPS 20–25 Nov 2026 (EXIF orientation 6 → rotasi 90° CW — diverifikasi VLM), 2 WhatsApp, 1 tangkapan layar aplikasi monitoring 27 Des pukul 18:24. Diproses: 8 foto konten WebP q82 maks 1200 px + OG 1200×630 desain split dari foto canopy (crop area bersih watermark — QA VLM OG PASS: bersih, teks muat, panel terlihat). Eksklusi TimePhoto_20261121_173025 (tampakan atap, motion blur parah — verifikasi VLM + metrik ketajaman Laplacian 418 vs 985–1726 foto lain) terdokumentasi di manifest.
+- Normalisasi ejaan merek baterai mengikuti label perangkat pada foto: MEGMEET (draft owner menulis "Megmet") — didokumentasikan di manifest + catatan dokumentasi artikel. Angka monitoring diverifikasi VLM (status Normal tanpa alarm, baterai 44%, Today PV 6,26 kWh, Month/Total 178,68 kWh) dan ditulis eksplisit sebagai pembacaan aplikasi pada satu titik waktu — bukan proyeksi kinerja. Nol klaim penghematan/jam operasi/biaya/ROI.
+- Artikel "Instalasi PLTS Hybrid 2.960 Wp di Kota Jambi" (slug instalasi-plts-hybrid-nomz-kitchen-kota-jambi; kategori Energi Surya Jambi; posisi teratas) — seksi baru "Pantauan Operasional Sistem" dengan tangkapan layar monitoring asli; 3 tabel (pembangkit+penyimpanan / inverter+mounting+kelistrikan / identitas proyek); FAQ 4; CTA → /solar-commercial; tsc --noEmit 0 error pra-push.
+- scripts/sync-nomz-kitchen-images.mjs (pola R10/R11 — lokal→Blob→produksi→bootstrap tmpfiles, fail-closed SHA-256; perintah build = sync script ke-3) + manifest 9 aset + 1 eksklusi + .gitignore public/images/plts-hybrid-nomz-kitchen/.
+- Peristiwa proses #1 (jendela tmpfiles): unggahan bootstrap pertama 11:45 UTC kedaluwarsa sebelum CI karena push commit pertama hanya membawa 1 dari 6 file (sisa changeset menyusul). Dipulihkan: diunggah ulang 12:39 UTC + uji ulang jalur CI lokal (folder kosong → 9/9 dari bootstrap, SHA-256 cocok) + PR langsung dibuat dalam jendela. Pelajaran: pastikan changeset lengkap sebelum memulai jendela ±60 menit.
+- Branch content/plts-hybrid-nomz-kitchen (5307a8fe artikel → ca11961 index+sync → ab26cc6 build wiring+gitignore → 9b217ed manifest+URL bootstrap segar) → PR #33 → CI hijau (Test, lint, type-check & build; 12:41:32–12:42:22 UTC) → merged 12:46:56 UTC (merge commit 226464a).
+- Verifikasi produksi tuntas 12:50:12 UTC: artikel HTTP 200 (237.844 B); title/canonical/og:image/og:title/description + JSON-LD (Article+BreadcrumbList, datePublished 2026-12-27) benar; 32/32 penanda konten kunci; 9/9 foto HTTP 200 + SHA-256 MATCH byte-exact (8 webp + 1 jpeg); sitemap 43 URL + artikel terdaftar; indeks /artikel memuat artikel; /api/pricing 69 paket 0 perbedaan vs baseline Round 11 (red line harga utuh); robots.txt benar; layout 390/768/1366px overflowX=0, 0 console error, header-h1 tidak overlap (64/172px); 3 tabel geometri seragam (2 sel per baris, muat viewport) + QA visual VLM PASS.
+
+Stage Summary:
+- Round 12 TUNTAS: artikel live di https://jambisolarpanel.vercel.app/artikel/instalasi-plts-hybrid-nomz-kitchen-kota-jambi — 9/9 aset terverifikasi produksi byte-exact; sitemap 43 URL; red line harga utuh (0 perbedaan).
+- Total artikel dokumentasi lapangan kini 3 (Muara Sabak R10, Tebo Ulu R11, NOMZ KITCHEN R12) — pola sync build-time terverifikasi 3 round berturut-turut; rantai sumber kini produksi-mandiri pasca-deploy pertama.
+- Manifest status verifikasi produksi difinalisasi bersama entri ini (pola PR #32): 9 aset "bootstrap + produksi terverifikasi" + blok productionVerified.
+- Pelajaran proses untuk round berikutnya: (1) lengkapi seluruh changeset sebelum unggah bootstrap tmpfiles; (2) audit ejaan merek terhadap label perangkat pada foto sebelum publikasi.

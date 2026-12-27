@@ -14,7 +14,7 @@
       "sha256": "a4c803177d6db6f0f58220a4ecb69a77082bfed91a69c27aab1283910c2a2ec5",
       "permanentUrl": "https://jambisolarpanel.vercel.app/images/plts-hybrid-nomz-kitchen/nomz-kitchen-lokasi-hero.webp",
       "processing": "WebP q82, sisi panjang maks 1200 px, tanpa metadata EXIF; rotasi EXIF orientation 6 (90° CW); stempel GPS TimePhoto melekat sebagai watermark piksel branding (tidak dihapus)",
-      "uploadVerificationStatus": "bootstrap tmpfiles 12:39 UTC 27 Des 2026 (rollout awal) — verifikasi produksi menyusul pasca-deploy"
+      "uploadVerificationStatus": "bootstrap + produksi terverifikasi (SHA-256 identik, 27 Des 2026 — 9/9 HTTP 200 MATCH)"
     },
     {
       "originalFilename": "TimePhoto_20261121_172930.jpg",
@@ -25,7 +25,7 @@
       "sha256": "5782f456030df3370a7bd6f6a41e1375448407ddcdfecdce89bd9c786f28e290",
       "permanentUrl": "https://jambisolarpanel.vercel.app/images/plts-hybrid-nomz-kitchen/canopy-panel-surya-nomz.webp",
       "processing": "WebP q82, sisi panjang maks 1200 px, tanpa metadata EXIF; rotasi EXIF orientation 6 (90° CW); watermark piksel TimePhoto dipertahankan",
-      "uploadVerificationStatus": "bootstrap tmpfiles 12:39 UTC 27 Des 2026 (rollout awal) — verifikasi produksi menyusul pasca-deploy"
+      "uploadVerificationStatus": "bootstrap + produksi terverifikasi (SHA-256 identik, 27 Des 2026 — 9/9 HTTP 200 MATCH)"
     },
     {
       "originalFilename": "TimePhoto_20261121_172556.jpg",
@@ -36,7 +36,7 @@
       "sha256": "656b916da4faecc518a02b65a62d78c3a1838067da15a253c73edb850d24b131",
       "permanentUrl": "https://jambisolarpanel.vercel.app/images/plts-hybrid-nomz-kitchen/inverter-hybrid-zamdon-nomz.webp",
       "processing": "WebP q82, sisi panjang maks 1200 px, tanpa metadata EXIF; rotasi EXIF orientation 6 (90° CW); watermark piksel TimePhoto dipertahankan",
-      "uploadVerificationStatus": "bootstrap tmpfiles 12:39 UTC 27 Des 2026 (rollout awal) — verifikasi produksi menyusul pasca-deploy"
+      "uploadVerificationStatus": "bootstrap + produksi terverifikasi (SHA-256 identik, 27 Des 2026 — 9/9 HTTP 200 MATCH)"
     },
     {
       "originalFilename": "TimePhoto_20261121_172459.jpg",
@@ -47,7 +47,7 @@
       "sha256": "00f5691aa8d7aa35db83ac16b8e377aa268a12325b6dcfacb582b3cefd869ee0",
       "permanentUrl": "https://jambisolarpanel.vercel.app/images/plts-hybrid-nomz-kitchen/baterai-megmet-nomz.webp",
       "processing": "WebP q82, sisi panjang maks 1200 px, tanpa metadata EXIF; rotasi EXIF orientation 6 (90° CW); label perangkat terbaca MEGMEET — dasar normalisasi ejaan merek pada artikel (draft owner menulis 'Megmet')",
-      "uploadVerificationStatus": "bootstrap tmpfiles 12:39 UTC 27 Des 2026 (rollout awal) — verifikasi produksi menyusul pasca-deploy"
+      "uploadVerificationStatus": "bootstrap + produksi terverifikasi (SHA-256 identik, 27 Des 2026 — 9/9 HTTP 200 MATCH)"
     },
     {
       "originalFilename": "TimePhoto_20261125_145825.jpg",
@@ -58,7 +58,7 @@
       "sha256": "39120d820cf8ec1651729fffa11caebde3ada1c2cd254eed81a45e3a35b4afbe",
       "permanentUrl": "https://jambisolarpanel.vercel.app/images/plts-hybrid-nomz-kitchen/layar-inverter-plts-nomz.webp",
       "processing": "WebP q82, sisi panjang maks 1200 px, tanpa metadata EXIF; rotasi EXIF orientation 6 (90° CW); watermark piksel TimePhoto dipertahankan",
-      "uploadVerificationStatus": "bootstrap tmpfiles 12:39 UTC 27 Des 2026 (rollout awal) — verifikasi produksi menyusul pasca-deploy"
+      "uploadVerificationStatus": "bootstrap + produksi terverifikasi (SHA-256 identik, 27 Des 2026 — 9/9 HTTP 200 MATCH)"
     },
     {
       "originalFilename": "IMG-20261203-WA0032.jpeg",
@@ -69,7 +69,7 @@
       "sha256": "973d5976f2743e70550f5f1add8a0d13962d1f2eb07c3d1a0e913fba03f61b06",
       "permanentUrl": "https://jambisolarpanel.vercel.app/images/plts-hybrid-nomz-kitchen/panel-distribusi-pln-nomz.webp",
       "processing": "WebP q82, sisi panjang maks 1200 px, tanpa metadata EXIF (sumber WhatsApp memang tanpa EXIF); foto potret apa adanya tanpa rotasi",
-      "uploadVerificationStatus": "bootstrap tmpfiles 12:39 UTC 27 Des 2026 (rollout awal) — verifikasi produksi menyusul pasca-deploy"
+      "uploadVerificationStatus": "bootstrap + produksi terverifikasi (SHA-256 identik, 27 Des 2026 — 9/9 HTTP 200 MATCH)"
     },
     {
       "originalFilename": "IMG-20261120-WA0022.jpeg",
@@ -80,7 +80,7 @@
       "sha256": "ecea24a8640a2dd4e25635a62e89851a09dbb38cafecda569e14af41824d89a7",
       "permanentUrl": "https://jambisolarpanel.vercel.app/images/plts-hybrid-nomz-kitchen/persiapan-material-nomz.webp",
       "processing": "WebP q82, sisi panjang maks 1200 px, tanpa metadata EXIF (sumber WhatsApp memang tanpa EXIF); foto potret apa adanya tanpa rotasi",
-      "uploadVerificationStatus": "bootstrap tmpfiles 12:39 UTC 27 Des 2026 (rollout awal) — verifikasi produksi menyusul pasca-deploy"
+      "uploadVerificationStatus": "bootstrap + produksi terverifikasi (SHA-256 identik, 27 Des 2026 — 9/9 HTTP 200 MATCH)"
     },
     {
       "originalFilename": "Screenshot_20261227-182419.jpg",
@@ -91,7 +91,7 @@
       "sha256": "4a40d27b62f6839a2f5fcf9e68c19f0cb7c98c9e35d83ca5968faf9cf9bf0931",
       "permanentUrl": "https://jambisolarpanel.vercel.app/images/plts-hybrid-nomz-kitchen/monitoring-plts-nomz.webp",
       "processing": "WebP q82, sisi panjang maks 1200 px, tanpa metadata EXIF; tangkapan layar aplikasi monitoring apa adanya (tanpa potongan) — angka monitoring diverifikasi VLM: Normal/no alarms, baterai 44%, Today PV 6,26 kWh, Month/Total PV 178,68 kWh",
-      "uploadVerificationStatus": "bootstrap tmpfiles 12:39 UTC 27 Des 2026 (rollout awal) — verifikasi produksi menyusul pasca-deploy"
+      "uploadVerificationStatus": "bootstrap + produksi terverifikasi (SHA-256 identik, 27 Des 2026 — 9/9 HTTP 200 MATCH)"
     },
     {
       "originalFilename": "TimePhoto_20261121_172930.jpg",
@@ -102,7 +102,7 @@
       "sha256": "ad988a675cc7a1f317d278916900abad423e78b50d1246be4632056b1f3c642a",
       "permanentUrl": "https://jambisolarpanel.vercel.app/images/plts-hybrid-nomz-kitchen/og-instalasi-plts-hybrid-nomz-kitchen.jpg",
       "processing": "OG JPEG 1200x630 — desain split ala Tebo Ulu R11 (label emas, judul, spesifikasi, branding); sumber foto 172930 dirotasi EXIF lalu di-crop ke area bersih watermark (bbox VLM: logo x80-97% y4-15%, kompas x4-22% y3-17%, strip teks GPS y78-96% — QA VLM OG: bersih, teks muat, panel terlihat)",
-      "uploadVerificationStatus": "bootstrap tmpfiles 12:39 UTC 27 Des 2026 (rollout awal) — verifikasi produksi menyusul pasca-deploy"
+      "uploadVerificationStatus": "bootstrap + produksi terverifikasi (SHA-256 identik, 27 Des 2026 — 9/9 HTTP 200 MATCH)"
     }
   ],
   "excludedAssets": [
@@ -111,5 +111,13 @@
       "reason": "Motion blur parah (tampakan atap dari atas) — detail panel dan latar tidak terbaca; kualitas visual di bawah standar dokumentasi (verifikasi VLM + metrik ketajaman Laplacian 418 vs 985-1726 foto lain). Dieksklusi dari artikel; file asli tetap tersimpan di arsip owner.",
       "uploaded": false
     }
-  ]
+  ],
+  "productionVerified": {
+    "verifiedAt": "2026-12-27T12:50:12Z",
+    "article": "HTTP 200 — title/canonical/og:image/og:title/description/JSON-LD (Article+BreadcrumbList) benar; 32 penanda konten kunci ada; indeks /artikel memuat artikel",
+    "images": "9/9 HTTP 200, MIME benar (8 webp + 1 jpeg), SHA-256 MATCH byte-exact vs manifest",
+    "sitemap": "43 URL — artikel terdaftar",
+    "apiPricing": "69 paket, 0 perbedaan vs snapshot Round 11 (red line harga utuh)",
+    "layout": "390/768/1366px: overflowX=0, 0 console error, header-h1 tidak overlap (header bottom 64px vs h1 top 172px); 3 tabel spesifikasi geometri seragam + QA visual VLM PASS"
+  }
 }
