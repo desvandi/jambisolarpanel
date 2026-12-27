@@ -35,10 +35,10 @@ import path from "node:path";
 
 const DIR = path.join(process.cwd(), "public", "images", "plts-muara-sabak");
 
-/** Blob publik Vercel — permanen (store: jspm-muara-sabak-images, kosong saat
- *  rollout awal; sumber ini aktif begitu blob terisi di masa depan). */
+/** Blob publik Vercel — permanen (store jspm-muara-sabak-images telah diisi
+ *  owner; hostname publik aktual store, bukan turunan nama store). */
 const BLOB_BASE =
-  "https://jspm-muara-sabak-images.public.blob.vercel-storage.com/plts-muara-sabak";
+  "https://o67lxzkcaw3wdlhk.public.blob.vercel-storage.com/plts-muara-sabak";
 
 /** URL produksi situs — permanen setelah deploy pertama yang berisi foto. */
 const PROD_BASE = "https://jambisolarpanel.vercel.app/images/plts-muara-sabak";
