@@ -94,3 +94,7 @@ public/images/plts-muara-sabak/
 # Foto Solar Pump Tebo Ulu (Round 11) — dimaterialisasi skrip sync saat build,
 # pola sama dengan plts-muara-sabak (Round 10, Task 31).
 public/images/solar-pump-tebo-ulu/
+
+# Foto PLTS Hybrid NOMZ KITCHEN (Round 12) — dimaterialisasi skrip sync saat
+# build, pola sama dengan solar-pump-tebo-ulu (Round 11) dan plts-muara-sabak (R10).
+public/images/plts-hybrid-nomz-kitchen/
