@@ -13,8 +13,8 @@
       "dimensions": "900x1200",
       "sha256": "1365462082d11da413bb09fd63294ea0fc13efc2956098e1515e4066df6f4a32",
       "permanentUrl": "https://jambisolarpanel.vercel.app/images/solar-pump-tebo-ulu/solar-pump-tebo-ulu-hero.webp",
-      "processing": "WebP q82 maks sisi 1200px, metadata EXIF bersih (sumber WhatsApp tanpa EXIF)",
-      "uploadVerificationStatus": "bootstrap terverifikasi (SHA-256 identik); produksi diverifikasi pasca-merge — lihat laporan Round 11"
+      "processing": "WebP q82, sisi panjang maks 1200 px, tanpa metadata EXIF (sumber WhatsApp memang tanpa EXIF); GPS hanya watermark piksel yang melekat pada foto dokumentasi",
+      "uploadVerificationStatus": "bootstrap + produksi terverifikasi (SHA-256 identik, 27 Des 2026 — 10/10 HTTP 200 MATCH)"
     },
     {
       "originalFilename": "IMG-20261019-WA0003.jpg",
@@ -24,8 +24,8 @@
       "dimensions": "900x1200",
       "sha256": "05a84bbe5d1d5dd44a7644f1c7a2c90cc8262373bd657abb6c88ab4401399f06",
       "permanentUrl": "https://jambisolarpanel.vercel.app/images/solar-pump-tebo-ulu/pengukuran-kedalaman-galian-tebo.webp",
-      "processing": "WebP q82 maks sisi 1200px, metadata EXIF bersih (sumber WhatsApp tanpa EXIF)",
-      "uploadVerificationStatus": "bootstrap terverifikasi (SHA-256 identik); produksi diverifikasi pasca-merge — lihat laporan Round 11"
+      "processing": "WebP q82, sisi panjang maks 1200 px, tanpa metadata EXIF (sumber WhatsApp memang tanpa EXIF); GPS hanya watermark piksel yang melekat pada foto dokumentasi",
+      "uploadVerificationStatus": "bootstrap + produksi terverifikasi (SHA-256 identik, 27 Des 2026 — 10/10 HTTP 200 MATCH)"
     },
     {
       "originalFilename": "IMG-20261019-WA0110.jpg",
@@ -35,8 +35,8 @@
       "dimensions": "900x1200",
       "sha256": "72046435d54fd427d9de418977433c2f9d1f2c189442b69dd93463ebd2420861",
       "permanentUrl": "https://jambisolarpanel.vercel.app/images/solar-pump-tebo-ulu/rangka-panel-galvanis-tebo.webp",
-      "processing": "WebP q82 maks sisi 1200px, metadata EXIF bersih (sumber WhatsApp tanpa EXIF)",
-      "uploadVerificationStatus": "bootstrap terverifikasi (SHA-256 identik); produksi diverifikasi pasca-merge — lihat laporan Round 11"
+      "processing": "WebP q82, sisi panjang maks 1200 px, tanpa metadata EXIF (sumber WhatsApp memang tanpa EXIF); GPS hanya watermark piksel yang melekat pada foto dokumentasi",
+      "uploadVerificationStatus": "bootstrap + produksi terverifikasi (SHA-256 identik, 27 Des 2026 — 10/10 HTTP 200 MATCH)"
     },
     {
       "originalFilename": "IMG-20261028-WA0071.jpg",
@@ -46,8 +46,8 @@
       "dimensions": "1200x900",
       "sha256": "f9edb8ee8fdea04c17cd160e6d506bf9420175a60e06f5a75699564cdc9c6e1c",
       "permanentUrl": "https://jambisolarpanel.vercel.app/images/solar-pump-tebo-ulu/bak-penampungan-beton-tebo.webp",
-      "processing": "WebP q82 maks sisi 1200px, metadata EXIF bersih (sumber WhatsApp tanpa EXIF)",
-      "uploadVerificationStatus": "bootstrap terverifikasi (SHA-256 identik); produksi diverifikasi pasca-merge — lihat laporan Round 11"
+      "processing": "WebP q82, sisi panjang maks 1200 px, tanpa metadata EXIF (sumber WhatsApp memang tanpa EXIF); GPS hanya watermark piksel yang melekat pada foto dokumentasi",
+      "uploadVerificationStatus": "bootstrap + produksi terverifikasi (SHA-256 identik, 27 Des 2026 — 10/10 HTTP 200 MATCH)"
     },
     {
       "originalFilename": "IMG-20261106-WA0003.jpg",
@@ -57,8 +57,8 @@
       "dimensions": "900x1200",
       "sha256": "e7c0282633285c2c291eb0f33962cefd96eecb8b2ce97b2a108baafab5fd91da",
       "permanentUrl": "https://jambisolarpanel.vercel.app/images/solar-pump-tebo-ulu/perakitan-pompa-somy-tebo.webp",
-      "processing": "WebP q82 maks sisi 1200px, metadata EXIF bersih (sumber WhatsApp tanpa EXIF)",
-      "uploadVerificationStatus": "bootstrap terverifikasi (SHA-256 identik); produksi diverifikasi pasca-merge — lihat laporan Round 11"
+      "processing": "WebP q82, sisi panjang maks 1200 px, tanpa metadata EXIF (sumber WhatsApp memang tanpa EXIF); GPS hanya watermark piksel yang melekat pada foto dokumentasi",
+      "uploadVerificationStatus": "bootstrap + produksi terverifikasi (SHA-256 identik, 27 Des 2026 — 10/10 HTTP 200 MATCH)"
     },
     {
       "originalFilename": "IMG-20261106-WA0004.jpg",
@@ -68,8 +68,8 @@
       "dimensions": "900x1200",
       "sha256": "fbecb566f716ca05cdad85fee824c37a5b02cbfdec61888a7d78dd054be53345",
       "permanentUrl": "https://jambisolarpanel.vercel.app/images/solar-pump-tebo-ulu/tim-perakitan-pompa-tebo.webp",
-      "processing": "WebP q82 maks sisi 1200px, metadata EXIF bersih (sumber WhatsApp tanpa EXIF)",
-      "uploadVerificationStatus": "bootstrap terverifikasi (SHA-256 identik); produksi diverifikasi pasca-merge — lihat laporan Round 11"
+      "processing": "WebP q82, sisi panjang maks 1200 px, tanpa metadata EXIF (sumber WhatsApp memang tanpa EXIF); GPS hanya watermark piksel yang melekat pada foto dokumentasi",
+      "uploadVerificationStatus": "bootstrap + produksi terverifikasi (SHA-256 identik, 27 Des 2026 — 10/10 HTTP 200 MATCH)"
     },
     {
       "originalFilename": "IMG-20261106-WA0008.jpg",
@@ -79,8 +79,8 @@
       "dimensions": "900x1200",
       "sha256": "a0af10fe698aaa70b69892e8f90afc7e43ff80bb7b6858962ccc37398fb0efc0",
       "permanentUrl": "https://jambisolarpanel.vercel.app/images/solar-pump-tebo-ulu/instalasi-solar-submersible-somy.webp",
-      "processing": "WebP q82 maks sisi 1200px, metadata EXIF bersih (sumber WhatsApp tanpa EXIF)",
-      "uploadVerificationStatus": "bootstrap terverifikasi (SHA-256 identik); produksi diverifikasi pasca-merge — lihat laporan Round 11"
+      "processing": "WebP q82, sisi panjang maks 1200 px, tanpa metadata EXIF (sumber WhatsApp memang tanpa EXIF); GPS hanya watermark piksel yang melekat pada foto dokumentasi",
+      "uploadVerificationStatus": "bootstrap + produksi terverifikasi (SHA-256 identik, 27 Des 2026 — 10/10 HTTP 200 MATCH)"
     },
     {
       "originalFilename": "IMG-20261106-WA0017.jpg",
@@ -90,8 +90,8 @@
       "dimensions": "900x1200",
       "sha256": "f0b84e3cdd5b081bf25b3311b1f7dbf34f05b43ab7c6de63eb87f1c088979598",
       "permanentUrl": "https://jambisolarpanel.vercel.app/images/solar-pump-tebo-ulu/uji-pompa-sumur-tebo.webp",
-      "processing": "WebP q82 maks sisi 1200px, metadata EXIF bersih (sumber WhatsApp tanpa EXIF)",
-      "uploadVerificationStatus": "bootstrap terverifikasi (SHA-256 identik); produksi diverifikasi pasca-merge — lihat laporan Round 11"
+      "processing": "WebP q82, sisi panjang maks 1200 px, tanpa metadata EXIF (sumber WhatsApp memang tanpa EXIF); GPS hanya watermark piksel yang melekat pada foto dokumentasi",
+      "uploadVerificationStatus": "bootstrap + produksi terverifikasi (SHA-256 identik, 27 Des 2026 — 10/10 HTTP 200 MATCH)"
     },
     {
       "originalFilename": "IMG-20261106-WA0005.jpg",
@@ -101,8 +101,8 @@
       "dimensions": "900x1200",
       "sha256": "06ca9141ea0ff1c157b8c49239bd7c87cb5823949e8a50c40bc4e1ae727f2d9b",
       "permanentUrl": "https://jambisolarpanel.vercel.app/images/solar-pump-tebo-ulu/proteksi-elektrikal-solar-pump-tebo.webp",
-      "processing": "WebP q82 maks sisi 1200px, metadata EXIF bersih (sumber WhatsApp tanpa EXIF)",
-      "uploadVerificationStatus": "bootstrap terverifikasi (SHA-256 identik); produksi diverifikasi pasca-merge — lihat laporan Round 11"
+      "processing": "WebP q82, sisi panjang maks 1200 px, tanpa metadata EXIF (sumber WhatsApp memang tanpa EXIF); GPS hanya watermark piksel yang melekat pada foto dokumentasi",
+      "uploadVerificationStatus": "bootstrap + produksi terverifikasi (SHA-256 identik, 27 Des 2026 — 10/10 HTTP 200 MATCH)"
     },
     {
       "originalFilename": "IMG-20261028-WA0066.jpg",
@@ -112,8 +112,8 @@
       "dimensions": "1200x630",
       "sha256": "313dec58bbf20564b121b3e9ab3d3c364bd0126b4b01bdbe3471e52f8df9a9fb",
       "permanentUrl": "https://jambisolarpanel.vercel.app/images/solar-pump-tebo-ulu/og-instalasi-pompa-air-tebo-ulu.jpg",
-      "processing": "OG JPEG 1200x630 (desain split ala Muara Sabak; crop area bersih watermark)",
-      "uploadVerificationStatus": "bootstrap terverifikasi (SHA-256 identik); produksi diverifikasi pasca-merge — lihat laporan Round 11"
+      "processing": "OG JPEG 1200x630 — desain split ala Muara Sabak (label emas, judul, spesifikasi, branding), crop area foto bersih watermark (bounding box VLM: watermark x64-98% y68-98%, kompas x4-23% y3-17%)",
+      "uploadVerificationStatus": "bootstrap + produksi terverifikasi (SHA-256 identik, 27 Des 2026 — 10/10 HTTP 200 MATCH)"
     }
   ],
   "excludedAssets": [
@@ -122,5 +122,13 @@
       "reason": "Overexposure parah (langit putih total) — kualitas visual di bawah standar dokumentasi; dieksklusi dari artikel.",
       "uploaded": false
     }
-  ]
+  ],
+  "productionVerified": {
+    "verifiedAt": "2026-12-27T08:57:35Z",
+    "article": "HTTP 200 — title/canonical/og:image/og:title/description/JSON-LD (Article+BreadcrumbList) benar; 15 penanda konten kunci ada",
+    "images": "10/10 HTTP 200, MIME benar (9 webp + 1 jpeg), SHA-256 MATCH byte-exact vs manifest",
+    "sitemap": "42 URL — artikel terdaftar",
+    "apiPricing": "69 paket, 0 perbedaan vs snapshot 26 Des (red line harga utuh)",
+    "layout": "390/768/1366px: overflowX=0, 0 console error, header-h1 tidak overlap (header bottom 64px vs h1 top 172px)"
+  }
 }
