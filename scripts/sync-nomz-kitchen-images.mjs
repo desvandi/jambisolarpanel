@@ -44,15 +44,15 @@ const PROD_BASE = "https://jambisolarpanel.vercel.app/images/plts-hybrid-nomz-ki
 
 /** Bootstrap rollout awal (tmpfiles.org, ±60 menit sejak unggah). */
 const BOOTSTRAP = {
-  "nomz-kitchen-lokasi-hero.webp": "https://tmpfiles.org/wFAHxcbLVuHg/nomz-kitchen-lokasi-hero.webp",
-  "canopy-panel-surya-nomz.webp": "https://tmpfiles.org/weAXxzbmVZTu/canopy-panel-surya-nomz.webp",
-  "inverter-hybrid-zamdon-nomz.webp": "https://tmpfiles.org/wDA5xNbhVJoO/inverter-hybrid-zamdon-nomz.webp",
-  "baterai-megmet-nomz.webp": "https://tmpfiles.org/whAKxfbMVj5t/baterai-megmet-nomz.webp",
-  "layar-inverter-plts-nomz.webp": "https://tmpfiles.org/wAAJxWbqVmWv/layar-inverter-plts-nomz.webp",
-  "panel-distribusi-pln-nomz.webp": "https://tmpfiles.org/wQA3xCb9VJ7P/panel-distribusi-pln-nomz.webp",
-  "persiapan-material-nomz.webp": "https://tmpfiles.org/wgAQxBbfVXyF/persiapan-material-nomz.webp",
-  "monitoring-plts-nomz.webp": "https://tmpfiles.org/wZArx0b6Vibh/monitoring-plts-nomz.webp",
-  "og-instalasi-plts-hybrid-nomz-kitchen.jpg": "https://tmpfiles.org/woA9xQbBVuaW/og-instalasi-plts-hybrid-nomz-kitchen.jpg",
+  "nomz-kitchen-lokasi-hero.webp": "https://tmpfiles.org/w9A1xXa9d8dk/nomz-kitchen-lokasi-hero.webp",
+  "canopy-panel-surya-nomz.webp": "https://tmpfiles.org/wmAgx3aSd80K/canopy-panel-surya-nomz.webp",
+  "inverter-hybrid-zamdon-nomz.webp": "https://tmpfiles.org/wlAex2afdA74/inverter-hybrid-zamdon-nomz.webp",
+  "baterai-megmet-nomz.webp": "https://tmpfiles.org/wZASxTagdTyP/baterai-megmet-nomz.webp",
+  "layar-inverter-plts-nomz.webp": "https://tmpfiles.org/wrAJx8aVdDXj/layar-inverter-plts-nomz.webp",
+  "panel-distribusi-pln-nomz.webp": "https://tmpfiles.org/wuAKxcavdgv4/panel-distribusi-pln-nomz.webp",
+  "persiapan-material-nomz.webp": "https://tmpfiles.org/wzAGx6aUdHY3/persiapan-material-nomz.webp",
+  "monitoring-plts-nomz.webp": "https://tmpfiles.org/wfAPxYaed81K/monitoring-plts-nomz.webp",
+  "og-instalasi-plts-hybrid-nomz-kitchen.jpg": "https://tmpfiles.org/weAhxKazdJFU/og-instalasi-plts-hybrid-nomz-kitchen.jpg",
 };
 
 /** Manifest sha256 — satu byte salah = build gagal. */
